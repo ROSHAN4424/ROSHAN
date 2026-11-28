@@ -701,7 +701,7 @@ const DATA_KEYS=[...Object.keys(MONTHLY),...SINGLE];
 const KEYS=DATA_KEYS;
 const DEF_LISTS={salesBranches:['الغويلا','الشرفة'],branches:['الغويلا','الشرفة','المستودع','إدارة روشان'],paySources:['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],
  bankAccounts:['حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],txTypes:['فاتورة','عربون'],depStatus:['معلق','محول لفاتورة','ملغي'],debtKinds:['فاتورة جديدة','سداد فاتورة سابقه','رجيع فاتورة','رجيع بعد سداد'],origins:['المستودع','إدارة روشان','الغويلا','الشرفة'],
- creditorTypes:['مورد','خدمات','إيجار','جهة حكومية','أخرى'],spenders:[],expenseItems:['المستودع'],warehouseItems:[],employees:[],partners:[],otherNotes:[],permitTypes:[],jobTitles:[],nationalities:[],fundReasons:['طوارئ وأزمات','مواسم وأعياد','صيانة وأعطال','شراء معدات','أخرى']};
+ creditorTypes:['مورد','خدمات','إيجار','جهة حكومية','أخرى'],spenders:[],expenseItems:['المستودع'],warehouseItems:[],employees:[],partners:[],otherNotes:[],permitTypes:[],jobTitles:['شيف غربي','شيف شرقي','شيف معجنات وموالح','مساعد شيف','سائق','كاشير','مندوب','أمين مستودع'],nationalities:['السعودية 🇸🇦','مصر 🇪🇬','سوريا 🇸🇾','بنغلاديش 🇧🇩','الهند 🇮🇳','اليمن 🇾🇪','قبائل نازحة'],fundReasons:['طوارئ وأزمات','مواسم وأعياد','صيانة وأعطال','شراء معدات','أخرى']};
 const DEF_POLICY=['الإيداع في كل صندوق إلزامي كل شهر قبل يوم الاستحقاق المحدد له.','إذا وصل الصندوق إلى سقفه يتوقف الإيداع فيه تلقائياً.','السحب من أي صندوق للغرض المخصص له فقط، ويسجّله المدير وحده مع ذكر السبب.','لا يجوز سحب أكثر من رصيد الصندوق.','الصندوق الذي سُحب منه يُعاد تعبئته من الإيداعات الشهرية التالية حتى يرجع لسقفه.'];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const thisMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -753,7 +753,7 @@ function audit(action,sec,label){if(!ME)return;A.audit.push({id:uid('lg'),t:new 
 const dirty=new Set();let flushing=false,flushT=null;const lastSent={};
 const ymOf=(k,r)=>{const v=r[MONTHLY[k]];return v&&/^\d{4}-\d{2}/.test(String(v))?String(v).slice(0,7):'none'};
 function docsFor(k){
-  if(k==='meta')return {meta:{shop:A.shop,lists:A.lists,fundPolicy:A.fundPolicy,updated:A.updated,v:2}};
+  if(k==='meta')return {meta:{shop:A.shop,lists:A.lists,fundPolicy:A.fundPolicy,updated:A.updated,v:2,listVer:A.listVer||0}};
   if(k==='archive')return {archive:ARCH};
   if(SINGLE.includes(k))return {[k]:{rows:A[k]}};
   const g={};for(const r of A[k]){const id=k+'.'+ymOf(k,r);(g[id]=g[id]||[]).push(r)}
@@ -787,7 +787,7 @@ function applySnapshot(snap){
     if(id==='users')USERS=Array.isArray(v.list)?clone(v.list):[];
     else if(id==='auth')AUTH=Object.assign({},v);
     else if(id==='archive'){ARCH=v.months?clone(v):{months:{}}}
-    else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||''}if(!v.v&&v.month)legacyYm=v.month}
+    else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
     else if(id.includes('.')){const k=id.split('.')[0];if(MONTHLY[k])(inc[k]=inc[k]||[]).push(...(v.rows||[]))}
     else if(SINGLE.includes(id)){if(!dirty.has(id))A[id]=clone(v.rows||[])}
     else if(MONTHLY[id]&&!v.moved&&(v.rows||[]).length)legacy[id]=v.rows;
@@ -823,7 +823,7 @@ function importBackup(o){
   if(o&&o.v===2&&o.merge&&o.data){ // add-only import: never deletes or overwrites existing records
     let n=0;if(o.remove)for(const k in o.remove){if(!Array.isArray(A[k]))continue;const rm=new Set(o.remove[k]);const b=A[k].length;A[k]=A[k].filter(r=>!rm.has(r.id));n+=b-A[k].length}
     if(o.upsert)for(const k in o.data){if(!Array.isArray(A[k]))continue;for(const r of o.data[k]){const i=A[k].findIndex(x=>x.id===r.id);if(i>=0){A[k][i]=clone(r);n++}}}
-    if(o.lists)for(const k in o.lists){const cur=A.lists[k]||[];A.lists[k]=[...cur,...o.lists[k].filter(x=>!cur.includes(x))]}
+    if(o.lists)for(const k in o.lists){if(k==='jobTitles'||k==='nationalities')continue;const cur=A.lists[k]||[];A.lists[k]=[...cur,...o.lists[k].filter(x=>!cur.includes(x))]}
     DATA_KEYS.forEach(k=>{const rows=o.data[k];if(!Array.isArray(rows)||k==='audit')return;const ids=new Set((A[k]||[]).map(r=>r.id));
       const names=k==='creditors'||k==='funds'?new Set((A[k]||[]).map(r=>String(r.name||'').trim())):null;
       for(const r of rows){if(ids.has(r.id)||(names&&names.has(String(r.name||'').trim())))continue;A[k].push(clone(r));n++}});
@@ -850,7 +850,7 @@ function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#splash').hidden=true;
   if(FB_ON?!FB_SETUP:!USERS.length)showForm('fSign');else showForm('fIn');
   setTimeout(()=>{const f=document.querySelector('#login form:not([hidden]) input');f&&f.focus()},50)}
-function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();if(!can(cur()))location.hash='#'+firstAllowed();render()}
+function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds();ensureLists()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();if(!can(cur()))location.hash='#'+firstAllowed();render()}
 function firstAllowed(){const s=SECTIONS.find(x=>can(x[0]));return s?s[0]:'home'}
 function boot(){
   if(loaded)return;loaded=true;
@@ -1843,7 +1843,7 @@ function walletSheet(){
 
 /* ================= قاعدة بيانات الموظفين ================= */
 F.staff={fields:[{k:'name',l:'اسم الموظف',t:'text',req:1,w:1},{k:'basic',l:'الراتب الأساسي',t:'num',req:1},{k:'payDay',l:'يوم الاستحقاق في الشهر',t:'num',min:1,max:31,req:1},
-  {k:'title',l:'المسمى الوظيفي',t:'text',list:()=>L('jobTitles')},{k:'branch',l:'الفرع',t:'sel',o:()=>L('branches')},{k:'nationality',l:'الجنسية',t:'text',list:()=>L('nationalities')},{k:'phone',l:'الجوال',t:'text'},
+  {k:'title',l:'المسمى الوظيفي',t:'sel',o:()=>L('jobTitles')},{k:'branch',l:'الفرع',t:'sel',o:()=>L('branches')},{k:'nationality',l:'الجنسية',t:'sel',o:()=>L('nationalities')},{k:'phone',l:'الجوال',t:'text'},
   {k:'start',l:'تاريخ المباشرة',t:'date'},{k:'active',l:'على رأس العمل',t:'bool'},{k:'note',l:'ملاحظة',t:'text',w:1}]};
 function staffForm(id){
   const r=id?(A.staff||[]).find(s=>s.id===id):{payDay:28,active:true};if(!r)return;
@@ -1872,6 +1872,15 @@ V.staff=()=>{
   <div class="kpis">${kpi('إجمالي الرواتب الشهرية',tot,act.length+' موظف على رأس العمل','main')}${Object.keys(byDay).sort((a,b)=>a-b).slice(0,3).map(d=>kpi('يستحق يوم '+d,byDay[d])).join('')}</div>
   ${L0.length?`<div class="wgrid">${L0.map(s=>`<button type="button" class="wcard ${s.active===false?'auto':''}" data-staff="${esc(s.id)}"><div class="wtop"><span class="wav" style="--h:${[...String(s.name)].reduce((h,c)=>h+c.charCodeAt(0),0)%360}">${esc(String(s.name).trim()[0]||'?')}</span><div class="wname"><b>${esc(s.name)}</b><small>${esc([s.title,s.branch,s.nationality].filter(Boolean).join(' · '))}</small></div><b class="wamt n">${fm(s.basic)}<small> ر.س</small></b></div><div class="wfoot">${tag('يستحق يوم '+(s.payDay||'—'),'p')}${s.active===false?tag('موقوف','warn'):''}${s.phone?`<span class="wnote" dir="ltr">${esc(s.phone)}</span>`:''}</div></button>`).join('')}</div>`:'<div class="empty card">ما فيه موظفين بعد — أضف أول موظف</div>'}`;
 };
+
+/* one-time: job titles & nationalities set by the owner (v3) */
+function ensureLists(){
+  if(!isAdmin())return;const first=(A.listVer||0)<3;
+  if(first){A.lists.jobTitles=['شيف غربي','شيف شرقي','شيف معجنات وموالح','مساعد شيف','سائق','كاشير','مندوب','أمين مستودع'];A.lists.nationalities=['السعودية 🇸🇦','مصر 🇪🇬','سوريا 🇸🇾','بنغلاديش 🇧🇩','الهند 🇮🇳','اليمن 🇾🇪','قبائل نازحة'];}
+  const NM={'سعودي':'السعودية 🇸🇦','سعودية':'السعودية 🇸🇦','السعودية':'السعودية 🇸🇦','مصري':'مصر 🇪🇬','مصر':'مصر 🇪🇬','سوري':'سوريا 🇸🇾','سوريا':'سوريا 🇸🇾','بنجلاديشي':'بنغلاديش 🇧🇩','بنغلاديشي':'بنغلاديش 🇧🇩','بنقالي':'بنغلاديش 🇧🇩','هندي':'الهند 🇮🇳','الهند':'الهند 🇮🇳','يمني':'اليمن 🇾🇪','اليمن':'اليمن 🇾🇪'};
+  let ch=false;[...(A.empDocs||[]),...(A.staff||[])].forEach(r=>{if(r.nationality&&NM[r.nationality]&&NM[r.nationality]!==r.nationality){r.nationality=NM[r.nationality];ch=true}});
+  if(first||ch){A.listVer=3;commit('','empDocs','staff')}
+}
 
 /* ================= router, nav, top bar ================= */
 const TITLES=Object.assign({more:'المزيد',staff:'الموظفين',pdebts:'مديونية الشركاء'},Object.fromEntries(SECTIONS.map(s=>[s[0],s[1]])),{brexp:'مصروفات الفروع',warehouse:'مصروفات المستودع',whin:'التحويلات والوارد',debts:'مدفوعات الشركات',payroll:'الرواتب',expenses:'مصروفات ثابتة وغيرها',daily:'اليومية'});
@@ -2026,7 +2035,7 @@ view.addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closes
 view.addEventListener('submit',e=>{if(e.target.id==='slip'){e.preventDefault();slipSave()}const la=e.target.closest('[data-ladd]');if(la){e.preventDefault();listAdd(la.dataset.ladd,la.querySelector('input').value)}});
 view.addEventListener('paste',e=>{const la=e.target.closest('[data-ladd] input');if(la){const t=(e.clipboardData||{}).getData?e.clipboardData.getData('text'):'';if(/\n/.test(t)){e.preventDefault();listAdd(la.closest('[data-ladd]').dataset.ladd,t)}}});
 view.addEventListener('input',e=>{if(e.target.id==='fsRange'){applyFS(Number(e.target.value));return}if(e.target.dataset&&e.target.dataset.lsq){(tabState.lq=tabState.lq||{})[e.target.dataset.lsq]=e.target.value;return render()}if(e.target.closest('#slip')){slipCalc();return}const id=e.target.id;const m={qq:['tx','q'],qb:['tx','b'],qt:['tx','t'],qs:['tx','s'],wq:['wh','q'],ws:['wh','s']}[id];if(m){(flt[m[0]]=flt[m[0]]||{})[m[1]]=e.target.value;render()}});
-view.addEventListener('change',e=>{if(e.target.id==='fsRange'){try{localStorage.setItem('roshan-fs',e.target.value)}catch(x){}return}if(e.target.id==='aqU'||e.target.id==='aqS'){(tabState.aq=tabState.aq||{})[e.target.id==='aqU'?'u':'s']=e.target.value;return render()}if(e.target.id==='dDay'){tabState.dDay=Number(e.target.value);return render()}if(e.target.closest('#slip'))return;if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);IMPORTED=-1;importBackup(o);ensureFunds();audit(IMPORTED>=0?'إضافة':'استرجاع','النسخ الاحتياطي',IMPORTED>=0?'دمج ملف: '+IMPORTED+' سجل':'استرجاع نسخة');commit(IMPORTED>=0?'تمت إضافة '+IMPORTED+' سجل بدون حذف أي شي':'تم استرجاع النسخة',...DATA_KEYS)}catch(x){toast('ملف غير صالح')}})}});
+view.addEventListener('change',e=>{if(e.target.id==='fsRange'){try{localStorage.setItem('roshan-fs',e.target.value)}catch(x){}return}if(e.target.id==='aqU'||e.target.id==='aqS'){(tabState.aq=tabState.aq||{})[e.target.id==='aqU'?'u':'s']=e.target.value;return render()}if(e.target.id==='dDay'){tabState.dDay=Number(e.target.value);return render()}if(e.target.closest('#slip'))return;if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);IMPORTED=-1;importBackup(o);ensureFunds();ensureLists();audit(IMPORTED>=0?'إضافة':'استرجاع','النسخ الاحتياطي',IMPORTED>=0?'دمج ملف: '+IMPORTED+' سجل':'استرجاع نسخة');commit(IMPORTED>=0?'تمت إضافة '+IMPORTED+' سجل بدون حذف أي شي':'تم استرجاع النسخة',...DATA_KEYS)}catch(x){toast('ملف غير صالح')}})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ovl').innerHTML='';$('#pop').innerHTML=''}});
 /* start */
 setTimeout(()=>{$('#splash').hidden=true},12000);
