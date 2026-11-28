@@ -1339,7 +1339,7 @@ function empSettings(){
    <div class="srows">${P.map((n,i)=>`<div class="srow"><span class="oav">${esc(n.trim().slice(0,2))}</span><span class="sm1"><b>${esc(n)}</b><span class="stags">${owed[n]?tag('عليه '+fm(owed[n])+' ر.س','bad'):tag('ما عليه شي','ok')}${owners[n]?tag('مسؤول عن '+owners[n]+' شهر','p'):''}</span></span><span class="la"><button type="button" data-lrn="partners|${i}" aria-label="تعديل">✎</button><button type="button" class="ldel" data-ldl="partners|${i}" aria-label="حذف">✕</button></span></div>`).join('')||'<div class="empty">ما فيه شركاء</div>'}</div>
    <form class="ladd mini pad" data-ladd="partners"><input placeholder="اسم شريك جديد…" aria-label="إضافة شريك"><button class="btn sm pri" type="submit"><svg class="i"><use href="#i-plus"/></svg>إضافة</button></form>
   </div>
-  <div class="ccgrid">${chipCard('jobTitles')}${chipCard('nationalities')}</div>`;
+`;
 }
 V.setup=()=>{
   const t=CATS.some(c=>c[0]===tabState.set)?tabState.set:'org';const cat=CATS.find(c=>c[0]===t);
