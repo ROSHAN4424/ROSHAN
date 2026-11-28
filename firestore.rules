@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function mem() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data; }
+    function isMember() { return signed() && exists(/databases/$(database)/documents/members/$(request.auth.uid)) && mem().active != false; }
+    function isAdmin() { return isMember() && mem().role == 'admin'; }
+    function setupDone() { return exists(/databases/$(database)/documents/pub/setup); }
+
+    match /pub/{d} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /members/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin());
+      allow create: if signed() && ((!setupDone() && request.auth.uid == uid && request.resource.data.role == 'admin') || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+    match /kv/{doc} {
+      allow read: if isMember();
+      allow write: if isMember() && (doc != 'users' || isAdmin());
+    }
+  }
+}
