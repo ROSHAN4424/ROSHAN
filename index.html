@@ -995,11 +995,11 @@ const F={
   {k:'paid',l:'المبلغ المسدد',t:'num'},{k:'note',l:'الحالة / ملاحظة',t:'text'}]),
  warehouse:crud('warehouse','مصروف مستودع',[
   {k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'amount',l:'المبلغ',t:'num',req:1},
-  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('warehouseItems'),req:1,w:1},{k:'spender',l:'جهة الصرف',t:'sel',o:()=>L('spenders')},
+  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('warehouseItems'),req:1,w:1},{k:'spender',l:'جهة الصرف',t:'sel',o:()=>spenderOpts()},
   {k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources'),req:1},{k:'invoices',l:'عدد الفواتير',t:'num'},{k:'notes',l:'ملاحظات',t:'text'},{k:'img',l:'صورة الفاتورة',t:'img',w:1}]),
  expenses:crud('expenses','مصروف',[
   {k:'item',l:'بيان الصرف',t:'text',list:()=>L('expenseItems'),req:1,w:1},{k:'fund',l:'إيداع في صندوق (اختياري)',t:'sel',o:()=>A.funds.filter(f=>f.active!==false).map(f=>f.name),w:1},{k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'due',l:'المبلغ المستحق',t:'num',req:1},{k:'paid',l:'المبلغ المسدد',t:'num'},
-  {k:'spender',l:'جهة الصرف',t:'sel',o:()=>L('spenders')},{k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources')},
+  {k:'spender',l:'جهة الصرف',t:'sel',o:()=>spenderOpts()},{k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources')},
   {k:'invoices',l:'عدد الفواتير',t:'num'},{k:'flag',l:'تم الدفع فعلياً؟',t:'flag',w:1},{k:'img',l:'صورة الفاتورة',t:'img',w:1}],{hint:'بند «المستودع» يُحوَّل كرصيد للمستودع ولا يدخل في المصروفات التشغيلية.'}),
  whIn:crud('whIn','وارد للمستودع',[
   {k:'method',l:'طريقة الوارد',t:'seg',w:1,req:1,o:()=>L('paySources').map(x=>[x,payLabel(x)])},
@@ -1288,7 +1288,7 @@ V.daily=()=>{
     <label class="sr2 note"><span>توضيح الأخرى</span><input data-t="otherNote" list="dlNotes" value="${esc(r.otherNote||'')}" placeholder="مثال: ريد + تسوية"><datalist id="dlNotes">${L('otherNotes').map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
     <div class="tot"><span>الإجمالي</span><b data-o="exp">0</b></div></section>
    <section class="sb4"><div class="rem"><span>المتبقي<small>النقد − المصروفات</small></span><b data-o="rem">0</b></div>
-    <div class="dopt"><label class="sr2"><span>جهة الصرف</span><select data-t="spender"><option value="">—</option>${L('spenders').map(x=>`<option ${r.spender===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+    <div class="dopt"><label class="sr2"><span>جهة الصرف</span><select data-t="spender"><option value="">—</option>${spenderOpts(r.spender).map(x=>`<option ${r.spender===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <input type="hidden" data-t="received" value="${r.received?'1':''}">
     <button type="button" class="recvb" data-recv aria-pressed="${!!r.received}"><svg class="i"><use href="#i-cash"/></svg><span><b>${r.received?'تم استلام المبلغ':'استلام المبلغ المتبقي'}</b><small>${r.received&&r.receivedBy?'استلمه '+esc(nameOf(r.receivedBy)):'اضغط عند استلام النقد من الفرع'}</small></span><em>${r.received?'✓':''}</em></button></div></section>
    <div class="dact"><button class="btn pri big" type="submit">${saved?'حفظ التعديل':'حفظ اليومية'}</button>${saved?'<button class="btn ico wa" type="button" data-act="img" aria-label="إرسال صورة واتساب" title="إرسال صورة واتساب"><svg viewBox="0 0 24 24" class="ii"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 7.6c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4 0 .7.8 1.3 1.9 2.3 3.2 2.9.3.1.5.1.7-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.5.3.4.6-.1 1-.9 2-2 2.1-1.1.2-2.6-.2-4.4-1.4-2-1.3-3.4-3.2-3.9-4.4-.5-1.300-.3-2.5.1-3.1z" fill="currentColor"/></svg></button>':''}<button class="btn ico" type="button" data-act="copySlip" aria-label="نسخ كنص" title="نسخ كنص"><svg viewBox="0 0 24 24" class="ii"><rect x="8" y="8" width="12" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>${saved&&canDel()?'<button class="btn ico del" type="button" data-act="delSlip" aria-label="حذف اليومية" title="حذف اليومية"><svg viewBox="0 0 24 24" class="ii"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':''}</div>
@@ -2044,6 +2044,9 @@ function staffForm(id){
     onDel:id&&canDel()?()=>{A.staff=A.staff.filter(s=>s.id!==id);audit('حذف','الموظفين',r.name);commit('تم الحذف','staff')}:null});
 }
 const staffTag=s=>{const t=stStatus(s);if(t==='inactive')return tag('غير نشط','bad');if(t==='leave')return tag('إجازة حتى '+(s.leaveEnd||'—')+(s.returnDate?' · يباشر '+s.returnDate:'')+(s.leavePaid?' · شهر المباشرة كامل':''),'warn');return ''};
+/* who can be a "جهة الصرف": partners + staff on the job + app users (+ any legacy names) */
+function spenderOpts(cur){const s=new Set();(L('partners')||[]).forEach(x=>x&&s.add(x));(A.staff||[]).filter(x=>stStatus(x)!=='inactive').forEach(x=>x.name&&s.add(x.name));
+  (typeof USERS!=='undefined'?USERS:[]).filter(u=>u.active!==false&&u.name).forEach(u=>s.add(u.name));(L('spenders')||[]).forEach(x=>x&&s.add(x));if(cur)s.add(cur);return [...s]}
 const payDayOf=name=>{const s=(A.staff||[]).find(x=>x.name===name);return s?Number(s.payDay)||null:null};
 function lateSalaries(){
   if(VM>thisMonth())return [];const today=VM<thisMonth()?99:new Date().getDate();
