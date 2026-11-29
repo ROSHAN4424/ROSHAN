@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="8eaff6f988"><meta name="roshan-built" content="2026-11-30 00:22"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="2e1b663553"><meta name="roshan-built" content="2026-11-30 01:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -725,7 +725,8 @@ function creditor(S,c){
   return {...c,commit,paid,credit,returns,left,status,dd,last,pct:commit===0?(paid>0?0:1):Math.min(1,paid/commit)};
 }
 function payrollRow(p){
-  const net=Math.max(0,N(p.basic)-N(p.deduction)), ot=N(p.basic)/30*N(p.otDays);
+  const wd=p.workDays==null||p.workDays===''?30:Math.min(30,N(p.workDays));const earned=wd>=30?N(p.basic):Math.round(N(p.basic)/30*wd*100)/100;
+  const net=Math.max(0,earned-N(p.deduction)), ot=N(p.basic)/30*N(p.otDays);
   const due=Math.round(net+ot), paid=sum(Object.values(p.pay||{})), left=Math.max(0,due-paid);
   return {...p,net,ot,due,paid,left,status:due===0?'لا يوجد مستحق':left===0?'مسدد':paid>0?'سداد جزئي':'بانتظار السداد'};
 }
@@ -1055,7 +1056,7 @@ const VATF=(show=()=>true,sup=true)=>[{k:'vatMode',l:'ضريبة القيمة ا
   ...(sup?[{k:'supplier',l:'اسم المورد',t:'text',req:1,list:()=>[...new Set([...(A.creditors||[]).map(c=>c.name),...['vatIn','warehouse','expenses'].flatMap(k=>(A[k]||[]).map(r=>r.supplier))].filter(Boolean))],show:o=>show(o)&&!!o.vatMode}]:[]),
   {k:'supplierVat',l:'الرقم الضريبي للمورد (15 رقم)',t:'text',req:1,show:o=>show(o)&&!!o.vatMode,valid:v=>VAT_NO_OK(v)?'':'الرقم الضريبي للمورد لازم 15 رقم يبدأ وينتهي بـ 3'},
   {k:'invNo',l:'رقم الفاتورة',t:'text',show:o=>show(o)&&!!o.vatMode}];
-function vatApply(o,base){const rt=Number((A.biz||{}).rate??15)||15;const r2=x=>Math.round(x*100)/100;
+function vatApply(o,base){if(base==='due')o.paid=o.due;const rt=Number((A.biz||{}).rate??15)||15;const r2=x=>Math.round(x*100)/100;
   if(o.kind==='سداد فاتورة سابقه')o.vatMode=null;
   if(!o.vatMode||o[base]==null){o.vatMode=null;o.vatNet=o.vatAmt=o.vatGross=null;return o}
   if(o.vatMode==='excl'){const net=Number(o[base])||0,g=r2(net*(1+rt/100));if(base==='due'&&Number(o.paid)===net)o.paid=g;o.vatNet=net;o.vatAmt=r2(g-net);o.vatGross=g;o[base]=g}
@@ -1091,7 +1092,7 @@ const F={
   {k:'item',l:'بيان الصرف',t:'text',list:()=>L('warehouseItems'),req:1,w:1},
   {k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources'),req:1},{k:'invoices',l:'عدد الفواتير',t:'num'},{k:'notes',l:'ملاحظات',t:'text'},...VATF(),{k:'img',l:'صورة الفاتورة',t:'img',w:1}],{vat:'amount'}),
  expenses:crud('expenses','مصروف',[
-  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('expenseItems'),req:1,w:1},{k:'fund',l:'إيداع في صندوق (اختياري)',t:'sel',o:()=>A.funds.filter(f=>f.active!==false).map(f=>f.name),w:1},{k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'due',l:'المبلغ المستحق',t:'num',req:1},{k:'paid',l:'المبلغ المسدد',t:'num'},
+  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('expenseItems'),req:1,w:1},{k:'fund',l:'إيداع في صندوق (اختياري)',t:'sel',o:()=>A.funds.filter(f=>f.active!==false).map(f=>f.name),w:1},{k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'due',l:'المبلغ',t:'num',req:1},
   {k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources')},
   {k:'invoices',l:'عدد الفواتير',t:'num'},{k:'flag',l:'تم الدفع فعلياً؟',t:'flag',w:1},...VATF(),{k:'img',l:'صورة الفاتورة',t:'img',w:1}],{vat:'due',hint:'بند «المستودع» يُحوَّل كرصيد للمستودع ولا يدخل في المصروفات التشغيلية.'}),
  whIn:crud('whIn','وارد للمستودع',[
@@ -1122,16 +1123,17 @@ const F={
 // payroll: payment split fields
 const PSRC=['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'];
 function payForm(id){
-  const r=id?A.payroll.find(x=>x.id===id):{pay:{},month:VM};if(!r)return;const SR=[...new Set([...PSRC,...Object.keys(r.pay||{})])];const row=Object.assign({},r);SR.forEach((s,i)=>row['p'+i]=(r.pay||{})[s]||'');
-  row.payJ=JSON.stringify(r.pay||{});
+  const r=id?A.payroll.find(x=>x.id===id):{pay:{},month:VM};if(!r)return;const SR=[...new Set([...PSRC,...Object.keys(r.pay||{})])];const row=Object.assign({},r);
+  row.payJ=JSON.stringify(r.pay||{});if(row.workDays==null)row.workDays=id?'':30;
   const fields=[...F.payroll.fieldsList,{k:'payJ',l:'الدفع',t:'pay',w:1,srcs:SR,due:o=>payrollRow({basic:o.basic,deduction:o.deduction,otDays:o.otDays,pay:{}}).due}];
   const save=o=>{if(!id&&!Number(o.basic)){const st=(A.staff||[]).find(s=>s.name===o.name);if(st)o.basic=st.basic}
-    try{o.pay=JSON.parse(o.payJ||'{}')}catch(e){o.pay={}}for(const k in o.pay)if(!(Number(o.pay[k])>0))delete o.pay[k];delete o.payJ;
+    try{o.pay=JSON.parse(o.payJ||'{}')}catch(e){o.pay={}}for(const k in o)if(/^p\d+$/.test(k))delete o[k];for(const k in o.pay)if(!(Number(o.pay[k])>0))delete o.pay[k];delete o.payJ;
     if(id){Object.assign(r,o);audit('تعديل','الرواتب',r.name)}else{o.id=uid('pa');o.month=VM;A.payroll.push(o);audit('إضافة','الرواتب',o.name)}commit('تم الحفظ','payroll')};
-  openForm({title:id?'تعديل راتب — '+mName():'إضافة موظف — '+mName(),fields,row,onSave:save,onDel:id&&canDel()?()=>{A.payroll=A.payroll.filter(x=>x.id!==id);audit('حذف','الرواتب',r.name);commit('تم الحذف','payroll')}:null,hint:'الإجمالي المستحق = (الأساسي − الحسم) + (الأساسي ÷ 30 × أيام الإضافي)، مقرّب لأقرب ريال.'});
+  openForm({title:id?'تعديل راتب — '+mName():'إضافة موظف — '+mName(),fields,row,onSave:save,onDel:id&&canDel()?()=>{A.payroll=A.payroll.filter(x=>x.id!==id);audit('حذف','الرواتب',r.name);commit('تم الحذف','payroll')}:null,hint:'المستحق = (الأساسي ÷ 30 × أيام العمل) − الحسم + (الأساسي ÷ 30 × أيام الإضافي). الموظف اللي انضاف راتبه هالشهر ما يطلع في القائمة.'});
 }
 F.payroll.fieldsList=[
-  {k:'name',l:'اسم الموظف',t:'text',list:()=>L('employees'),req:1,w:1},{k:'basic',l:'الراتب الأساسي',t:'num',req:1},{k:'deduction',l:'الحسم',t:'num'},
+  {k:'name',l:'اسم الموظف',t:'sel',req:1,w:1,o:v=>{const taken=new Set(A.payroll.filter(p=>p.month===VM&&p.id!==v.id).map(p=>p.name));const st=(A.staff||[]).filter(s=>stStatus(s)!=='inactive').map(s=>s.name);return (st.length?st:L('employees')).filter(n=>!taken.has(n))}},
+  {k:'basic',l:'الراتب الأساسي (من قاعدة الموظفين)',t:'num',req:1},{k:'workDays',l:'عدد أيام العمل',t:'num',min:0,max:30},{k:'deduction',l:'الحسم',t:'num'},
   {k:'otDays',l:'أيام الإضافي',t:'num'},{k:'confirmed',l:'تأكيد الدفع',t:'bool'}];
 
 /* ---------- views ---------- */
@@ -1311,7 +1313,7 @@ function payWidget(fd,val){let p={};try{p=JSON.parse(val||'{}')}catch(e){}const 
 const payShort=s=>{const l=payLabel(s);return l.replace(/^تحويل — /,'')};
 function pwState(w){return JSON.parse(w.querySelector('[data-k]').value||'{}')}
 function pwSet(w,p){w.querySelector('[data-k]').value=JSON.stringify(p);pwSum(w)}
-function pwDue(){const g=k=>Number(($('#f_'+k)||{}).value)||0;return payrollRow({basic:g('basic'),deduction:g('deduction'),otDays:g('otDays'),pay:{}}).due}
+function pwDue(){const g=k=>Number(($('#f_'+k)||{}).value)||0;const w=$('#f_workDays');return payrollRow({basic:g('basic'),deduction:g('deduction'),otDays:g('otDays'),workDays:w&&w.value!==''?Number(w.value):null,pay:{}}).due}
 function pwRender(w){const srcs=JSON.parse(w.dataset.srcs),p=pwState(w),mode=w.dataset.mode;const b=w.querySelector('.pwb');
   if(!mode){b.innerHTML='';}
   else if(mode!=='split'){b.innerHTML=`<label class="pwone"><span>المبلغ من ${esc(payLabel(mode))}</span><input type="number" inputmode="decimal" step="any" data-pwa="${esc(mode)}" value="${p[mode]??''}"></label>`}
@@ -1333,6 +1335,9 @@ document.addEventListener('input',e=>{const w=e.target.closest('[data-pw]');if(w
 document.addEventListener('change',e=>{const w=e.target.closest('[data-pw]');if(w)pwRead(w)});
 /* init when a form with the widget opens */
 new MutationObserver(()=>{const w=document.querySelector('#mf [data-pw]:not([data-init])');if(!w)return;w.dataset.init=1;const p=pwState(w),k=Object.keys(p).filter(x=>Number(p[x]));w.dataset.mode=k.length>1?'split':k[0]||'';pwRender(w)}).observe(document.getElementById('ovl'),{childList:true});
+
+/* payroll: picking an employee fills the basic salary from the staff database */
+document.addEventListener('change',e=>{if(e.target.id!=='f_name'||!$('#f_workDays'))return;const st=(A.staff||[]).find(s=>s.name===e.target.value);if(st){$('#f_basic').value=st.basic||'';const w=$('#f_workDays');if(!w.value)w.value=30}const x=$('#mf [data-pw]');if(x)pwSum(x)});
 
 /* ================= migrations ================= */
 function migrateTransfers(S){
@@ -2095,7 +2100,7 @@ V.vat=()=>{
   const C=vatCalc(),bz=A.biz||{};
   const card=(l,v,s,c='')=>`<div class="kpi ${c}"><span>${l}</span><b class="n">${fm(v)}<small>ر.س</small></b>${s?`<small>${s}</small>`:''}</div>`;
   return `<div class="ph"><div><h2>ضريبة القيمة المضافة</h2><p>${bz.vat?'الرقم الضريبي <b class="n">'+esc(bz.vat)+'</b>':'<a href="#setup" data-goset="org">أضف الرقم الضريبي من الإعدادات ← المنشأة</a>'} · النسبة ${C.rt}%</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="addVat"><svg class="i"><use href="#i-plus"/></svg>فاتورة مشتريات</button><button class="btn" data-act="vatXlsx"><svg class="i"><use href="#i-dl"/></svg>Excel</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="vatXlsx"><svg class="i"><use href="#i-dl"/></svg>Excel</button></div></div>
   <div class="fper vper" role="group" aria-label="فترة الإقرار"><button type="button" data-vatp="m" aria-pressed="${C.P.k==='m'}">شهري — ${esc(ymName(VM))}</button><button type="button" data-vatp="q" aria-pressed="${C.P.k==='q'}">ربع سنوي — ${esc(C.P.k==='q'?C.P.label:'الربع '+(Math.floor((Number(VM.slice(5))-1)/3)+1))}</button></div>
   <section class="vret"><h3>الإقرار الضريبي — ${esc(C.P.label)}</h3>
    <div class="vrow"><span>المبيعات (شاملة الضريبة)</span><b class="n">${fm(C.sales)}</b></div>
@@ -2104,7 +2109,7 @@ V.vat=()=>{
    <div class="vrow"><span>ضريبة المشتريات (المدخلات) <small>${C.inv.length} فاتورة · مشتريات ${fm(C.net)} بدون ضريبة</small></span><b class="n">− ${fm(C.inVat)}</b></div>
    <div class="vrow tot ${C.due>=0?'':'neg'}"><span>${C.due>=0?'صافي الضريبة المستحقة عليك':'صافي ضريبة مستردة لك'}</span><b class="n">${fm(Math.abs(C.due))}</b></div>
    <p class="fnote">تقدير من مبيعات البرنامج وفواتير المشتريات المسجلة — راجعه مع المحاسب قبل التقديم في الزكاة والضريبة.</p></section>
-  <div class="card"><header><h3>المشتريات الخاضعة للضريبة</h3><small>${C.inv.length} عملية — من فواتير المشتريات والمستودع والمصروفات وفواتير الشركات</small></header>
+  <div class="card"><header><h3>المشتريات الخاضعة للضريبة</h3><small>${C.inv.length} عملية — تنضاف تلقائياً من المدفوعات (المستودع، المصروفات، فواتير الشركات) لما تختار شامل أو غير شامل الضريبة</small></header>
    ${table([{h:'التاريخ',v:r=>r.date},{h:'رقم الفاتورة',v:r=>r.invNo},{h:'المورد',v:r=>r.supplier},{h:'الرقم الضريبي',v:r=>r.supplierVat||''},{h:'المصدر',v:r=>r.src},{h:'بدون ضريبة',v:r=>Number(r.net)||0,n:1},{h:'الضريبة',v:r=>Number(r.vatAmt)||0,n:1},{h:'الإجمالي',v:r=>Number(r.gross)||0,n:1}],C.inv.map(r=>({...r,_k:r.key})),{key:'vatAny',foot:['الإجمالي',null,null,null,null,C.net,C.inVat,C.gross],empty:'ما فيه فواتير مشتريات في هالفترة — اضغط «فاتورة مشتريات»'})}</div>`;
 };
 async function exportVatXlsx(){try{await loadXLSX()}catch(e){toast('تعذّر تحميل مكتبة Excel');return}
@@ -2618,6 +2623,7 @@ function ensureLists(){
   let ch=false;[...(A.empDocs||[]),...(A.staff||[])].forEach(r=>{if(r.nationality&&NM[r.nationality]&&NM[r.nationality]!==r.nationality){r.nationality=NM[r.nationality];ch=true}});
   if(first||ch){A.listVer=3;commit('','empDocs','staff')}
 }
+
 
 /* ================= router, nav, top bar ================= */
 const TITLES=Object.assign({more:'المزيد',staff:'الموظفين',pdebts:'مديونية الشركاء'},Object.fromEntries(SECTIONS.map(s=>[s[0],s[1]])),{brexp:'مصروفات الفروع',warehouse:'مصروفات المستودع',whin:'التحويلات والوارد',debts:'مدفوعات الشركات',payroll:'الرواتب',expenses:'مصروفات ثابتة وغيرها',daily:'اليومية'});
