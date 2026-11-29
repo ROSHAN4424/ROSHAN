@@ -165,6 +165,7 @@ a.btn{text-decoration:none}
 .rbr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.rbh{display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}.rbh b{flex:none}.rbh span{flex:1;color:var(--mute);font-size:13px}
 .rday{display:flex;align-items:center;gap:10px;padding:7px 0}.rday span{flex:1;font-size:14.5px;display:grid}.rday small{color:var(--mute);font-size:12px}.rday .n{font-weight:700}.rday+.rday{border-top:1px dashed var(--line)}.rday.done .n{color:#0f8a5f}
 .rlast{margin:14px 0 4px;font-size:14px;color:var(--mute)}
+.sr2.spd{display:flex;align-items:center;justify-content:space-between}.sr2.spd b{font-size:15px;padding:10px 14px;border-radius:12px;background:var(--soft)}
 .dopt{display:grid;gap:4px;margin-top:10px}.ckb{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px 0;cursor:pointer}.ckb input{width:22px;height:22px;accent-color:var(--p)}
 .dact{display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px}.dact .pri{flex:1 1 200px;min-height:50px;font-size:17px}.dact .del{margin-inline-start:auto}
 @media(max-width:600px){.slip section{padding:12px 14px}.sr2>span{font-size:15px}.sr2 input,.sr2 select{width:58%}.rem b{font-size:28px}.dact{padding:14px}}
@@ -969,7 +970,7 @@ function openForm({title,fields,row,onSave,onDel,hint}){
 const labelOf=o=>[o.name||o.item||o.creditor||o.type||o.method&&payLabel(o.method)||'',o.amount!=null?fm(o.amount)+' ر.س':o.due!=null?fm(o.due)+' ر.س':''].filter(Boolean).join(' — ');
 function toDated(key,o,base){if(MONTHLY[key]==='date'){if('day' in o){const ym=base&&base.date?String(base.date).slice(0,7):VM;const n=Number(ymEnd(ym).slice(8));o.date=ym+'-'+String(Math.max(1,Math.min(Number(o.day)||1,n))).padStart(2,'0');delete o.day}if(!o.date)o.date=(base&&base.date)||defDate()}if(MONTHLY[key]==='month'&&!o.month)o.month=(base&&base.month)||VM;return o}
 function crud(key,title,fields,extra={}){
-  return {fields,add:(def={})=>openForm({title:'إضافة '+title,fields,row:def,hint:extra.hint,onSave:o=>{o.id=uid(key.slice(0,2));o.by=ME.username;o.at=new Date().toISOString();toDated(key,o);A[key].push(o);audit('إضافة',title,labelOf(o));commit('تمت الإضافة',key)}}),
+  return {fields,add:(def={})=>openForm({title:'إضافة '+title,fields,row:def,hint:extra.hint,onSave:o=>{o.id=uid(key.slice(0,2));o.by=ME.username;if(key==='warehouse'||key==='expenses')o.spender=ME.name||ME.username;o.at=new Date().toISOString();toDated(key,o);A[key].push(o);audit('إضافة',title,labelOf(o));commit('تمت الإضافة',key)}}),
     edit:id=>{const r=A[key].find(x=>x.id===id);if(!r)return;const row={...r};if(MONTHLY[key]==='date'&&fields.some(f=>f.k==='day'))row.day=dayOfRow(r);
       openForm({title:'تعديل '+title,fields,row,hint:extra.hint,onSave:o=>{toDated(key,o,r);Object.assign(r,o,{edited:ME.username,editedAt:new Date().toISOString()});delete r.day;audit('تعديل',title,labelOf(r));commit('تم الحفظ',key)},
        onDel:canDel()?()=>{A[key]=A[key].filter(x=>x.id!==id);audit('حذف',title,labelOf(r));commit('تم الحذف',key)}:null})}};
@@ -995,11 +996,11 @@ const F={
   {k:'paid',l:'المبلغ المسدد',t:'num'},{k:'note',l:'الحالة / ملاحظة',t:'text'}]),
  warehouse:crud('warehouse','مصروف مستودع',[
   {k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'amount',l:'المبلغ',t:'num',req:1},
-  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('warehouseItems'),req:1,w:1},{k:'spender',l:'جهة الصرف',t:'sel',o:()=>spenderOpts()},
+  {k:'item',l:'بيان الصرف',t:'text',list:()=>L('warehouseItems'),req:1,w:1},
   {k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources'),req:1},{k:'invoices',l:'عدد الفواتير',t:'num'},{k:'notes',l:'ملاحظات',t:'text'},{k:'img',l:'صورة الفاتورة',t:'img',w:1}]),
  expenses:crud('expenses','مصروف',[
   {k:'item',l:'بيان الصرف',t:'text',list:()=>L('expenseItems'),req:1,w:1},{k:'fund',l:'إيداع في صندوق (اختياري)',t:'sel',o:()=>A.funds.filter(f=>f.active!==false).map(f=>f.name),w:1},{k:'day',l:'اليوم من الشهر',t:'num',min:1,max:31,req:1},{k:'due',l:'المبلغ المستحق',t:'num',req:1},{k:'paid',l:'المبلغ المسدد',t:'num'},
-  {k:'spender',l:'جهة الصرف',t:'sel',o:()=>spenderOpts()},{k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources')},
+  {k:'source',l:'مصدر الدفع',t:'sel',o:()=>L('paySources')},
   {k:'invoices',l:'عدد الفواتير',t:'num'},{k:'flag',l:'تم الدفع فعلياً؟',t:'flag',w:1},{k:'img',l:'صورة الفاتورة',t:'img',w:1}],{hint:'بند «المستودع» يُحوَّل كرصيد للمستودع ولا يدخل في المصروفات التشغيلية.'}),
  whIn:crud('whIn','وارد للمستودع',[
   {k:'method',l:'طريقة الوارد',t:'seg',w:1,req:1,o:()=>L('paySources').map(x=>[x,payLabel(x)])},
@@ -1288,7 +1289,7 @@ V.daily=()=>{
     <label class="sr2 note"><span>توضيح الأخرى</span><input data-t="otherNote" list="dlNotes" value="${esc(r.otherNote||'')}" placeholder="مثال: ريد + تسوية"><datalist id="dlNotes">${L('otherNotes').map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
     <div class="tot"><span>الإجمالي</span><b data-o="exp">0</b></div></section>
    <section class="sb4"><div class="rem"><span>المتبقي<small>النقد − المصروفات</small></span><b data-o="rem">0</b></div>
-    <div class="dopt"><label class="sr2"><span>جهة الصرف</span><select data-t="spender"><option value="">—</option>${spenderOpts(r.spender).map(x=>`<option ${r.spender===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+    <div class="dopt"><div class="sr2 spd"><span>جهة الصرف</span><b>${esc(r.spender||ME.name||ME.username)}</b></div>
     <input type="hidden" data-t="received" value="${r.received?'1':''}">
     <button type="button" class="recvb" data-recv aria-pressed="${!!r.received}"><svg class="i"><use href="#i-cash"/></svg><span><b>${r.received?'تم استلام المبلغ':'استلام المبلغ المتبقي'}</b><small>${r.received&&r.receivedBy?'استلمه '+esc(nameOf(r.receivedBy)):'اضغط عند استلام النقد من الفرع'}</small></span><em>${r.received?'✓':''}</em></button></div></section>
    <div class="dact"><button class="btn pri big" type="submit">${saved?'حفظ التعديل':'حفظ اليومية'}</button>${saved?'<button class="btn ico wa" type="button" data-act="img" aria-label="إرسال صورة واتساب" title="إرسال صورة واتساب"><svg viewBox="0 0 24 24" class="ii"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 7.6c.3-.6.6-.6.9-.6h.6c.2 0 .5 0 .7.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4 0 .7.8 1.3 1.9 2.3 3.2 2.9.3.1.5.1.7-.1l.8-.9c.2-.2.4-.3.7-.2l2 .9c.3.1.5.3.4.6-.1 1-.9 2-2 2.1-1.1.2-2.6-.2-4.4-1.4-2-1.3-3.4-3.2-3.9-4.4-.5-1.300-.3-2.5.1-3.1z" fill="currentColor"/></svg></button>':''}<button class="btn ico" type="button" data-act="copySlip" aria-label="نسخ كنص" title="نسخ كنص"><svg viewBox="0 0 24 24" class="ii"><rect x="8" y="8" width="12" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>${saved&&canDel()?'<button class="btn ico del" type="button" data-act="delSlip" aria-label="حذف اليومية" title="حذف اليومية"><svg viewBox="0 0 24 24" class="ii"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':''}</div>
@@ -1327,7 +1328,7 @@ function slipSave(){
   if(!o.match){toast('حدّد: مطابق فودكس أو غير مطابق');const b=document.querySelector('#slip .fmatch');b&&b.scrollIntoView({block:'center',behavior:'smooth'});b&&b.classList.add('shake');setTimeout(()=>b&&b.classList.remove('shake'),600);return}
   if(o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
   o.cash=c.cash;const date=dateFromDay(tabState.dDay);
-  let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;
+  let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;o.spender=(r&&r.spender)||ME.name||ME.username;
   if(!r){r={id:uid('da'),branch:tabState.dBr,date,by:ME.username,at:new Date().toISOString()};A.days.push(r)}
   if(o.received&&!r.received){o.receivedBy=ME.username;o.receivedAt=new Date().toISOString()}if(!o.received){o.receivedBy=null;o.receivedAt=null}
   Object.assign(r,o,{edited:ME.username,editedAt:new Date().toISOString()});delete r.day;
