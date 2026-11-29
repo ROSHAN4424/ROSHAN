@@ -203,8 +203,8 @@ a.btn{text-decoration:none}
 .lg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lg .lsub{margin-top:14px!important}.lg .lsub{color:#c9c3f2;margin:0 0 22px;font-size:14.5px}
 .lcard{background:var(--card);border-radius:18px;padding:22px;text-align:start;display:grid;gap:14px;box-shadow:0 24px 60px #0006}
 .lcard h2{margin:0;font-size:20px}.lcard p{margin:-6px 0 0;color:var(--mute);font-size:13.5px}
-.pw{position:relative}.pw input{padding-inline-end:70px!important}
-.pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);height:34px;border:0;background:none;color:var(--p);font-weight:600;font-size:13px;cursor:pointer}
+.pw{position:relative}.pw input{padding-left:50px!important;padding-right:14px!important}
+.pw button{position:absolute;left:4px;right:auto;top:50%;transform:translateY(-50%);width:42px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:#8a84a3;cursor:pointer;padding:0}.pw button:active{background:rgba(80,30,200,.08)}.pw button.on{color:var(--p)}
 .err{color:var(--bad);font-weight:600;font-size:13.5px;min-height:20px}
 .lfoot{color:#a9a2e0;font-size:12px;margin-top:16px}
 .keybox{direction:ltr;font:700 22px/1.4 monospace;letter-spacing:2px;text-align:center;background:var(--soft);border:2px dashed var(--p);border-radius:12px;padding:14px;color:var(--p)}
@@ -527,7 +527,7 @@ body{background:var(--soft2)}
    <p>أنشئ حساب المدير (الأدمن). بعدها تضيف حسابات الموظفين وصلاحياتهم من الإعدادات.</p>
    <div class="fl"><label for="sName">الاسم</label><input id="sName" required></div>
    <div class="fl"><label for="sUser">اسم المستخدم</label><input id="sUser" required dir="ltr" autocapitalize="off"></div>
-   <div class="fl"><label for="sPass">كلمة المرور</label><div class="pw"><input id="sPass" type="password" required minlength="4" dir="ltr"><button type="button" data-eye="sPass">إظهار</button></div></div>
+   <div class="fl"><label for="sPass">كلمة المرور</label><div class="pw"><input id="sPass" type="password" required minlength="4" dir="ltr"><button type="button" data-eye="sPass" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
    <div class="fl"><label for="sPass2">تأكيد كلمة المرور</label><input id="sPass2" type="password" required dir="ltr"></div>
    <div class="err" id="sErr" role="alert"></div>
    <button class="btn pri" type="submit">إنشاء الحساب والدخول</button>
@@ -536,7 +536,7 @@ body{background:var(--soft2)}
    <h2>تسجيل الدخول</h2>
    <p>الصلاحيات والفرع تتحدد تلقائياً من حسابك.</p>
    <div class="fl"><label for="lUser">اسم المستخدم</label><input id="lUser" required autocomplete="username" dir="ltr" autocapitalize="off"></div>
-   <div class="fl"><label for="lPass">كلمة المرور</label><div class="pw"><input id="lPass" type="password" required autocomplete="current-password" dir="ltr"><button type="button" data-eye="lPass">إظهار</button></div></div>
+   <div class="fl"><label for="lPass">كلمة المرور</label><div class="pw"><input id="lPass" type="password" required autocomplete="current-password" dir="ltr"><button type="button" data-eye="lPass" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
    <div class="err" id="lErr" role="alert"></div>
    <button class="btn pri" type="submit">دخول</button>
    <button class="linkb" type="button" id="toRec">نسيت كلمة المرور؟</button>
@@ -876,7 +876,7 @@ function boot(){
   const ss=lsGet('roshan-session');const u=ss&&findUser(ss.u);
   if(u&&u.hash===ss.h&&u.active!==false)enterApp(u);else showLogin();
 }
-document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'إظهار':'إخفاء'});
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye),sh=i.type==='password';i.type=sh?'text':'password';b.classList.toggle('on',sh);b.innerHTML=sh?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';b.setAttribute('aria-label',sh?'إخفاء كلمة المرور':'إظهار كلمة المرور')});
 $('#fSign').onsubmit=async e=>{e.preventDefault();const n=$('#sName').value.trim(),un=$('#sUser').value.trim(),p=$('#sPass').value,p2=$('#sPass2').value,er=$('#sErr');
   if(FB_ON?FB_SETUP:USERS.length){er.textContent='يوجد حساب أدمن مسبقاً — سجّل الدخول';showForm('fIn');return}
   if(!n||!un||p.length<4){er.textContent='أكمل الحقول (كلمة المرور 4 أحرف على الأقل)';return}if(p!==p2){er.textContent='كلمتا المرور غير متطابقتين';return}
