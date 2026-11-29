@@ -1722,13 +1722,15 @@ function fbBoot(){
 async function fbSignup(n,un,p,er){
   signingUp=true;
   try{
-    const cred=await AUTHN.createUserWithEmailAndPassword(fbEmail(un),p);const uidA=cred.user.uid;
+    let cred;try{cred=await AUTHN.createUserWithEmailAndPassword(fbEmail(un),p)}
+    catch(x){if(x.code!=='auth/email-already-in-use')throw x;/* half-finished setup from an earlier try: sign in and finish it */cred=await AUTHN.signInWithEmailAndPassword(fbEmail(un),p)}
+    const uidA=cred.user.uid;
     await DB.doc('members/'+uidA).set({username:un.toLowerCase(),role:'admin',active:true});
     const u={id:uid('u'),uid:uidA,name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,created:new Date().toISOString()};
     let prev=[];try{const d=await DB.doc('kv/users').get();if(d.exists&&Array.isArray((d.data()||{}).list))prev=d.data().list}catch(e){}
     USERS=[...prev.filter(x=>String(x.username).toLowerCase()!==un.toLowerCase()),u];await saveUsers();await DB.doc('pub/setup').set({done:true,at:new Date().toISOString()});FB_SETUP=true;
     signingUp=false;fbStop();startDb();
-  }catch(x){signingUp=false;er.textContent=x.code==='auth/email-already-in-use'?'اسم المستخدم مستخدم مسبقاً':x.code==='auth/weak-password'?'كلمة المرور 6 أحرف على الأقل':'تعذّر إنشاء الحساب: '+(x.code||x.message)}
+  }catch(x){signingUp=false;er.textContent=/wrong-password|invalid-credential|invalid-login/.test(x.code||'')?'اسم المستخدم هذا مسجّل من قبل بكلمة مرور ثانية — اكتب كلمة المرور اللي استخدمتها أول مرة، أو اختر اسم مستخدم ثاني':x.code==='auth/weak-password'?'كلمة المرور 6 أحرف على الأقل':'تعذّر إنشاء الحساب: '+(x.code||x.message)}
 }
 async function fbLogin(un,p,er){
   const cands=[];try{const d=await DB.doc('logins/'+String(un).trim().toLowerCase()).get();if(d.exists&&(d.data()||{}).email)cands.push(d.data().email)}catch(e){}
