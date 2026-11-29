@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="b661f10243"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="85be1f6274"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -925,7 +925,7 @@ function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#splash').hidden=true;
   if(FB_ON?!FB_SETUP:!USERS.length)showForm('fSign');else showForm('fIn');
   setTimeout(()=>{const f=document.querySelector('#login form:not([hidden]) input');f&&f.focus()},50)}
-function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds();ensureLists()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();if(!can(cur()))location.hash='#'+firstAllowed();render()}
+function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds();ensureLists()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();{const h='#'+(can('home')?'home':firstAllowed());if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}render()}
 function firstAllowed(){const s=SECTIONS.find(x=>can(x[0]));return s?s[0]:'home'}
 function boot(){
   if(loaded)return;loaded=true;
