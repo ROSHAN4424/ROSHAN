@@ -199,6 +199,7 @@ a.btn{text-decoration:none}
 .fmsel{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}.fmsel>b{flex-basis:100%}.fmsel span{font-size:13px;color:var(--mute)}.fmsel span b{color:var(--ink)}.fmsel b.good{color:#0f8a5f}.fmsel b.bad{color:var(--bad)}.fmsel .btn{margin:0}
 #chart{position:relative}#chart .hit{cursor:pointer}#chart .hit.on{fill:color-mix(in srgb,var(--p) 10%,transparent)}
 .ctip{position:absolute;top:4px;z-index:2;display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px #0002;font-size:12.5px;white-space:nowrap;pointer-events:none}.ctip span{display:flex;align-items:center;gap:6px}.ctip i{width:8px;height:8px;border-radius:2px}
+.pdi em.over,.pdc b.over{color:#b07000}
 .dopt{display:grid;gap:4px;margin-top:10px}.ckb{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px 0;cursor:pointer}.ckb input{width:22px;height:22px;accent-color:var(--p)}
 .dact{display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px}.dact .pri{flex:1 1 200px;min-height:50px;font-size:17px}.dact .del{margin-inline-start:auto}
 @media(max-width:600px){.slip section{padding:12px 14px}.sr2>span{font-size:15px}.sr2 input,.sr2 select{width:58%}.rem b{font-size:28px}.dact{padding:14px}}
@@ -720,7 +721,7 @@ function report(S){
     {k:'المصروفات التشغيلية',due:sum(exps.filter(isOps),e=>e.due),paid:sum(exps.filter(isOps),e=>e.paid),done:sum(exps.filter(e=>isOps(e)&&e.flag==='✓'),e=>e.paid)},
     {k:'الرواتب',due:sum(pay,p=>p.due),paid:sum(pay,p=>p.paid)},
     {k:'سداد الديون والالتزامات',due:sum(debtPay,m=>m.amount),paid:sum(debtPay,m=>m.amount),done:sum(debtPay.filter(m=>m.flag==='✓'),m=>m.amount)},
-    {k:'ديون الشركاء',due:sum(pdM,p=>p.amount),paid:sum(pdM,p=>p.paid),rem:sum(pdM,p=>Math.max(0,N(p.amount)-N(p.paid)))},
+    {k:'ديون الشركاء',due:sum(pdM,p=>p.amount),paid:sum(pdM,p=>p.paid),rem:sum(pdM,p=>N(p.amount)-N(p.paid))},
   ];
   // liquidity by source
   const used=new Set([...S.lists.paySources]);S.expenses.forEach(e=>e.source&&used.add(e.source));S.debtMoves.forEach(m=>m.source&&used.add(m.source));S.payroll.forEach(p=>Object.keys(p.pay||{}).forEach(k=>used.add(k)));br.forEach(b=>Object.keys(b.tr).forEach(k=>{if(b.tr[k])used.add(k)}));S.warehouse.forEach(w=>w.source&&used.add(w.source));(S.whIn||[]).forEach(w=>w.method&&used.add(w.method));fm_.forEach(m=>m.source&&used.add(m.source));
@@ -1142,8 +1143,8 @@ V.branches=()=>{
    {h:'الحالة',v:r=>(Math.abs(r.diff)>0.009?tag('فرق '+fm(r.diff),'bad')+' ':'')+(r.row.received?tag('مستلم ✓','ok'):r.row.handedBy?tag('سُلّم — بانتظار التأكيد','info'):tag('لم يُستلم','warn')),html:1}],
    rows,{key:'day',empty:'لا توجد يوميات محفوظة لهذا الفرع بعد',foot:['الإجمالي',M.foodics,M.mada,M.madaDriver,M.total,M.cash,M.trT,M.wd,M.deliver,null]})}</div></div>
   <div class="card"><header><h3>ديون الشركاء من النقد — ${esc(b)}</h3><button class="btn sm pri" data-act="addPd"><svg class="i"><use href="#i-plus"/></svg>إضافة</button></header>
-  ${table([{h:'التاريخ',v:r=>r.date},{h:'اسم المديون',v:r=>r.name},{h:'المديونية',v:r=>r.amount,n:1},{h:'المسدد',v:r=>r.paid,n:1},{h:'المتبقي',v:r=>Math.max(0,r.amount-(r.paid||0)),n:1},{h:'الحالة',v:r=>stTag(Math.max(0,r.amount-(r.paid||0))===0?'مسدد بالكامل':(r.paid?'سداد جزئي':'غير مسدد')),html:1},{h:'ملاحظة',v:r=>r.note}],pd,
-   {key:'partnerDebts',foot:['الإجمالي',null,pd.reduce((s,r)=>s+r.amount,0),pd.reduce((s,r)=>s+(r.paid||0),0),pd.reduce((s,r)=>s+Math.max(0,r.amount-(r.paid||0)),0),null,null]})}</div>`;
+  ${table([{h:'التاريخ',v:r=>r.date},{h:'اسم المديون',v:r=>r.name},{h:'المديونية',v:r=>r.amount,n:1},{h:'المسدد',v:r=>r.paid,n:1},{h:'المتبقي',v:r=>(r.amount-(r.paid||0)),n:1},{h:'الحالة',v:r=>stTag((r.amount-(r.paid||0))===0?'مسدد بالكامل':(r.paid?'سداد جزئي':'غير مسدد')),html:1},{h:'ملاحظة',v:r=>r.note}],pd,
+   {key:'partnerDebts',foot:['الإجمالي',null,pd.reduce((s,r)=>s+r.amount,0),pd.reduce((s,r)=>s+(r.paid||0),0),pd.reduce((s,r)=>s+(r.amount-(r.paid||0)),0),null,null]})}</div>`;
 };
 V.whin=()=>V.warehouse();
 V.warehouse=()=>{
@@ -1222,7 +1223,7 @@ V.report=()=>{
   <h4>المصروفات والالتزامات المسددة</h4>${table([{h:'البند',v:r=>r.k},{h:'مبلغ الالتزام',v:r=>r.due,n:1},{h:'مبلغ السداد',v:r=>r.paid,n:1},{h:'المتبقي غير المسدد',v:r=>rem(r),n:1},{h:'المسدد فعلياً ✓',v:r=>r.done??r.paid,n:1}],R.lines,{foot:['الإجمالي',...['due','paid'].map(k=>R.lines.reduce((s,r)=>s+r[k],0)),R.lines.reduce((s,r)=>s+rem(r),0),R.lines.reduce((s,r)=>s+(r.done??r.paid),0)]})}
   <h4>حركة السيولة حسب مصدر التحصيل والدفع</h4>${table([{h:'المصدر',v:r=>r.src},{h:'الإيرادات',v:r=>r.inc,n:1},{h:'المدفوع',v:r=>r.out,n:1},{h:'المتاح',v:r=>r.left,n:1}],R.liq,{foot:['الإجمالي',R.revenue,R.outflow,R.net]})}
   <h4>الالتزامات والمستحقات</h4>${table([{h:'النوع',v:r=>r[0]},{h:'المبلغ القائم',v:r=>r[1],n:1},{h:'الحالة',v:r=>stTag(r[1]?'قائم':'مسدد'),html:1}],[['ديون والتزامات قائمة',R.owed.debts],['رواتب غير مسددة',R.owed.salaries],['مصروفات مرحّلة',R.owed.carried]],{foot:['الإجمالي',R.owed.total,null]})}
-  <h4>مديونية الشركاء</h4>${table([{h:'الشريك',v:r=>r[0]},{h:'المديونية',v:r=>r[1].amount,n:1},{h:'المسدد',v:r=>r[1].paid,n:1},{h:'المتبقي',v:r=>Math.max(0,r[1].amount-r[1].paid),n:1}],Object.entries(R.partners))}
+  <h4>مديونية الشركاء</h4>${table([{h:'الشريك',v:r=>r[0]},{h:'المديونية',v:r=>r[1].amount,n:1},{h:'المسدد',v:r=>r[1].paid,n:1},{h:'المتبقي',v:r=>(r[1].amount-r[1].paid),n:1}],Object.entries(R.partners))}
   ${funds.length?`<h4>صناديق خطة الأمان للمحل</h4>${table([{h:'الصندوق',v:r=>r.name},{h:'قيمة الصندوق',v:r=>r.commit,n:1},{h:'المسدد',v:r=>r.paid,n:1},{h:'المتبقي',v:r=>r.left,n:1},{h:'الحالة',v:r=>stTag(r.status),html:1}],funds)}`:''}
   </div></div>`;
 };
@@ -1766,7 +1767,7 @@ const PDF={
    '<h2 data-b>المصروفات والالتزامات</h2>'+ptable([{h:'البند',v:r=>r.k},{h:'الالتزام',v:r=>r.due,n:1},{h:'المسدد',v:r=>r.paid,n:1},{h:'المتبقي',v:r=>rem(r),n:1}],R.lines,['الإجمالي',R.lines.reduce((s,r)=>s+r.due,0),R.lines.reduce((s,r)=>s+r.paid,0),R.lines.reduce((s,r)=>s+rem(r),0)])+
    '<h2 data-b>السيولة حسب المصدر</h2>'+ptable([{h:'المصدر',v:r=>payLabel(r.src)},{h:'الوارد',v:r=>r.inc,n:1},{h:'المدفوع',v:r=>r.out,n:1},{h:'المتاح',v:r=>r.left,n:1}],R.liq.filter(l=>l.inc||l.out),['الإجمالي',R.revenue,R.outflow,R.net])+
    '<h2 data-b>المستحقات القائمة</h2>'+ptable([{h:'النوع',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['ديون والتزامات',R.owed.debts],['رواتب غير مسددة',R.owed.salaries],['مصروفات مرحّلة',R.owed.carried]],['الإجمالي',R.owed.total])+
-   (Object.keys(R.partners).length?'<h2 data-b>مديونية الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r[0]},{h:'المديونية',v:r=>r[1].amount,n:1},{h:'المسدد',v:r=>r[1].paid,n:1},{h:'المتبقي',v:r=>Math.max(0,r[1].amount-r[1].paid),n:1}],Object.entries(R.partners)):'')+
+   (Object.keys(R.partners).length?'<h2 data-b>مديونية الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r[0]},{h:'المديونية',v:r=>r[1].amount,n:1},{h:'المسدد',v:r=>r[1].paid,n:1},{h:'المتبقي',v:r=>(r[1].amount-r[1].paid),n:1}],Object.entries(R.partners)):'')+
    (funds.length?'<h2 data-b>صناديق الدعم</h2>'+ptable([{h:'الصندوق',v:r=>r.name},{h:'الإيداعات',v:r=>r.dep,n:1},{h:'السحوبات',v:r=>r.wd,n:1},{h:'الموجود',v:r=>r.balance,n:1}],funds):'')+
    '<div class="sg" data-b><div>المحاسب</div><div>المدير</div></div>'+pfoot()}},
  daily(){const c=slipCalc();if(!c)return null;const o=c.o,f=x=>fm(Number(x)||0),r=(a,b,t)=>`<div class="r ${t?'t':''}"><span>${esc(a)}</span><b>${b}</b></div>`;
@@ -2134,17 +2135,17 @@ V.more=()=>{
 };
 
 /* ================= مديونية الشركاء + الاستلام ================= */
-const pdRem=p=>Math.max(0,(Number(p.amount)||0)-(Number(p.paid)||0));
+const pdRem=p=>Math.round(((Number(p.amount)||0)-(Number(p.paid)||0))*100)/100;
 V.pdebts=()=>{
   const bs=myBranches();const rows=(A.partnerDebts||[]).filter(p=>String(p.date||'').startsWith(VM)&&bs.includes(p.branch));
   const old=(A.partnerDebts||[]).filter(p=>String(p.date||'')<VM+'-01'&&pdRem(p)>0&&bs.includes(p.branch));
   const sm=(a,k)=>a.reduce((x,p)=>x+(k==='rem'?pdRem(p):Number(p[k])||0),0);
   const by={};[...rows,...old].forEach(p=>{const o=by[p.name]||(by[p.name]={name:p.name,amount:0,paid:0,rem:0,items:[]});if(String(p.date).startsWith(VM)){o.amount+=Number(p.amount)||0;o.paid+=Number(p.paid)||0}o.rem+=pdRem(p);o.items.push(p)});
   const P=Object.values(by).sort((a,b)=>b.rem-a.rem);
-  const item=p=>`<button type="button" class="pdi" data-ed="partnerDebts" data-id="${esc(p.id)}"><span>${esc(String(p.date).slice(5).split('-').reverse().join('/'))} · ${esc(p.branch)}${p.note?' · '+esc(p.note):''}</span><b class="n">${fm(p.amount)}</b>${pdRem(p)?`<em class="n">باقي ${fm(pdRem(p))}</em>`:'<em class="ok">مسدد ✓</em>'}</button>`;
+  const item=p=>`<button type="button" class="pdi" data-ed="partnerDebts" data-id="${esc(p.id)}"><span>${esc(String(p.date).slice(5).split('-').reverse().join('/'))} · ${esc(p.branch)}${p.note?' · '+esc(p.note):''}</span><b class="n">${fm(p.amount)}</b>${pdRem(p)>0?`<em class="n">باقي ${fm(pdRem(p))}</em>`:pdRem(p)<0?`<em class="n over">زيادة سداد ${fm(-pdRem(p))}</em>`:'<em class="ok">مسدد ✓</em>'}</button>`;
   return `<div class="ph"><div><h2>مديونية الشركاء</h2><p>المبالغ اللي سحبها الشركاء من نقد الفروع خلال ${esc(mName())}، وسدادها.</p></div><div><button class="btn pri" data-act="addPd2"><svg class="i"><use href="#i-plus"/></svg>دين على شريك</button></div></div>
-  <div class="kpis">${kpi('ديون '+mName(),sm(rows,'amount'),rows.length+' عملية','main')}${kpi('المسدد',sm(rows,'paid'))}${kpi('المتبقي على الشركاء',sm(rows,'rem')+sm(old,'rem'),old.length?'يشمل '+fm(sm(old,'rem'))+' من شهور سابقة':'',sm(rows,'rem')+sm(old,'rem')?'bad':'good')}</div>
-  ${P.length?`<div class="pdg">${P.map(o=>`<div class="pdc"><div class="pdh"><span class="oav">${esc(o.name.trim().slice(0,2))}</span><div><b>${esc(o.name)}</b><small>${o.items.length} عملية · مسدد ${fm(o.paid)}</small></div><b class="n ${o.rem?'bad':'ok'}">${o.rem?fm(o.rem):'✓'}</b></div><div class="pdl">${o.items.sort((a,b)=>String(b.date).localeCompare(a.date)).map(item).join('')}</div></div>`).join('')}</div>`:'<div class="empty card">لا توجد ديون على الشركاء في هذا الشهر ✓</div>'}`;
+  <div class="kpis">${kpi('ديون '+mName(),sm(rows,'amount'),rows.length+' عملية','main')}${kpi('المسدد',sm(rows,'paid'))}${kpi('المتبقي على الشركاء',sm(rows,'rem')+sm(old,'rem'),sm(rows,'rem')+sm(old,'rem')<0?'السداد أكثر من الدين بـ '+fm(-(sm(rows,'rem')+sm(old,'rem'))):old.length?'يشمل '+fm(sm(old,'rem'))+' من شهور سابقة':'',(sm(rows,'rem')+sm(old,'rem'))>0?'bad':(sm(rows,'rem')+sm(old,'rem'))<0?'':'good')}</div>
+  ${P.length?`<div class="pdg">${P.map(o=>`<div class="pdc"><div class="pdh"><span class="oav">${esc(o.name.trim().slice(0,2))}</span><div><b>${esc(o.name)}</b><small>${o.items.length} عملية · مسدد ${fm(o.paid)}</small></div><b class="n ${o.rem>0?'bad':o.rem<0?'over':'ok'}">${o.rem?fm(o.rem):'✓'}</b></div><div class="pdl">${o.items.sort((a,b)=>String(b.date).localeCompare(a.date)).map(item).join('')}</div></div>`).join('')}</div>`:'<div class="empty card">لا توجد ديون على الشركاء في هذا الشهر ✓</div>'}`;
 };
 function cashPending(){
   const out={};for(const r of A.days){if(r.received||!myBranches().includes(r.branch)||String(r.date)>=todayIso())continue;
@@ -2152,7 +2153,7 @@ function cashPending(){
     const o=out[r.branch]||(out[r.branch]={n:0,sum:0,months:new Set()});o.n++;o.sum+=rem;o.months.add(String(r.date).slice(0,7))}
   return out;
 }
-function partnerOwed(){const by={};(A.partnerDebts||[]).filter(p=>myBranches().includes(p.branch)).forEach(p=>{const r=pdRem(p);if(r>0)by[p.name]=(by[p.name]||0)+r});return by}
+function partnerOwed(){const by={};(A.partnerDebts||[]).filter(p=>myBranches().includes(p.branch)).forEach(p=>{by[p.name]=(by[p.name]||0)+pdRem(p)});for(const k in by)if(by[k]<=0.009)delete by[k];return by}
 function walletBadge(){const a=Object.values(cashPending()).reduce((s,o)=>s+o.n,0),b=Object.keys(partnerOwed()).length;const e=$('#walletN'),r=$('#recvN');if(e){e.hidden=!b;e.textContent=b}if(r){r.hidden=!a;r.textContent=a>99?'99+':a}}
 const dayRem=r=>(Number(r.cash)||0)-((Number(r.wh)||0)+(Number(r.gas)||0)+(Number(r.fuel)||0)+(Number(r.other)||0));
 function recvSheet(){
