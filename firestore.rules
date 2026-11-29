@@ -16,6 +16,11 @@ service cloud.firestore {
       allow create: if signed() && ((!setupDone() && request.auth.uid == uid && request.resource.data.role == 'admin') || isAdmin());
       allow update, delete: if isAdmin();
     }
+    match /logins/{un} {
+      allow read: if true;
+      allow create, update: if signed() && (request.resource.data.uid == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
     match /kv/{doc} {
       allow read: if isMember();
       allow write: if isMember() && (doc != 'users' || isAdmin());
