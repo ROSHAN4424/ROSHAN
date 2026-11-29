@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="1c1153a98b"><meta name="roshan-built" content="2026-11-30 01:07"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="203cb5359d"><meta name="roshan-built" content="2026-11-30 01:15"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -585,6 +585,12 @@ body{background:var(--soft2)}
 .mgrp .mrow .mi{display:none}.mgrp .mrow .mt b{font-weight:500;font-size:16px}.mgrp .mrow .mch{font-size:28px;line-height:1;color:var(--ink)}
 .mgrp .mrow.bad{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important}
 .rsto{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}.rsto input{width:20px;height:20px;margin-top:2px;accent-color:var(--bad)}.rsto span{display:grid}.rsto small{color:var(--mute);font-size:12px}
+details.acc{background:none;margin-bottom:12px}details.acc>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 18px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:17px;font-weight:600;color:var(--ink)}
+details.acc>summary::-webkit-details-marker{display:none}details.acc>summary span{flex:1}details.acc>summary small{color:var(--mute);font-size:12.5px;font-weight:400}
+details.acc>summary::after{content:"‹";font-size:28px;line-height:1;color:var(--ink);transition:transform .2s}details.acc[open]>summary::after{transform:rotate(-90deg)}
+details.acc[open]>summary{border-color:var(--p);background:var(--pl)}.accb{padding:10px 0 0 0;padding-inline-start:14px;animation:fdin .2s}
+details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.rpcard{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -1622,8 +1628,8 @@ const RPT=[
 function reportsList(){
   const brs=myBranches();
   const rows=RPT.map(([g,items])=>{const its=items.filter(x=>can(x[4]));if(!its.length)return '';
-    return `<h4 class="rpg">${g}</h4>${its.map(([k,ic,t,d,,br,xl])=>xl?`<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}">تصدير</button></div>`:br?brs.map(b=>`<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t} — فرع ${esc(b)}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}" data-rbr="${esc(b)}" aria-label="تصدير ${t} ${esc(b)}">تصدير</button></div>`).join(''):
-      `<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}" aria-label="تصدير ${t}">تصدير</button></div>`).join('')}`}).join('');
+    return `<details class="acc" data-acc="rp-${esc(g)}" ${(tabState.acc||{})['rp-'+g]?'open':''}><summary><span>${g}</span><small>${its.reduce((a,x)=>a+(x[5]?myBranches().length:1),0)} تقرير</small></summary><div class="accb">${its.map(([k,ic,t,d,,br,xl])=>xl?`<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}">تصدير</button></div>`:br?brs.map(b=>`<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t} — فرع ${esc(b)}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}" data-rbr="${esc(b)}" aria-label="تصدير ${t} ${esc(b)}">تصدير</button></div>`).join(''):
+      `<div class="rpi"><svg class="i"><use href="#${ic}"/></svg><span><b>${t}</b><small>${d}</small></span><button type="button" class="btn sm" data-rpdf="${k}" aria-label="تصدير ${t}">تصدير</button></div>`).join('')}</div></details>`}).join('');
   return rows||'<div class="empty">ما فيه تقارير مسموحة لحسابك</div>';
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-rxls=vat]')){exportVatXlsx();return}const b=e.target.closest('[data-rpdf]');if(!b)return;if(b.dataset.rbr)tabState.branch=b.dataset.rbr;exportSheet(b.dataset.rpdf)});
@@ -1675,6 +1681,13 @@ document.addEventListener('click',e=>{
   const h=e.target.closest('[data-handnow]');if(h){const r=A.days.find(x=>x.id===h.dataset.handnow);if(!r||r.handedBy||r.received)return;if(!guard())return;
     r.handedBy=ME.username;r.handedAt=new Date().toISOString();audit('تسليم','اليومية',`${r.branch} — ${r.date} — ${fm(dayRem(r))} ر.س`);commit('تم التسليم — بانتظار تأكيد المسؤول','days')}
 });
+
+/* collapsible groups (More page + reports): tap a title to show its options */
+function accMore(){document.querySelectorAll('#view .mgrp').forEach(g=>{const h=g.querySelector(':scope>h4');if(!h)return;const t=h.textContent.trim(),key='mo-'+t;
+  const d=document.createElement('details');d.className='mgrp acc';d.dataset.acc=key;if((tabState.acc||{})[key])d.open=true;
+  const sm=document.createElement('summary');sm.innerHTML=`<span>${esc(t)}</span><small>${g.querySelectorAll(':scope>.mrow').length} خيار</small>`;h.remove();
+  const b=document.createElement('div');b.className='accb';while(g.firstChild)b.appendChild(g.firstChild);d.append(sm,b);g.replaceWith(d)})}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.acc[data-acc]')){tabState.acc=tabState.acc||{};tabState.acc[d.dataset.acc]=d.open}},true);
 
 /* ================= settings (tabs) ================= */
 tabState.set='org';
@@ -2727,6 +2740,7 @@ function render(){
   const cnt={debts:late,docs:dexp,funds:fl};TABS.forEach(t=>{const e=document.querySelector(`[data-hbd="${t.k}"]`);if(!e)return;const n=hubKids(t).reduce((a,c)=>a+(cnt[c[0]]||0),0);e.hidden=!n;e.textContent=n});
   {const al=alertsList().length+followCounts().rc+followCounts().pd;$('#bellN').hidden=!al;$('#bellN').textContent=al>99?'99+':al}
   
+  if(v==='more')accMore();
   if(v==='home'){drawChart();finAnimate()}if(v==='daily'){slipCalc();const st=$('#dstrip'),on=st&&st.querySelector('.on');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.clientWidth/2}
   if(aid&&document.getElementById(aid)&&!document.getElementById('ov')){const e=document.getElementById(aid);e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}
 }
