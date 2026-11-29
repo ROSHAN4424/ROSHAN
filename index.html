@@ -1713,7 +1713,8 @@ async function fbSignup(n,un,p,er){
     const cred=await AUTHN.createUserWithEmailAndPassword(fbEmail(un),p);const uidA=cred.user.uid;
     await DB.doc('members/'+uidA).set({username:un.toLowerCase(),role:'admin',active:true});
     const u={id:uid('u'),uid:uidA,name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,created:new Date().toISOString()};
-    USERS=[u];await saveUsers();await DB.doc('pub/setup').set({done:true,at:new Date().toISOString()});FB_SETUP=true;
+    let prev=[];try{const d=await DB.doc('kv/users').get();if(d.exists&&Array.isArray((d.data()||{}).list))prev=d.data().list}catch(e){}
+    USERS=[...prev.filter(x=>String(x.username).toLowerCase()!==un.toLowerCase()),u];await saveUsers();await DB.doc('pub/setup').set({done:true,at:new Date().toISOString()});FB_SETUP=true;
     signingUp=false;fbStop();startDb();
   }catch(x){signingUp=false;er.textContent=x.code==='auth/email-already-in-use'?'اسم المستخدم مستخدم مسبقاً':x.code==='auth/weak-password'?'كلمة المرور 6 أحرف على الأقل':'تعذّر إنشاء الحساب: '+(x.code||x.message)}
 }
