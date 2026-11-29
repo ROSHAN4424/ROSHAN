@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="926c7cfc38"><meta name="roshan-built" content="2026-11-30 00:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="b36824afc9"><meta name="roshan-built" content="2026-11-30 00:19"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -225,6 +225,12 @@ a.btn{text-decoration:none}
 .cracts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.cra{display:flex;align-items:center;gap:8px;padding:13px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:700 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}.cra span{font-size:18px}.cra.pri{background:var(--p);border-color:var(--p);color:#fff}.cra.ok{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
 .led{display:grid}.lr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer;width:100%}.lr.op{cursor:default;background:var(--soft)}.lr span{display:grid}.lr i{font-style:normal;margin-inline-end:4px}.lr small{color:var(--mute);font-size:11.5px}.lr b.good{color:#0f8a5f}.lr b:last-child{min-width:70px;text-align:end;color:var(--mute)}
 .ah .circ.on{background:var(--p);color:#fff;border-color:var(--p)}
+.pwk{display:grid;gap:10px}.pwc{display:flex;flex-wrap:wrap;gap:6px}.pwc button{flex:1 1 auto;min-width:64px;height:42px;padding:0 12px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);font:600 14px var(--ff);color:var(--ink);cursor:pointer}.pwc button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}.pwc button[data-pm=split][aria-pressed=true]{background:#d98a00;border-color:#d98a00}
+.pwone{display:grid;gap:4px}.pwone span{font-size:13px;color:var(--mute)}.pwone input,.pwr input,.pwr select{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);padding:0 12px;font:700 17px var(--ff);color:var(--ink);min-width:0}
+.pwr{display:grid;grid-template-columns:1.3fr 1fr 40px;gap:8px;align-items:center}.pwr select{font-size:14px;font-weight:600}.pwx{height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--bad);font-size:16px;cursor:pointer}
+.pwadd{height:42px;border:1.5px dashed var(--line);border-radius:12px;background:none;font:600 14px var(--ff);color:var(--p);cursor:pointer}
+.pwsum{background:var(--pl);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.pwbar{height:8px;border-radius:5px;background:var(--card);overflow:hidden}.pwbar i{display:block;height:100%;background:#0f8a5f;transition:width .3s}
+.pwnums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.pwnums span{display:grid;font-size:12px;color:var(--mute)}.pwnums b{font-size:16px;color:var(--ink)}.pwnums .bad b{color:var(--bad)}.pwnums .ok b{color:#0f8a5f}
 .dopt{display:grid;gap:4px;margin-top:10px}.ckb{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px 0;cursor:pointer}.ckb input{width:22px;height:22px;accent-color:var(--p)}
 .dact{display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px}.dact .pri{flex:1 1 200px;min-height:50px;font-size:17px}.dact .del{margin-inline-start:auto}
 @media(max-width:600px){.slip section{padding:12px 14px}.sr2>span{font-size:15px}.sr2 input,.sr2 select{width:58%}.rem b{font-size:28px}.dact{padding:14px}}
@@ -1010,6 +1016,7 @@ function openForm({title,fields,row,onSave,onDel,hint}){
     else if(fd.t==='seg'){const opts=fd.o(v);inp=`<div class="seg wrap" data-k="${fd.k}" data-v="${esc(val)}">${opts.map(([a,b])=>`<button type="button" data-v="${esc(a)}" aria-pressed="${a===val}">${esc(b)}</button>`).join('')}</div>`}
     else if(fd.t==='bool')inp=`<div class="seg" data-k="${fd.k}" data-v="${val?'1':''}" data-bool="1"><button type="button" data-v="1" aria-pressed="${!!val}">نعم</button><button type="button" data-v="" aria-pressed="${!val}">لا</button></div>`
     else if(fd.t==='img'){if(!ASSETS&&!val)return '';inp=`<div class="imgf" data-img="${fd.k}">${val?`<a href="/_blob/${esc(val)}" target="_blank" rel="noopener"><img src="/_blob/${esc(val)}" alt="صورة الفاتورة"></a><button type="button" class="btn sm del" data-rmimg="${fd.k}">إزالة الصورة</button>`:''}${ASSETS?`<label class="btn sm"><svg class="i"><use href="#i-cam"/></svg>${val?'تغيير الصورة':'إرفاق صورة الفاتورة'}<input type="file" accept="image/*" data-file="${fd.k}" hidden></label><span class="imgname"></span>`:''}</div>`}
+    else if(fd.t==='pay')inp=payWidget(fd,val);
     else if(fd.t==='area')inp=`<textarea id="${id}" data-k="${fd.k}">${esc(val)}</textarea>`
     else inp=`<input id="${id}" data-k="${fd.k}" type="${fd.t==='num'?'number':fd.t==='date'?'date':'text'}" ${fd.t==='num'?'step="any" inputmode="decimal"':''} ${fd.min!=null?`min="${fd.min}" max="${fd.max}"`:''} value="${esc(val)}" ${lst?`list="dl_${fd.k}"`:''}>${lst?`<datalist id="dl_${fd.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
     return `<div class="fl ${fd.w?'w':''}" data-f="${fd.k}"><label for="${id}">${esc(fd.l)}${fd.req?' *':''}</label>${inp}</div>`}).join('');
@@ -1110,18 +1117,12 @@ const F={
 const PSRC=['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'];
 function payForm(id){
   const r=id?A.payroll.find(x=>x.id===id):{pay:{},month:VM};if(!r)return;const SR=[...new Set([...PSRC,...Object.keys(r.pay||{})])];const row=Object.assign({},r);SR.forEach((s,i)=>row['p'+i]=(r.pay||{})[s]||'');
-  const SPLIT='تقسيم على أكثر من مصدر',ps=Object.entries(r.pay||{}).filter(([,v])=>Number(v));
-  row.payMode=ps.length>1?SPLIT:ps.length===1?payLabel(ps[0][0]):'';row.payAmt=ps.length===1?ps[0][1]:'';
-  const fields=[...F.payroll.fieldsList,{k:'payMode',l:'طريقة الدفع',t:'sel',w:1,o:()=>[...SR.map(payLabel),SPLIT]},
-    {k:'payAmt',l:'المبلغ المدفوع',t:'num',blank:1,w:1,show:o=>!!o.payMode&&o.payMode!==SPLIT},
-    ...SR.map((s,i)=>({k:'p'+i,l:'من '+payLabel(s),t:'num',blank:1,show:o=>o.payMode===SPLIT}))];
-  const save=o=>{if(!id&&!Number(o.basic)){const st=(A.staff||[]).find(s=>s.name===o.name);if(st)o.basic=st.basic}o.pay={};
-    if(o.payMode===SPLIT)SR.forEach((s,i)=>{if(Number(o['p'+i]))o.pay[s]=Number(o['p'+i])});
-    else if(o.payMode&&Number(o.payAmt)){const s=SR.find(x=>payLabel(x)===o.payMode);if(s)o.pay[s]=Number(o.payAmt)}
-    SR.forEach((s,i)=>delete o['p'+i]);delete o.payMode;delete o.payAmt;
+  row.payJ=JSON.stringify(r.pay||{});
+  const fields=[...F.payroll.fieldsList,{k:'payJ',l:'الدفع',t:'pay',w:1,srcs:SR,due:o=>payrollRow({basic:o.basic,deduction:o.deduction,otDays:o.otDays,pay:{}}).due}];
+  const save=o=>{if(!id&&!Number(o.basic)){const st=(A.staff||[]).find(s=>s.name===o.name);if(st)o.basic=st.basic}
+    try{o.pay=JSON.parse(o.payJ||'{}')}catch(e){o.pay={}}for(const k in o.pay)if(!(Number(o.pay[k])>0))delete o.pay[k];delete o.payJ;
     if(id){Object.assign(r,o);audit('تعديل','الرواتب',r.name)}else{o.id=uid('pa');o.month=VM;A.payroll.push(o);audit('إضافة','الرواتب',o.name)}commit('تم الحفظ','payroll')};
   openForm({title:id?'تعديل راتب — '+mName():'إضافة موظف — '+mName(),fields,row,onSave:save,onDel:id&&canDel()?()=>{A.payroll=A.payroll.filter(x=>x.id!==id);audit('حذف','الرواتب',r.name);commit('تم الحذف','payroll')}:null,hint:'الإجمالي المستحق = (الأساسي − الحسم) + (الأساسي ÷ 30 × أيام الإضافي)، مقرّب لأقرب ريال.'});
-  setTimeout(payHint,60);
 }
 F.payroll.fieldsList=[
   {k:'name',l:'اسم الموظف',t:'text',list:()=>L('employees'),req:1,w:1},{k:'basic',l:'الراتب الأساسي',t:'num',req:1},{k:'deduction',l:'الحسم',t:'num'},
@@ -1294,14 +1295,38 @@ V.brexp=()=>{
   ${rows.length?Object.keys(byDay).sort((a,b)=>b-a).map(d=>`<div class="wday"><h4><span>${dayInfo(Number(d))}</span><b class="n">${fm(byDay[d].reduce((a,r)=>a+r.tot,0))} ر.س</b></h4><div class="wgrid">${byDay[d].map(card).join('')}</div></div>`).join(''):'<div class="empty card">لا توجد مصروفات فروع في هذا الشهر</div>'}`;
 };
 
-/* payroll form: picking a payment method pre-fills the net due; split shows the running total */
-document.addEventListener('change',e=>{if(e.target.id!=='f_payMode')return;const g=k=>Number(($('#f_'+k)||{}).value)||0;
-  const due=payrollRow({basic:g('basic'),deduction:g('deduction'),otDays:g('otDays'),pay:{}}).due;const a=$('#f_payAmt');if(a&&!a.value&&due>0)a.value=due;payHint()});
-document.addEventListener('input',e=>{if(e.target.closest('#mf')&&$('#f_payMode'))payHint()});
-function payHint(){const m=$('#f_payMode');if(!m)return;let h=$('#payHint');if(!h){h=document.createElement('div');h.id='payHint';h.className='hint vprev';m.closest('.fl').after(h)}
-  const g=k=>Number(($('#f_'+k)||{}).value)||0;const due=payrollRow({basic:g('basic'),deduction:g('deduction'),otDays:g('otDays'),pay:{}}).due;
-  const paid=m.value==='تقسيم على أكثر من مصدر'?[...document.querySelectorAll('#mf [data-k^=p]')].filter(x=>/^p\d+$/.test(x.dataset.k)).reduce((a,x)=>a+(Number(x.value)||0),0):m.value?g('payAmt'):0;
-  h.hidden=!m.value;h.innerHTML=`المستحق <b class="n">${fm(due)}</b> · المدفوع <b class="n">${fm(paid)}</b> · ${paid>=due&&due>0?'<b style="color:#0f8a5f">مسدد بالكامل ✓</b>':'المتبقي <b class="n" style="color:var(--bad)">'+fm(Math.max(0,due-paid))+'</b>'}`}
+
+/* ===== payment widget: one tap for a single source, or split across several ===== */
+function payWidget(fd,val){let p={};try{p=JSON.parse(val||'{}')}catch(e){}const ent=Object.entries(p).filter(([,v])=>Number(v));
+  const mode=ent.length>1?'split':ent.length===1?ent[0][0]:'';
+  return `<div class="pwk" data-pw data-srcs='${esc(JSON.stringify(fd.srcs))}'><input type="hidden" data-k="${fd.k}" value='${esc(JSON.stringify(p))}'>
+   <div class="pwc" role="group" aria-label="طريقة الدفع"><button type="button" data-pm="" aria-pressed="${!mode}">لم يُدفع</button>${fd.srcs.map(s=>`<button type="button" data-pm="${esc(s)}" aria-pressed="${mode===s}">${esc(payShort(s))}</button>`).join('')}<button type="button" data-pm="split" aria-pressed="${mode==='split'}">✂ تقسيم</button></div>
+   <div class="pwb"></div><div class="pwsum"></div></div>`}
+const payShort=s=>{const l=payLabel(s);return l.replace(/^تحويل — /,'')};
+function pwState(w){return JSON.parse(w.querySelector('[data-k]').value||'{}')}
+function pwSet(w,p){w.querySelector('[data-k]').value=JSON.stringify(p);pwSum(w)}
+function pwDue(){const g=k=>Number(($('#f_'+k)||{}).value)||0;return payrollRow({basic:g('basic'),deduction:g('deduction'),otDays:g('otDays'),pay:{}}).due}
+function pwRender(w){const srcs=JSON.parse(w.dataset.srcs),p=pwState(w),mode=w.dataset.mode;const b=w.querySelector('.pwb');
+  if(!mode){b.innerHTML='';}
+  else if(mode!=='split'){b.innerHTML=`<label class="pwone"><span>المبلغ من ${esc(payLabel(mode))}</span><input type="number" inputmode="decimal" step="any" data-pwa="${esc(mode)}" value="${p[mode]??''}"></label>`}
+  else{const rows=Object.keys(p).length?Object.entries(p):[[srcs[0],'']];
+    b.innerHTML=rows.map(([s,v])=>`<div class="pwr"><select data-pws>${srcs.map(x=>`<option value="${esc(x)}" ${x===s?'selected':''}>${esc(payLabel(x))}</option>`).join('')}</select><input type="number" inputmode="decimal" step="any" placeholder="0" data-pwv value="${v}"><button type="button" class="pwx" data-pwx aria-label="حذف">✕</button></div>`).join('')+
+      (rows.length<srcs.length?`<button type="button" class="pwadd" data-pwadd>+ إضافة مصدر</button>`:'')}
+  pwSum(w)}
+function pwRead(w){const m=w.dataset.mode;const p={};if(m==='split')w.querySelectorAll('.pwr').forEach(r=>{const s=r.querySelector('[data-pws]').value,v=Number(r.querySelector('[data-pwv]').value)||0;if(s)p[s]=(p[s]||0)+v});
+  else if(m){const i=w.querySelector('[data-pwa]');p[m]=Number(i&&i.value)||0}pwSet(w,p)}
+function pwSum(w){const due=pwDue(),p=pwState(w),paid=Object.values(p).reduce((a,v)=>a+(Number(v)||0),0),pct=due>0?Math.min(100,paid/due*100):0,left=due-paid;
+  w.querySelector('.pwsum').innerHTML=`<div class="pwbar"><i style="width:${pct}%"></i></div><div class="pwnums"><span>المستحق<b class="n">${fm(due)}</b></span><span>المدفوع<b class="n">${fm(paid)}</b></span><span class="${left>0.009?'bad':'ok'}">${left>0.009?'المتبقي':left<-0.009?'زيادة':'الحالة'}<b class="n">${Math.abs(left)>0.009?fm(Math.abs(left)):'مسدد ✓'}</b></span></div>`}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-pw]');if(!w)return;
+  const m=e.target.closest('[data-pm]');if(m){const v=m.dataset.pm,prev=pwState(w),tot=Object.values(prev).reduce((a,x)=>a+(Number(x)||0),0);w.dataset.mode=v;
+    w.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b===m));
+    if(!v)pwSet(w,{});else if(v==='split'){if(!Object.keys(prev).length)pwSet(w,{})}else pwSet(w,{[v]:tot||pwDue()||''});pwRender(w);const f=w.querySelector('input[type=number]');f&&f.focus();return}
+  if(e.target.closest('[data-pwadd]')){const srcs=JSON.parse(w.dataset.srcs),p=pwState(w);const used=new Set([...w.querySelectorAll('[data-pws]')].map(x=>x.value));const s=srcs.find(x=>!used.has(x));if(s){p[s]=p[s]||0;pwRead(w);const q=pwState(w);q[s]=0;pwSet(w,q);pwRender(w)}return}
+  if(e.target.closest('[data-pwx]')){e.target.closest('.pwr').remove();pwRead(w);if(!w.querySelector('.pwr'))pwRender(w);return}});
+document.addEventListener('input',e=>{const w=e.target.closest('[data-pw]');if(w){pwRead(w);return}if(e.target.closest('#mf')){const x=$('#mf [data-pw]');if(x)pwSum(x)}});
+document.addEventListener('change',e=>{const w=e.target.closest('[data-pw]');if(w)pwRead(w)});
+/* init when a form with the widget opens */
+new MutationObserver(()=>{const w=document.querySelector('#mf [data-pw]:not([data-init])');if(!w)return;w.dataset.init=1;const p=pwState(w),k=Object.keys(p).filter(x=>Number(p[x]));w.dataset.mode=k.length>1?'split':k[0]||'';pwRender(w)}).observe(document.getElementById('ovl'),{childList:true});
 
 /* ================= migrations ================= */
 function migrateTransfers(S){
