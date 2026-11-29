@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2e1b663553"><meta name="roshan-built" content="2026-11-30 01:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="1c1153a98b"><meta name="roshan-built" content="2026-11-30 01:07"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -578,6 +578,13 @@ body{background:var(--soft2)}
 #app #sync.ok{background:var(--ok)!important}#app #sync.err{background:var(--bad)!important}#app #sync.busy{background:var(--p)!important}
 @media(max-width:430px){.ah{gap:3px!important}.ah .circ,.ah .av{width:34px!important;height:34px!important}.ah .circ .i{width:18px;height:18px}.ahl{height:12px!important}.ah .dot{transform:scale(.85)}#app #sync{margin:0 1px!important;width:8px;height:8px}.ah .mbar select{min-width:100px!important;font-size:13px!important}.ah .mbar{padding:0 4px!important}}
 @media(max-width:370px){.ah .mbar select{min-width:90px!important;font-size:12.5px!important}.ahl{height:11px!important}}
+/* More: Foodics-like list */
+.mgrp{background:none!important;border-radius:0!important;overflow:visible!important;margin-bottom:18px!important}
+.mgrp h4{padding:4px 2px 10px!important;font-size:19px!important;font-weight:500!important;color:var(--ink)!important}
+.mgrp .mrow{border:1.5px solid var(--line)!important;border-radius:10px!important;background:var(--card)!important;margin-bottom:12px;min-height:64px;padding:10px 18px!important}
+.mgrp .mrow .mi{display:none}.mgrp .mrow .mt b{font-weight:500;font-size:16px}.mgrp .mrow .mch{font-size:28px;line-height:1;color:var(--ink)}
+.mgrp .mrow.bad{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important}
+.rsto{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}.rsto input{width:20px;height:20px;margin-top:2px;accent-color:var(--bad)}.rsto span{display:grid}.rsto small{color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -2501,6 +2508,7 @@ V.more=()=>{
    <button type="button" class="mrow" data-mpa="upd"><span class="mi"><svg class="i"><use href="#i-refresh"/></svg></span><span class="mt"><b>تحديث البرنامج</b><small>${esc(verLabel()||'جلب آخر نسخة')}</small></span><span class="mch">‹</span></button>
    <button type="button" class="mrow" data-mpa="pass"><span class="mi"><svg class="i"><use href="#i-key"/></svg></span><span class="mt"><b>تغيير كلمة المرور</b></span><span class="mch">‹</span></button>
    ${isAdmin()?set('security','i-key','مفتاح الاستعادة',''):''}
+   ${isAdmin()?`<button type="button" class="mrow bad" data-mpa="reset"><span class="mi">🗑</span><span class="mt"><b>حذف البيانات وبداية جديدة</b><small>يمسح المدخلات ويبقي الإعدادات</small></span><span class="mch">‹</span></button>`:''}
    <button type="button" class="mrow bad" data-mpa="out"><span class="mi"><svg class="i"><use href="#i-out"/></svg></span><span class="mt"><b>تسجيل الخروج</b></span></button></div>
   <p class="mver">روشان · برنامج الحسابات</p>`;
 };
@@ -2625,6 +2633,27 @@ function ensureLists(){
 }
 
 
+/* ===== wipe entries to start fresh (admin) ===== */
+function resetForm(){if(!isAdmin())return;
+  const opt=(k,l,d,on)=>`<label class="rsto"><input type="checkbox" data-rs="${k}" ${on?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`;
+  $('#ovl').innerHTML=`<div class="ov" id="ov"><form class="modal" id="rsf"><header><h3>حذف البيانات وبداية جديدة</h3></header><div class="mb">
+   <div class="hint" style="background:#fdecec;color:var(--bad)">⚠️ الحذف نهائي وما يرجع. نزّل نسخة احتياطية أول — الزر تحت.</div>
+   ${opt('tx','كل المدخلات اليومية والمالية','اليوميات، المستودع، المصروفات، الرواتب، حركات الشركات، الصناديق، ديون الشركاء، الضريبة، الأرشيف',1)}
+   ${opt('creditors','الشركات والموردين','أسماء الشركات وأرصدتها الافتتاحية',0)}
+   ${opt('staff','قاعدة الموظفين','الموظفين ورواتبهم',0)}
+   ${opt('docs','التصاريح والوثائق','الرخص ووثائق الموظفين',0)}
+   <p class="fnote">يبقى: الإعدادات والقوائم والفروع والمستخدمين وبيانات المنشأة وسجل التعديلات.</p>
+   <div class="fl w"><label for="rsTxt">للتأكيد اكتب: حذف</label><input id="rsTxt" autocomplete="off"></div><div class="hint" id="rsErr" hidden style="color:var(--bad)"></div></div>
+   <footer><button class="btn del" type="submit">حذف نهائي</button><button class="btn" type="button" id="rsb">نسخة احتياطية</button><button class="btn" type="button" id="rsc">إلغاء</button></footer></form></div>`;
+  $('#rsc').onclick=()=>$('#ovl').innerHTML='';$('#rsb').onclick=()=>saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}));
+  $('#rsf').onsubmit=e=>{e.preventDefault();if($('#rsTxt').value.trim()!=='حذف'){const x=$('#rsErr');x.hidden=false;x.textContent='اكتب كلمة «حذف» بالضبط';return}
+    const on=k=>document.querySelector(`[data-rs=${k}]`).checked;const keys=[];
+    if(on('tx')){Object.keys(MONTHLY).filter(k=>k!=='audit').forEach(k=>{A[k]=[];keys.push(k)});A.funds=(A.funds||[]).map(f=>({...f,opening:0}));keys.push('funds');ARCH={months:{}};keys.push('archive')}
+    if(on('creditors')){A.creditors=[];keys.push('creditors')}if(on('staff')){A.staff=[];keys.push('staff')}if(on('docs')){A.permits=[];A.empDocs=[];keys.push('permits','empDocs')}
+    if(!keys.length){$('#ovl').innerHTML='';return}
+    audit('حذف','الإعدادات','بداية جديدة — '+['tx','creditors','staff','docs'].filter(on).join('، '));$('#ovl').innerHTML='';tabState.cred=null;commit('تم الحذف — البرنامج جاهز لبداية جديدة',...keys)};
+}
+
 /* ================= router, nav, top bar ================= */
 const TITLES=Object.assign({more:'المزيد',staff:'الموظفين',pdebts:'مديونية الشركاء'},Object.fromEntries(SECTIONS.map(s=>[s[0],s[1]])),{brexp:'مصروفات الفروع',warehouse:'مصروفات المستودع',whin:'التحويلات والوارد',debts:'مدفوعات الشركات',payroll:'الرواتب',expenses:'مصروفات ثابتة وغيرها',daily:'اليومية'});
 const cur=()=>{const h=location.hash.slice(1);return V[h]?h:(can('daily')?'daily':'home')};
@@ -2732,7 +2761,7 @@ view.addEventListener('click',e=>{
    const sn=e.target.closest('[data-snd]');if(sn){try{localStorage.setItem('roshan-snd',sn.dataset.snd)}catch(x){}if(sn.dataset.snd==='on'){chimed=false;chime()}return render()}
    const lg=e.target.closest('[data-lang]');if(lg){if(lg.dataset.lang!==LANG)setLang(lg.dataset.lang);return}
    const mt=e.target.closest('[data-mth]');if(mt){lsSet('roshan-theme',mt.dataset.mth);applyTheme();return render()}
-   const mp=e.target.closest('[data-mpa]');if(mp){if(mp.dataset.mpa==='upd')return forceUpdate(mp);return mp.dataset.mpa==='pass'?passForm():mp.dataset.mpa==='email'?fbEmailForm():logout()}}
+   const mp=e.target.closest('[data-mpa]');if(mp){if(mp.dataset.mpa==='upd')return forceUpdate(mp);if(mp.dataset.mpa==='reset')return resetForm();return mp.dataset.mpa==='pass'?passForm():mp.dataset.mpa==='email'?fbEmailForm():logout()}}
   const q=s=>e.target.closest(s);let z;
   if(z=q('[data-fin]'))return fundDeposit(z.dataset.fin);if(z=q('[data-fcard]'))return fundMoveForm(z.dataset.fcard,'out');if(z=q('[data-fout]'))return fundMoveForm(z.dataset.fout,'out');if(z=q('[data-fed]'))return fundForm(z.dataset.fed);
   if(z=q('[data-fmv]')){const m=A.fundMoves.find(x=>x.id===z.dataset.fmv);return m&&fundMoveForm(m.fund,m.type,m.id)}
