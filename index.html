@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5a82b7af52"><meta name="roshan-built" content="2026-12-03 17:10"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="c930972a57"><meta name="roshan-built" content="2026-12-03 17:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1867,7 +1867,8 @@ V.setup=()=>{
     <button class="btn pri" data-act="xlsx"><svg class="i"><use href="#i-dl"/></svg>تصدير Excel كامل</button><button class="btn" data-act="json">نسخة احتياطية JSON</button>
     <label class="btn">استرجاع نسخة JSON<input type="file" id="imp" accept=".json" hidden></label></div>
     <p class="sp" style="margin:0 18px 16px">الاسترجاع يستبدل كل بيانات البرنامج (عدا الحسابات) بمحتوى الملف.</p></div>`;
-  if(t==='security')body=`<div class="card"><header><h3>مفتاح استعادة الأدمن</h3></header><div class="bd"><p class="sp">أنشئ مفتاحاً جديداً إذا ضاع القديم. المفتاح القديم يتوقف عن العمل فوراً.</p>
+  if(t==='security'&&FB_ON)body=`<div class="card"><header><h3>استعادة الحساب</h3></header><div class="bd sp">في نسختك ما فيه مفتاح استعادة. لو نسيت كلمة المرور: اضغط «نسيت كلمة المرور؟» في شاشة الدخول ويوصلك رابط على إيميلك — بشرط تربط الإيميل أول من <b>المزيد ← إيميل الاسترجاع</b>.<br><br>كلمات مرور الموظفين تغيّرها أنت من <b>المستخدمون والصلاحيات ← تعديل</b>.</div></div>`;
+  else if(t==='security')body=`<div class="card"><header><h3>مفتاح استعادة الأدمن</h3></header><div class="bd"><p class="sp">أنشئ مفتاحاً جديداً إذا ضاع القديم. المفتاح القديم يتوقف عن العمل فوراً.</p>
     <button class="btn" data-act="newKey">إنشاء مفتاح استعادة جديد</button><div id="newKeyOut"></div></div></div>
     <div class="card"><header><h3>ملاحظة</h3></header><div class="bd sp">كلمات المرور تُحفظ مشفّرة. الصلاحيات تتحكم بما يظهر داخل البرنامج؛ أما من يستطيع فتح الصفحة نفسها فيتحدد من زر المشاركة في Claude.</div></div>`;
   return `<div class="ph"><div><h2>الإعدادات</h2><p>${esc(cat[1])}</p></div></div>
@@ -2616,7 +2617,7 @@ V.more=()=>{
    ${FB_ON?`<button type="button" class="mrow" data-mpa="email"><span class="mi">✉️</span><span class="mt"><b>إيميل الاسترجاع</b><small>${(()=>{const e=AUTHN&&AUTHN.currentUser&&AUTHN.currentUser.email;return e&&!e.endsWith('@roshan-app.com')?esc(e):'غير مربوط — اربطه عشان تقدر تسترجع كلمة المرور'})()}</small></span><span class="mch">‹</span></button>`:''}
    <button type="button" class="mrow" data-mpa="upd"><span class="mi"><svg class="i"><use href="#i-refresh"/></svg></span><span class="mt"><b>تحديث البرنامج</b><small>${esc(verLabel()||'جلب آخر نسخة')}</small></span><span class="mch">‹</span></button>
    <button type="button" class="mrow" data-mpa="pass"><span class="mi"><svg class="i"><use href="#i-key"/></svg></span><span class="mt"><b>تغيير كلمة المرور</b></span><span class="mch">‹</span></button>
-   ${isAdmin()?set('security','i-key','مفتاح الاستعادة',''):''}
+   ${isAdmin()&&!FB_ON?set('security','i-key','مفتاح الاستعادة',''):''}
    ${isAdmin()?`<button type="button" class="mrow bad" data-mpa="reset"><span class="mi">🗑</span><span class="mt"><b>حذف البيانات وبداية جديدة</b><small>يمسح المدخلات ويبقي الإعدادات</small></span><span class="mch">‹</span></button>`:''}
    <button type="button" class="mrow bad" data-mpa="out"><span class="mi"><svg class="i"><use href="#i-out"/></svg></span><span class="mt"><b>تسجيل الخروج</b></span></button></div>
   <p class="mver">روشان · برنامج الحسابات</p>`;
