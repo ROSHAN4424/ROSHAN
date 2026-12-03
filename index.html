@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="9e254d1d1b"><meta name="roshan-built" content="2026-12-04 01:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="77a0feb902"><meta name="roshan-built" content="2026-12-04 02:28"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2523,10 +2523,11 @@ async function exportWalletXlsx(){try{await loadXLSX()}catch(e){toast('تعذّ�
 function myWalletData(){const me=ME.username;const mine=A.days.filter(r=>r.by===me&&String(r.date||'').startsWith(VM));
   const held=mine.filter(r=>!r.received&&dayRem(r)>0),req=held.filter(r=>r.recvReq),done=A.days.filter(r=>r.handedBy===me&&r.received&&String(r.date||'').startsWith(VM));
   const by={};held.forEach(r=>{by[r.branch]=(by[r.branch]||0)+dayRem(r)});return {held,req,done,by,tot:held.reduce((a,r)=>a+dayRem(r),0),gave:done.reduce((a,r)=>a+(r.recvAmt!=null?+r.recvAmt:dayRem(r)),0)}}
-function myWalletCard(){const w=myWalletData();return `<a class="wcard wme" href="#mywallet"><div class="wtop"><span>محفظتي</span><span class="wic2">👛</span></div>
+const isCustody=()=>can('spend')&&!can('daily');
+function myWalletCard(){if(isCustody())return custodyCard();const w=myWalletData();return `<a class="wcard wme" href="#mywallet"><div class="wtop"><span>محفظتي</span><span class="wic2">👛</span></div>
   <div class="wbal"><small>النقد اللي عندي</small><b class="n">${fm(w.tot)}<small class="cur">ر.س</small></b><small>${w.held.length} يومية${w.req.length?' · '+w.req.length+' طلب استلام ينتظر موافقتك':''}</small></div>
   ${Object.keys(w.by).length?`<div class="wmini">${Object.entries(w.by).map(([b,v])=>`<span>${esc(b)}<b class="n">${fm(v)}</b></span>`).join('')}</div>`:''}</a>`}
-V.mywallet=()=>{const w=myWalletData();const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
+V.mywallet=()=>{if(isCustody())return custodyWallet();const w=myWalletData();const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
   return `<div class="ph"><div><h2>محفظتي</h2><p>${esc(ME.name||'')} · ${esc(mName())}</p></div><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div>
    ${myWalletCard().replace('<a class="wcard wme" href="#mywallet">','<div class="wcard wme big">').replace(/<\/a>$/,'</div>')}
    ${w.req.length?`<div class="card"><header><h3>طلبات استلام تنتظر موافقتك</h3></header><div class="wdays">${w.req.map(r=>`<div class="hovr"><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — ${esc(nameOf(r.recvReq.by))} يطلب ${fm(r.recvReq.amt)} ر.س</small></span><span class="hovb"><button type="button" class="btn sm pri" data-hov="${r.id}" data-ok="1">موافق</button><button type="button" class="btn sm" data-hov="${r.id}" data-ok="0">رفض</button></span></div>`).join('')}</div></div>`:''}
@@ -2571,6 +2572,12 @@ function allPdf(brs){const D=allData(brs);const src=WSRC(),rows=walletRows(brs);
    '<h2 data-b>حسب الفرع</h2>'+ptable([{h:'الفرع',v:x=>x[0]},{h:'اليوميات',v:x=>x[1].n,n:1},...src.map(([k,l])=>({h:l.replace('البنك ',''),v:x=>x[1].tot[k]||0,n:1})),{h:'الإجمالي',v:x=>x[1].all,n:1},{h:'رسوم الشبكة',v:x=>x[1].fees,n:1}],D.W)+
    '<h2 data-b>يوم بيوم</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'الفرع',v:r=>r.branch},...src.map(([k,l])=>({h:l.replace('البنك ',''),v:r=>r[k]||'',n:1})),{h:'الإجمالي',v:r=>r.total,n:1}],rows,['الإجمالي','',...src.map(([k])=>T(k)),T('total')])+
    '<div class="sg" data-b><div>المحاسب</div><div>المدير</div></div>'+pfoot()}}
+
+/* ===== محفظتي for the warehouse keeper: his custody (the warehouse card) ===== */
+function custodyCard(){const p=spPot('wh');return `<a class="wcard wme" href="#mywallet"><div class="wtop"><span>محفظتي — عهدة المستودع</span><span class="wic2">📦</span></div>
+  <div class="wbal"><small>الرصيد اللي عندي</small>${cur$(p.rem)}<small>${esc(RG().label)}</small></div>
+  <div class="wmini"><span>استلمت<b class="n">${fm(p.inn)}</b></span><span>صرفت<b class="n">${fm(p.out)}</b></span><span>الباقي<b class="n">${fm(p.rem)}</b></span></div></a>`}
+function custodyWallet(){return `<div class="ph"><div><h2>محفظتي</h2><p>${esc(ME.name||'')} · عهدة المستودع — اللي استلمته وصرفته والباقي عندك.</p></div><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div>`+spDetail('wh',{my:1})}
 
 /* ================= VAT: purchase invoices register + VAT return ================= */
 const vatRate=()=>Number((A.biz||{}).rate??15)||15;
@@ -2814,8 +2821,8 @@ function spMoveRow(r){const out=r.dir==='out';const who=r.pot==='pay'?(stOf(r.st
   const t=out?[r.desc||who||'مصروف',r.desc&&who?who:'',r.invNo?'فاتورة '+r.invNo:'',SPN(r.vat)?'ضريبة '+fm(r.vat):''].filter(Boolean).join(' · ')+(r.paySrc&&Object.keys(r.paySrc).length?' — من '+Object.entries(r.paySrc).map(([k,v])=>spSrcL(k).replace('تحويل ','')+(Object.keys(r.paySrc).length>1?' '+fm(v):'')).join(' + '):''):spSrcL(r.src)+(r.grp?' (تقسيم)':'');
   const ed=!r.auto&&(isAdmin()||r.by===ME.username);
   return `<${ed?'button type="button"':'div'} class="spmv ${out?'out':'in'}" ${ed?`data-spe="${esc(r.id)}"`:''}><span class="spic">${out?'−':'+'}</span><span class="spt"><b>${esc(t)}</b><small>${esc(dl2(r.date))}${r.note&&!r.auto?' · '+esc(r.note):''}${r.by?' · '+esc(nameOf(r.by)):''}</small></span><b class="n">${fm(r.amt)}</b></${ed?'button':'div'}>`}
-function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
-  const head=`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير البطاقة</button></div>${rgChip()}
+function spDetail(k,opt={}){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
+  const head=(opt.my?'':`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير البطاقة</button></div>`)+`${rgChip()}
    <div class="wcard ${P[3]} big"><div class="wtop"><span>${P[1]}</span><span class="wic2">${P[2]}</span></div><div class="wbal"><small>المتبقي</small>${cur$(p.rem)}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}</div>`;
   if(k==='br'){const rows=spDaysR().filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh').map(e=>({d,e}))).sort((a,b)=>String(b.d.date).localeCompare(a.d.date));const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;
     return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
@@ -3003,6 +3010,8 @@ PDF.salaries=()=>{const L0=(A.staff||[]).filter(isWorking).map(s=>({s,x:salOf(s)
   return {name:'الموظفين-والرواتب-'+VM,html:pdfHead('الموظفين والرواتب — '+mName(),null,['المستحق',fm(T('due'))+' ر.س'])+pk([['المستحق',T('due')],['المصروف',T('paid')],['المتبقي',T('rem')],['عدد الموظفين',L0.length]])+
    '<h2 data-b>الرواتب</h2>'+ptable([{h:'الموظف',v:o=>o.s.name},{h:'المسمى',v:o=>o.s.title},{h:'الفرع',v:o=>o.s.branch},{h:'الراتب',v:o=>o.x.basic,n:1},{h:'أيام العمل',v:o=>o.x.days+'/'+o.x.n},{h:'الإضافي',v:o=>o.x.ot,n:1},{h:'الحسم',v:o=>o.x.ded,n:1},{h:'المستحق',v:o=>o.x.due,n:1},{h:'المصروف',v:o=>o.x.paid,n:1},{h:'المتبقي',v:o=>o.x.rem,n:1}],L0,['الإجمالي','','',T('basic'),'',T('ot'),T('ded'),T('due'),T('paid'),T('rem')])+
    '<h2 data-b>معلومات الموظفين والوثائق</h2>'+ptable([{h:'الموظف',v:o=>o.s.name},{h:'الجنسية',v:o=>o.s.nationality},{h:'الجوال',v:o=>o.s.phone},{h:'رقم الإقامة',v:o=>o.s.iqamaNo},...DOCF.map(([k,l])=>({h:l,v:o=>dd(o.s,k)}))],L0)+pfoot()}};
+
+{const _pm=PDF.mywallet;PDF.mywallet=()=>{if(typeof isCustody==='function'&&isCustody()){const o=tabState.sp;tabState.sp='wh';const d=PDF.spend();tabState.sp=o;d.name='محفظتي-عهدة-المستودع-'+RG().from;return d}return _pm()}}
 
 /* ================= الملخص: the first screen — day / week / month, compare, branch filter, charts ================= */
 const SM_PAL=['#6d3df0','#12a36f','#f0a030','#e5484d','#2f6fed','#c03fb0'];
