@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="857f301ca8"><meta name="roshan-built" content="2026-12-03 23:06"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="13625b20ce"><meta name="roshan-built" content="2026-12-03 23:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -635,8 +635,6 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .wal.out i u{background:#e5484d}.wal.out b{color:var(--bad)}
 .wal.tot{border-top:1px dashed var(--line);padding-top:7px;font-weight:700}.wal.tot i{background:none}.wal.tot b{font-size:15px}.wal.tot.neg b{color:var(--bad)}
 .wcard.w3{background:linear-gradient(135deg,#7a1240,#b8285f 60%,#e05a8a)}
-.splist{grid-template-columns:1fr 1fr}.splist .wcard:first-child{grid-column:1/-1}
-.splist .wbal b{font-size:24px}
 .sptrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:1}
 .sptrip span{display:grid;gap:2px;background:#ffffff1f;border-radius:10px;padding:6px 8px;font-size:10.5px}.sptrip b{font-size:13px}
 .spacts{display:flex;gap:8px;margin:0 0 12px}.spacts .btn{flex:1;justify-content:center}
@@ -2651,8 +2649,10 @@ const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b c
 V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
   return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(mName())} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>
-   <div class="wlist splist">${pots.map(([k,l,ic,c])=>{const p=spPot(k);return `<button type="button" class="wcard ${c}" data-sp="${k}"><div class="wtop"><span>${l}</span><span class="spxw"><span class="spx" data-spx="${k}" role="button" aria-label="تصدير ${l}"><svg class="i"><use href="#i-dl"/></svg></span><span class="wic2">${ic}</span></span></div>
-    <div class="wbal"><small>المتبقي</small>${cur$(p.rem)}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}</button>`}).join('')}</div>`;
+   <div class="wlist splist">${pots.map(([k,l,ic,c])=>{const p=spPot(k);const src=Object.entries(p.src).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);return `<button type="button" class="wcard ${c}" data-sp="${k}">
+     <div class="wtop"><span>المصروفات</span><span class="spxw"><span class="spx" data-spx="${k}" role="button" aria-label="تصدير ${l}"><svg class="i"><use href="#i-dl"/></svg></span><span class="wic2">${ic}</span></span></div><b class="wname">${l.replace('مصروفات ','')}</b>
+     <div class="wbal"><small>المتبقي · ${esc(mName())}</small>${cur$(p.rem)}<small>${k==='br'?'من نقد الفروع':src.length?'من '+src.slice(0,3).map(([s])=>esc(spSrcL(s).replace('تحويل ',''))).join(' + '):'ما فيه إيرادات بعد'}${p.open?' · رصيد سابق '+fm(p.open):''}</small></div>
+     <div class="wmini"><span>${k==='br'?'النقد':'الإيرادات'}<b class="n">${fm(p.inn)}</b></span><span>المصروف<b class="n">${fm(p.out)}</b></span><span>المتبقي<b class="n">${fm(p.rem)}</b></span></div></button>`}).join('')}</div>`;
 };
 function spSrcList(p){const e=Object.entries(p.src).filter(([,v])=>v);return e.length?`<div class="card"><header><h3>مصادر الإيرادات</h3><small>${fm(p.inn)} ر.س</small></header><div class="wdays">${e.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(spSrcL(k))}</span><b class="n">${fm(v)}</b></div>`).join('')}</div></div>`:''}
 const dl2=d=>{const x=new Date(d+'T00:00');return isNaN(x)?d:WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
