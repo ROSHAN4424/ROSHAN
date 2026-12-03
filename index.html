@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="7b1152311b"><meta name="roshan-built" content="2026-12-03 18:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="1839af5f73"><meta name="roshan-built" content="2026-12-03 18:43"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -629,6 +629,24 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .wbal b{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:8px}.wbal b small.cur{font-size:15px;font-weight:600;opacity:.85}.wcard.wcash{background:linear-gradient(135deg,#1f3a5f,#2d5f8f 60%,#4f86b8)}.wic2{font-size:22px}.wmini span i{font-style:normal;font-size:10.5px;opacity:.85}
 .wcol{display:grid;justify-items:center;min-width:64px}.wcol b{font-size:15px}.wcol b.good{color:#0f8a5f}.wcol b.warn{color:#b07000}.wcol small{font-size:10.5px;color:var(--mute)}.wdays small i{font-style:normal;font-weight:700}.wdays small i.bad{color:var(--bad)}.wdays small i.ok{color:#0f8a5f}
 .wlist+.wcard{margin-top:14px}
+/* ===== daily slip v3 ===== */
+.slip{border-radius:22px;box-shadow:0 14px 40px #2b238014}.slip section{padding:0;border-bottom:1px solid var(--line)}
+.slip .stp>h3{display:flex;align-items:center;gap:10px;margin:0;padding:16px 18px;cursor:pointer;user-select:none;color:var(--ink);font-size:16px}
+.slip .stp>h3 i{flex:1;font-style:normal}.slip .stp>h3 b{font-size:18px;color:var(--p)}.slip .stp>h3 span{transition:.2s}
+.slip .stp.done>h3 span{background:#0f8a5f;font-size:0}.slip .stp.done>h3 span::after{content:"✓";font-size:14px}
+.chev{font-style:normal;color:var(--mute);font-size:22px;transition:transform .2s;transform:rotate(-90deg)}.closed>h3 .chev,.closed>.cfh .chev{transform:rotate(0)}
+.slip .stb{padding:0 18px 16px}.slip .stp.closed .stb{display:none}.slip .stp.closed>h3{padding-bottom:16px}
+.slip .stb>.tot{display:none}.slip .sb4{padding:14px 18px}
+.slip .sr2{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;padding:5px 0;position:relative}.slip .sr2>span{font-size:15px}
+.slip .sr2 input{width:100%;height:52px;padding-left:44px!important;font-size:19px!important;border-radius:14px}
+.slip .sr2:not(.note):not(.spd)::after{content:"ر.س";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);pointer-events:none}
+.slip .sr2.note::after,.slip .sr2:has(select)::after{display:none}.slip .sr2 select{width:100%}
+.slip .sr2.auto{grid-template-columns:1fr auto;padding:12px 14px}.slip .sr2.auto::after{display:none}
+.cardf2.closed .cfbody{display:none}.cfh{cursor:pointer}.cfh .chev{margin-inline-start:8px}.cardf2{padding:10px 12px}.cfbody{display:grid;gap:10px}
+.slipbar{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:1fr 1fr 1.1fr auto;gap:6px;align-items:center;padding:8px 8px 8px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px #0002}
+.sbx{display:grid;text-align:center}.sbx span{font-size:10.5px;color:var(--mute)}.sbx b{font-size:15px}.sbx.r b{color:var(--p)}.sbx.r b.neg{color:var(--bad)}.slipbar .btn{height:46px;padding:0 16px;font-size:14.5px;border-radius:14px}
+body.has-slipbar #view{padding-bottom:170px}@media(min-width:900px){.slipbar{left:auto;right:24px;bottom:24px;width:560px}}
+@media(max-width:899px){.slip .dact [type=submit]{display:none}}
 </style>
 </head>
 <body>
@@ -1467,17 +1485,17 @@ V.daily=()=>{
   </div>
   ${saved?lockBanner(r,ro,cc):''}
   <form id="slip" class="slip ${ro?'ro':''}" autocomplete="off"><fieldset class="slipf" ${ro?'disabled':''}>
-   <section class="sb1"><h3><span>1</span>فودكس (الكونسول)</h3>
+   <section class="sb1 stp"><h3 data-stp="1"><span>1</span><i>المبيعات من فودكس</i><b class="n" data-o="h1">0</b><em class="chev">‹</em></h3><div class="stb">
     <div class="sr2 auto"><span>الكاش<small>تلقائي = النقد + التحويلات</small></span><b data-o="fcash">0</b></div>${inp('mada','المدى')}${inp('madaDriver','مدى سايق')}
     ${cardBlock(r)}
     <div class="tot"><span>الإجمالي</span><b data-o="total">0</b></div>
-    ${isAdmin()?matchBlock(r,inp):''}</section>
-   <section class="sb2"><h3><span>2</span>توزيع الكاش</h3>
+    ${isAdmin()?matchBlock(r,inp):''}</div></section>
+   <section class="sb2 stp"><h3 data-stp="2"><span>2</span><i>توزيع الكاش</i><b class="n" data-o="h2">0</b><em class="chev">‹</em></h3><div class="stb">
     ${inp('cash','النقد')}${banks.map((a,i)=>`<label class="sr2"><span>${esc(short(a))}</span><input data-bank="${esc(a)}" inputmode="decimal" autocomplete="off" value="${esc((r.bank||{})[a]??'')}" placeholder="0"></label>`).join('')}
-    <div class="tot"><span>المجموع = الكاش</span><b data-o="split">0</b></div></section>
-   <section class="sb3"><h3><span>3</span>مصروفات من النقد</h3>
+    <div class="tot"><span>المجموع = الكاش</span><b data-o="split">0</b></div></div></section>
+   <section class="sb3 stp"><h3 data-stp="3"><span>3</span><i>مصروفات من النقد</i><b class="n" data-o="h3">0</b><em class="chev">‹</em></h3><div class="stb">
     ${expBlock(r)}
-    <div class="tot"><span>الإجمالي</span><b data-o="exp">0</b></div></section>
+    <div class="tot"><span>الإجمالي</span><b data-o="exp">0</b></div></div></section>
    <section class="sb4"><div class="rem"><span>المتبقي<small>النقد − المصروفات</small></span><b data-o="rem">0</b></div>
     <div class="dopt"><div class="sr2 spd"><span>جهة الصرف</span><b>${esc(r.spender||ME.name||ME.username)}</b></div>
     </div></section></fieldset>
@@ -1503,7 +1521,9 @@ function slipCalc(){
   const fcash=Math.round((N0(o.cash)+Object.values(o.bank).reduce((a,b)=>a+b,0))*100)/100;o.foodicsCash=fcash;
   const total=Math.round((cash+banks+N0(oa.mada)+N0(oa.madaDriver))*100)/100,exp=N0(o.wh)+N0(o.gas)+N0(o.fuel)+N0(o.other);
   const set=(k,v)=>{const e=document.querySelector(`#slip [data-o=${k}]`);if(e)e.textContent=fm(v)};
-  set('fcash',fcash);set('total',total);set('split',fcash);set('exp',exp);set('rem',cash-exp);
+  set('fcash',fcash);set('total',total);set('split',fcash);set('exp',exp);set('rem',cash-exp);set('h1',total);set('h2',fcash);set('h3',exp);
+  {const bar=document.getElementById('slipBar');if(bar){const q=k=>bar.querySelector('[data-b='+k+']');q('t').textContent=fm(total);q('e').textContent=fm(exp);const r=q('r');r.textContent=fm(cash-exp);r.classList.toggle('neg',cash-exp<0)}}
+  document.querySelectorAll('#slip .stp').forEach((sec,i)=>{const done=i===0?total>0:i===1?fcash>0:exp>0;sec.classList.toggle('done',done)});
   {const mt=N0(oa.mada)+N0(oa.madaDriver),fee=cardFees({cardFees:A.cardFees||DEF_FEES},o,mt);set('fees',fee);const cs=document.querySelector('#slip [data-o=csum]');
    document.querySelectorAll('#slip .crow').forEach(rw=>{const cf=(A.cardFees||DEF_FEES).find(x=>x.k===rw.querySelector('[data-ct]').value)||{pct:0,fix:0};const a=N0(rw.querySelector('[data-ca]').value),n=N0(rw.querySelector('[data-cn]').value);rw.querySelector('[data-cf]').textContent=fm(a*cf.pct/100+n*cf.fix)});
    if(cs){const ca=o.cards?Object.values(o.cards).reduce((a,v)=>a+N0(v.a),0):0;cs.innerHTML=`<span>إجمالي البطاقات <b class="n">${fm(mt)}</b></span><span>الرسوم <b class="n bad">− ${fm(fee)}</b></span><span>الصافي للبنك <b class="n">${fm(mt-fee)}</b></span>`+(o.cards&&Math.abs(ca-mt)>0.009?`<em>مجموع البطاقات ${fm(ca)} ${ca>mt?'أكثر':'أقل'} من المدى + مدى سايق (${fm(mt)}) بـ ${fm(Math.abs(ca-mt))}</em>`:'')+(!o.cards&&o.feesManual==null&&mt?'<em>أضف البطاقات أو اكتب الرسوم يدوياً — وإلا ما تنحسب رسوم</em>':'')}}
@@ -1585,12 +1605,12 @@ document.addEventListener('click',e=>{
 /* card-fees block: by card type (rows) or a manual total */
 function cardBlock(r){const cfg=A.cardFees||DEF_FEES,man=r.feesManual!=null&&r.feesManual!=='';const rows=r.cards&&Object.keys(r.cards).length?Object.entries(r.cards):[['mada',{}]];
   const row=(k,v)=>`<div class="crow"><select data-ct aria-label="نوع البطاقة">${cfg.map(x=>`<option value="${x.k}" ${x.k===k?'selected':''}>${esc(x.n)}</option>`).join('')}</select><input data-ca inputmode="decimal" placeholder="المبلغ" value="${esc(v.a??'')}"><input data-cn inputmode="numeric" placeholder="عمليات" value="${esc(v.n??'')}"><b class="n" data-cf>0</b><button type="button" class="pwx" data-crx aria-label="حذف">✕</button></div>`;
-  return `<div class="cardf2"><div class="cfh"><b>رسوم الشبكة</b><span class="n bad" data-o="fees">0</span></div>
+  return `<div class="cardf2 ${r.cards||r.feesManual!=null?'':'closed'}"><div class="cfh" data-cfh><b>💳 رسوم الشبكة</b><span class="n bad" data-o="fees">0</span><em class="chev">‹</em></div><div class="cfbody">
    <input type="hidden" data-fmode value="${man?'manual':'auto'}"><div class="cfm" role="group"><button type="button" data-cfm="auto" aria-pressed="${!man}">حسب نوع البطاقة</button><button type="button" data-cfm="manual" aria-pressed="${man}">أكتب الرسوم بنفسي</button></div>
    <div class="cfa" ${man?'hidden':''}><div class="crh"><span>البطاقة</span><span>المبلغ</span><span>عمليات</span><span>الرسوم</span><span></span></div>${rows.map(([k,v])=>row(k,v)).join('')}<button type="button" class="pwadd" data-cradd>+ نوع بطاقة ثاني</button>
     <small class="fnote">النِّسب من الإعدادات ← المنشأة (مدى ${(cfg.find(x=>x.k==='mada')||{}).pct||0}%، فيزا ${(cfg.find(x=>x.k==='visa')||{}).pct||0}% + ${(cfg.find(x=>x.k==='visa')||{}).fix||0} ر.س…)</small></div>
    <label class="sr2 cfman" ${man?'':'hidden'}><span>إجمالي الرسوم من كشف البنك</span><input data-fman inputmode="decimal" placeholder="0" value="${esc(r.feesManual??'')}"></label>
-   <div class="csum" data-o="csum"></div></div>`}
+   <div class="csum" data-o="csum"></div></div></div>`}
 document.addEventListener('click',e=>{const f=e.target.closest('#slip');if(!f||f.classList.contains('ro'))return;
   const m=e.target.closest('[data-cfm]');if(m){const man=m.dataset.cfm==='manual';f.querySelector('[data-fmode]').value=man?'manual':'auto';f.querySelectorAll('[data-cfm]').forEach(b=>b.setAttribute('aria-pressed',b===m));f.querySelector('.cfa').hidden=man;f.querySelector('.cfman').hidden=!man;slipCalc();return}
   if(e.target.closest('[data-cradd]')){const used=new Set([...f.querySelectorAll('[data-ct]')].map(x=>x.value));const cfg=A.cardFees||DEF_FEES;const k=(cfg.find(x=>!used.has(x.k))||cfg[0]).k;const tmp=document.createElement('div');tmp.innerHTML=cardBlock({cards:{[k]:{}}});const rw=tmp.querySelector('.crow');e.target.closest('[data-cradd]').before(rw);rw.querySelector('[data-ca]').focus();slipCalc();return}
@@ -1630,6 +1650,19 @@ function matchBlock(r,inp){return `<div class="fmatch" role="group" aria-label="
      <label class="sr2"><span>مكان ${r.diffType==='over'?'الفايض':'العجز'}</span><select data-t="diffSrc"><option value="">— اختر —</option>${diffOpts().map(([v,l])=>`<option value="${esc(v)}" ${diffKey(r)===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
      <label class="sr2 note"><span>التوضيح</span><input data-t="diffNote" value="${esc(r.diffNote||'')}" placeholder="مثال: فاتورة مدى ما انحسبت"></label>
      <div class="dsumm" data-o="dsum"></div></div>`}
+
+/* ===== slip UX: collapsible steps + sticky summary bar ===== */
+function slipEnhance(){const f=document.getElementById('slip');if(!f)return;const ro=f.classList.contains('ro');
+  const st=tabState.slipOpen||{1:1,2:1,3:1};f.querySelectorAll('.stp').forEach((sec,i)=>{if(!st[i+1])sec.classList.add('closed')});
+  let bar=document.getElementById('slipBar');if(bar)bar.remove();
+  bar=document.createElement('div');bar.id='slipBar';bar.className='slipbar';
+  bar.innerHTML=`<div class="sbx"><span>الإيرادات</span><b class="n" data-b="t">0</b></div><div class="sbx"><span>المصروفات</span><b class="n" data-b="e">0</b></div><div class="sbx r"><span>المتبقي نقداً</span><b class="n" data-b="r">0</b></div>${ro?'':`<button type="button" class="btn pri" id="sbSave">${f.querySelector('.dact [type=submit]')?f.querySelector('.dact [type=submit]').textContent:'حفظ'}</button>`}`;
+  document.body.appendChild(bar);const sv=$('#sbSave');if(sv)sv.onclick=()=>f.requestSubmit?f.requestSubmit():f.querySelector('[type=submit]').click();
+  document.body.classList.add('has-slipbar')}
+document.addEventListener('click',e=>{const h=e.target.closest('#slip [data-stp]');if(!h)return;const sec=h.closest('.stp');sec.classList.toggle('closed');tabState.slipOpen=tabState.slipOpen||{1:1,2:1,3:1};tabState.slipOpen[h.dataset.stp]=sec.classList.contains('closed')?0:1});
+window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#daily')){const b=document.getElementById('slipBar');if(b)b.remove();document.body.classList.remove('has-slipbar')}});
+
+document.addEventListener('click',e=>{const h=e.target.closest('#slip [data-cfh]');if(h)h.closest('.cardf2').classList.toggle('closed')});
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
@@ -2995,8 +3028,9 @@ function render(){
   const cnt={debts:late,docs:dexp,funds:fl};TABS.forEach(t=>{const e=document.querySelector(`[data-hbd="${t.k}"]`);if(!e)return;const n=hubKids(t).reduce((a,c)=>a+(cnt[c[0]]||0),0);e.hidden=!n;e.textContent=n});
   {const al=alertsList().length+followCounts().rc+followCounts().pd;$('#bellN').hidden=!al;$('#bellN').textContent=al>99?'99+':al}
   
+  if(v!=='daily'){const b=document.getElementById('slipBar');if(b)b.remove();document.body.classList.remove('has-slipbar')}
   if(v==='more')accMore();
-  if(v==='home'){drawChart();finAnimate()}if(v==='daily'){{const sf=$('#slip');if(sf&&sf.querySelector('[data-exb]'))expSync(sf)}slipCalc();const st=$('#dstrip'),on=st&&st.querySelector('.on');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.clientWidth/2}
+  if(v==='home'){drawChart();finAnimate()}if(v==='daily'){slipEnhance();{const sf=$('#slip');if(sf&&sf.querySelector('[data-exb]'))expSync(sf)}slipCalc();const st=$('#dstrip'),on=st&&st.querySelector('.on');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.clientWidth/2}
   if(aid&&document.getElementById(aid)&&!document.getElementById('ov')){const e=document.getElementById(aid);e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}
 }
 window.addEventListener('hashchange',()=>{$('#ovl').innerHTML='';$('#pop').innerHTML='';render();scrollTo(0,0)});
