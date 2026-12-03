@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5a7d09db2e"><meta name="roshan-built" content="2026-12-03 22:59"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="857f301ca8"><meta name="roshan-built" content="2026-12-03 23:06"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2616,8 +2616,8 @@ document.addEventListener('input',e=>{if(e.target.id==='credQ'){tabState.credQ=e
 const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3']];
 const SUPPLY=['بلاستيك','شوكولاته مستوردة','خام','أخرى'];
 const SPN=x=>Number(x)||0,r2s=x=>Math.round(x*100)/100;
-const spSrcs=()=>[['cash','النقد المستلم'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'تحويل '+diffLabel('bank:'+b)]),['mada','مدى'],['other','أخرى']];
-const spSrcL=k=>{if(String(k).startsWith('daily:'))return 'نقد فرع '+k.slice(6);const s=spSrcs().find(x=>x[0]===k);return s?s[1]:(k||'—')};
+const spSrcs=()=>[['cash','النقد المستلم'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'تحويل '+diffLabel('bank:'+b)]),['mada','مدى']];
+const spSrcL=k=>{if(String(k).startsWith('daily:'))return 'نقد فرع '+k.slice(6);if(k==='other')return 'أخرى';const s=spSrcs().find(x=>x[0]===k);return s?s[1]:(k||'—')};
 const spVat=()=>SPN((A.biz||{}).rate??15)||15;
 const coOf=id=>(A.companies||[]).find(c=>c.id===id);
 const fxOf=id=>(A.fixedExp||[]).find(c=>c.id===id);
@@ -2657,7 +2657,7 @@ V.spend=()=>{
 function spSrcList(p){const e=Object.entries(p.src).filter(([,v])=>v);return e.length?`<div class="card"><header><h3>مصادر الإيرادات</h3><small>${fm(p.inn)} ر.س</small></header><div class="wdays">${e.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(spSrcL(k))}</span><b class="n">${fm(v)}</b></div>`).join('')}</div></div>`:''}
 const dl2=d=>{const x=new Date(d+'T00:00');return isNaN(x)?d:WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
 function spMoveRow(r){const out=r.dir==='out';const who=r.pot==='pay'?(stOf(r.stId)||{}).name:r.pot==='fixed'?(fxOf(r.fxId)||{}).name:r.coId?(coOf(r.coId)||{}).name:'';
-  const t=out?[r.desc||who||'مصروف',r.desc&&who?who:'',r.invNo?'فاتورة '+r.invNo:'',SPN(r.vat)?'ضريبة '+fm(r.vat):''].filter(Boolean).join(' · '):spSrcL(r.src);
+  const t=out?[r.desc||who||'مصروف',r.desc&&who?who:'',r.invNo?'فاتورة '+r.invNo:'',SPN(r.vat)?'ضريبة '+fm(r.vat):''].filter(Boolean).join(' · '):spSrcL(r.src)+(r.grp?' (تقسيم)':'');
   const ed=!r.auto&&(isAdmin()||r.by===ME.username);
   return `<${ed?'button type="button"':'div'} class="spmv ${out?'out':'in'}" ${ed?`data-spe="${esc(r.id)}"`:''}><span class="spic">${out?'−':'+'}</span><span class="spt"><b>${esc(t)}</b><small>${esc(dl2(r.date))}${r.note&&!r.auto?' · '+esc(r.note):''}${r.by?' · '+esc(nameOf(r.by)):''}</small></span><b class="n">${fm(r.amt)}</b></${ed?'button':'div'}>`}
 function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
@@ -2676,12 +2676,23 @@ function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
    `<div class="card"><header><h3>الحركات</h3><small>${mv.length} حركة</small></header><div class="spmvs">${mv.map(spMoveRow).join('')||'<div class="empty">ما فيه حركات هالشهر</div>'}</div></div>`}
 /* ---- forms ---- */
 function spCheck(pot,amt,old){const p=spPot(pot);const av=r2s(p.rem+(old||0));return SPN(amt)>av+0.001?`الرصيد المتبقي ${fm(av)} ر.س ما يكفي — أضف إيراد أول`:''}
+const spSplitSrcs=()=>spSrcs().filter(x=>x[0]!=='other');
 function spInForm(pot,id){if(!isAdmin())return;const r=id?(A.spend||[]).find(x=>x.id===id):null;const P=POTS.find(p=>p[0]===pot);
-  openForm({title:(r?'تعديل إيراد — ':'إيراد لـ ')+P[1],row:r?{...r}:{date:defDate(),src:'cash'},fields:[
-    {k:'amt',l:'المبلغ',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},{k:'src',l:'مصدر الإيراد / طريقة الاستلام',t:'seg',w:1,req:1,o:()=>spSrcs()},
+  const grp=r&&r.grp?(A.spend||[]).filter(x=>x.grp===r.grp):null;const SS=spSplitSrcs();const fk=k=>'s_'+SS.findIndex(x=>x[0]===k);
+  const row=r?{...r}:{date:defDate(),src:'cash'};if(grp){row.src='split';row.amt='';grp.forEach(g=>row[fk(g.src)]=g.amt)}
+  const isS=o=>o.src==='split';const splitSum=o=>SS.reduce((a,x,i)=>a+SPN(o['s_'+i]),0);
+  openForm({title:(r?'تعديل إيراد — ':'إيراد لـ ')+P[1],row,fields:[
+    {k:'src',l:'مصدر الإيراد / طريقة الاستلام',t:'seg',w:1,req:1,o:()=>[...SS,['split','تقسيم على أكثر من مصدر']]},
+    {k:'amt',l:'المبلغ',t:'num',req:1,show:o=>!isS(o),valid:v=>SPN(v)>0?'':'اكتب المبلغ'},
+    ...SS.map(([k,l],i)=>({k:'s_'+i,l:l,t:'num',blank:1,show:isS,valid:i?null:(v,o)=>splitSum(o)>0?'':'اكتب مبلغ مصدر واحد على الأقل'})),
     {k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
-   onSave:o=>{if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','المصروفات',P[1]+' إيراد '+fm(o.amt))}else{A.spend.push({...o,id:uid('sp'),pot,dir:'in',by:ME.username,at:new Date().toISOString()});audit('إضافة','المصروفات',P[1]+' إيراد '+fm(o.amt))}commit('تم الحفظ','spend')},
-   onDel:r&&canDel()?()=>spDel(r):null})}
+   onSave:o=>{const base={date:o.date,note:o.note||''};
+     if(r){const ids=new Set((grp||[r]).map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id))}
+     const meta={pot,dir:'in',by:r?r.by:ME.username,at:r?r.at:new Date().toISOString(),...(r?{edited:ME.username}:{})};
+     let tot=0;if(isS(o)){const g=uid('sg');SS.forEach(([k],i)=>{const v=SPN(o['s_'+i]);if(v>0){tot+=v;A.spend.push({...base,...meta,id:uid('sp'),src:k,amt:v,grp:g})}})}
+     else{tot=SPN(o.amt);A.spend.push({...base,...meta,id:r&&!grp?r.id:uid('sp'),src:o.src,amt:tot})}
+     audit(r?'تعديل':'إضافة','المصروفات',P[1]+' إيراد '+fm(tot)+(isS(o)?' (مقسّم)':''));commit('تم الحفظ','spend')},
+   onDel:r&&canDel()?()=>{const ids=new Set((grp||[r]).map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id));audit('حذف','المصروفات',P[1]+' إيراد');commit('تم الحذف','spend')}:null})}
 function spDel(r){A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','المصروفات',(POTS.find(p=>p[0]===r.pot)||[])[1]+' '+fm(r.amt));commit('تم الحذف','spend')}
 function spOutForm(pot,ref,id){const r=id?(A.spend||[]).find(x=>x.id===id):null;if(r)ref=r.stId||r.fxId||r.coId||ref;const P=POTS.find(p=>p[0]===pot);const old=r?SPN(r.amt):0;
   const vatOn=o=>{const c=coOf(o.coId);return pot==='fixed'?!!(fxOf(ref)||{}).taxable:!!(c&&c.vatNo)};
