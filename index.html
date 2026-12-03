@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="dde963a8e2"><meta name="roshan-built" content="2026-12-03 19:15"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="47cbb60ee9"><meta name="roshan-built" content="2026-12-03 19:25"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -956,7 +956,7 @@ const PERM_ALIAS={vat:'expenses',whin:'warehouse',brexp:'branches',pdebts:'branc
 const ALLF=(()=>{try{return localStorage.getItem('roshan-allf')==='1'}catch(e){return false}})();
 const OFF=new Set(ALLF?[]:['warehouse','whin','expenses','debts','payroll','staff','funds','pdebts','vat','docs','archive','report','brexp','recv_off']);
 const OFF_SET=new Set(ALLF?[]:['exp','debt']);
-const can=sec=>OFF.has(sec)?false:sec==='mywallet'?!!ME:sec==='wallet'?(typeof fullHome==='function'&&fullHome()):sec==='home'&&typeof fullHome==='function'&&fullHome()&&!ALLF?false:sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
+const can=sec=>OFF.has(sec)?false:sec==='mywallet'?(!!ME&&!(typeof fullHome==='function'&&fullHome())):sec==='wallet'?(typeof fullHome==='function'&&fullHome()):sec==='home'&&typeof fullHome==='function'&&fullHome()&&!ALLF?false:sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
 const canDel=()=>isAdmin()||!!(ME&&ME.canDelete);
 const myBranches=()=>{const all=A.lists.salesBranches||[];return !ME||isAdmin()||!ME.branch||ME.branch==='all'?all:all.filter(b=>b===ME.branch)};
 const isClosed=ym=>!!(ARCH.months[ym||VM]&&ARCH.months[ym||VM].closed);
