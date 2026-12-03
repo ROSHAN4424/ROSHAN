@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="face9653d0"><meta name="roshan-built" content="2026-12-03 17:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="5a82b7af52"><meta name="roshan-built" content="2026-12-03 17:10"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -884,7 +884,11 @@ const SECTIONS=[['home','لوحة التحكم','i-home',''],['daily','اليو�
  ['docs','التصاريح والوثائق','i-doc','الإدارة'],['report','التقرير المالي','i-rp','الإدارة'],['archive','أرشيف الشهور','i-arch','الإدارة'],['setup','الإعدادات','i-set','الإدارة']];
 const isAdmin=()=>ME&&ME.role==='admin';
 const PERM_ALIAS={vat:'expenses',whin:'warehouse',brexp:'branches',pdebts:'branches',staff:'payroll'};
-const can=sec=>sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
+/* restructure: only revenues + account are switched on; the rest is kept in code but hidden until rebuilt */
+const ALLF=(()=>{try{return localStorage.getItem('roshan-allf')==='1'}catch(e){return false}})();
+const OFF=new Set(ALLF?[]:['warehouse','whin','expenses','debts','payroll','staff','funds','pdebts','vat','docs','archive','report','brexp','recv_off']);
+const OFF_SET=new Set(ALLF?[]:['exp','debt']);
+const can=sec=>OFF.has(sec)?false:sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
 const canDel=()=>isAdmin()||!!(ME&&ME.canDelete);
 const myBranches=()=>{const all=A.lists.salesBranches||[];return !ME||isAdmin()||!ME.branch||ME.branch==='all'?all:all.filter(b=>b===ME.branch)};
 const isClosed=ym=>!!(ARCH.months[ym||VM]&&ARCH.months[ym||VM].closed);
@@ -1647,7 +1651,7 @@ function reportsList(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-rxls=vat]')){exportVatXlsx();return}const b=e.target.closest('[data-rpdf]');if(!b)return;if(b.dataset.rbr)tabState.branch=b.dataset.rbr;exportSheet(b.dataset.rpdf)});
 /* ================= role-based home ================= */
 const fullHome=()=>!!ME&&(isAdmin()||(ME.perms||[]).includes('home'));
-V.home=()=>{if(!fullHome())return entryHome();const t=tabState.homeTab||'g';return `<div class="htabs" role="tablist"><button role="tab" data-htab="g" aria-selected="${t==='g'}">عام</button><button role="tab" data-htab="b" aria-selected="${t==='b'}">الفروع</button></div>`+(t==='b'?V.brdash():ownerTasks()+V.homeFull())};
+V.home=()=>{if(!fullHome())return entryHome();if(OFF.has('report'))return ownerTasks()+V.brdash();const t=tabState.homeTab||'g';return `<div class="htabs" role="tablist"><button role="tab" data-htab="g" aria-selected="${t==='g'}">عام</button><button role="tab" data-htab="b" aria-selected="${t==='b'}">الفروع</button></div>`+(t==='b'?V.brdash():ownerTasks()+V.homeFull())};
 V.reports=()=>`<div class="ph"><div><h2>كل التقارير</h2><p>تقارير ${esc(mName())} — غيّر الشهر من فوق.</p></div></div><div class="card rpcard">${reportsList()}</div>`;
 function ownerTasks(){
   if(!canConfirmRecv(VM))return '';const rs=A.days.filter(r=>r.handedBy&&!r.received&&myBranches().includes(r.branch)&&canConfirmRecv(String(r.date).slice(0,7))).sort((a,b)=>String(a.date).localeCompare(b.date));
@@ -1695,7 +1699,7 @@ document.addEventListener('click',e=>{
 });
 
 /* collapsible groups (More page + reports): tap a title to show its options */
-function accMore(){document.querySelectorAll('#view .mgrp').forEach(g=>{const h=g.querySelector(':scope>h4');if(!h)return;const t=h.textContent.trim(),key='mo-'+t;
+function accMore(){document.querySelectorAll('#view .mgrp').forEach(g=>{const h=g.querySelector(':scope>h4');if(!h)return;if(!g.querySelector(':scope>.mrow')){g.remove();return}const t=h.textContent.trim(),key='mo-'+t;
   const d=document.createElement('details');d.className='mgrp acc';d.dataset.acc=key;if((tabState.acc||{})[key])d.open=true;
   const sm=document.createElement('summary');sm.innerHTML=`<span>${esc(t)}</span><small>${g.querySelectorAll(':scope>.mrow').length} خيار</small>`;h.remove();
   const b=document.createElement('div');b.className='accb';while(g.firstChild)b.appendChild(g.firstChild);d.append(sm,b);g.replaceWith(d)})}
@@ -1867,7 +1871,7 @@ V.setup=()=>{
     <button class="btn" data-act="newKey">إنشاء مفتاح استعادة جديد</button><div id="newKeyOut"></div></div></div>
     <div class="card"><header><h3>ملاحظة</h3></header><div class="bd sp">كلمات المرور تُحفظ مشفّرة. الصلاحيات تتحكم بما يظهر داخل البرنامج؛ أما من يستطيع فتح الصفحة نفسها فيتحدد من زر المشاركة في Claude.</div></div>`;
   return `<div class="ph"><div><h2>الإعدادات</h2><p>${esc(cat[1])}</p></div></div>
-  <div class="setwrap ${tabState.setPicked?'picked':''}"><nav class="setnav" aria-label="أقسام الإعدادات">${CATS.map(([k,n,ic,ls])=>`<button type="button" data-set="${k}" aria-current="${t===k}"><svg class="i"><use href="#${ic}"/></svg><span>${n}${ls?`<small>${ls.length} قوائم</small>`:''}</span></button>`).join('')}</nav>
+  <div class="setwrap ${tabState.setPicked?'picked':''}"><nav class="setnav" aria-label="أقسام الإعدادات">${CATS.filter(([k])=>!OFF_SET.has(k)).map(([k,n,ic,ls])=>`<button type="button" data-set="${k}" aria-current="${t===k}"><svg class="i"><use href="#${ic}"/></svg><span>${n}${ls?`<small>${ls.length} قوائم</small>`:''}</span></button>`).join('')}</nav>
   <div class="setbody"><button class="btn sm setback" data-act="setBack">› رجوع للإعدادات</button>${body}</div></div>`;
 };
 function listAdd(k,raw){
@@ -1891,7 +1895,7 @@ function listRenameUI(k,i){
 }
 function userForm(id){
   const u=id?USERS.find(x=>x.id===id):{role:'entry',branch:'all',perms:['branches'],active:true,canDelete:false};if(!u)return;
-  const secs=SECTIONS.filter(s=>s[0]!=='setup');
+  const secs=SECTIONS.filter(s=>s[0]!=='setup'&&!OFF.has(s[0]));
   $('#ovl').innerHTML=`<div class="ov" id="ov"><form class="modal" id="uf" novalidate><header><h3>${id?'تعديل مستخدم':'مستخدم جديد'}</h3><button type="button" class="ib" style="display:grid" id="ux" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></header>
   <div class="mb">
    <div class="fl"><label for="uName">الاسم *</label><input id="uName" value="${esc(u.name||'')}"></div>
@@ -2596,7 +2600,7 @@ const ownerChip=ym=>{const o=monthOwner(ym);return o?`<button type="button" clas
 /* ================= المزيد ================= */
 V.more=()=>{
   const row=(href,ic,t,s,attr='')=>`<a class="mrow" href="${href}" ${attr}><span class="mi"><svg class="i"><use href="#${ic}"/></svg></span><span class="mt"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="mch">‹</span></a>`;
-  const set=(k,ic,t,s)=>row('#setup',ic,t,s,`data-goset="${k}"`);
+  const set=(k,ic,t,s)=>OFF_SET.has(k)?'':row('#setup',ic,t,s,`data-goset="${k}"`);
   const th=lsGet('roshan-theme')||'auto';
   return `<div class="mprof"><span class="aav">${esc((ME.name||'?').trim().slice(0,2))}</span><div><b>${esc(ME.name)}</b><small>@${esc(ME.username)} · ${isAdmin()?'شريك / مدير':'موظف'}${!isAdmin()&&ME.branch&&ME.branch!=='all'?' · فرع '+esc(ME.branch):''}</small></div></div>
   ${ownerChip()?`<div class="mown">${ownerChip()}</div>`:''}
@@ -2774,6 +2778,7 @@ function alertsList(){
   Object.entries(pendingCash()).forEach(([b,o])=>out.push({bad:true,t:'نقد لم يُستلم — '+b,s:`${o.n} يومية بمبلغ ${fm(o.sum)} ر.س · أقدمها ${o.oldest}`,h:'branches'}));
   if(isAdmin()&&!monthOwner(VM)&&VM<=thisMonth())out.push({bad:false,t:'حدد المسؤول عن '+mName(),s:'اختر الشريك المسؤول عن متابعة الشهر',h:'home'});
   if(isAdmin()){const pm=shiftYm(thisMonth(),-1);if(!isClosed(pm)&&monthsRange().includes(pm)&&new Date().getDate()>=5)out.push({bad:false,t:'أقفل شهر '+ymName(pm),s:'راجع الشهر الماضي وأقفله للأرشيف',h:'archive'})}
+  {const keep=out.filter(x=>!x.h||can(String(x.h).split(/[?#]/)[0]));out.length=0;out.push(...keep)}
   return out.filter(a=>can(a.h)).sort((a,b)=>b.bad-a.bad);
 }
 /* ---- mobile app navigation ---- */
@@ -2811,7 +2816,7 @@ const QUICK=[
  ['pdebts','i-pr','دين على شريك','سحب شريك من نقد الفرع',()=>F.partnerDebts.add({branch:myBranches()[0],date:defDate()})],
  ['funds','i-fund','سحب من صندوق','الأزمات، الشرايح، الأعياد',()=>{location.hash='#funds'}]];
 function quickSheet(){
-  const it=QUICK.filter(q=>can(q[0]));
+  const it=QUICK.filter(q=>can(q[0]));if(it.length===1){it[0][4]();return}
   $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog" aria-label="إضافة سريعة"><div class="grab"></div><h3>إضافة سريعة</h3><div class="qgrid">${it.map((q,i)=>`<button type="button" data-q="${i}"><span class="qi"><svg class="i"><use href="#${q[1]}"/></svg></span><b>${q[2]}</b><small>${q[3]}</small></button>`).join('')}</div></div></div>`;
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-q]');if(!b)return;$('#ovl').innerHTML='';it[+b.dataset.q][4]()};
 }
