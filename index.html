@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="1799557e98"><meta name="roshan-built" content="2026-12-03 20:00"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="7a14acb1a7"><meta name="roshan-built" content="2026-12-03 20:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2583,7 +2583,7 @@ function spMoves(pot,inMonth=true){const ym=VM;const m=(A.spend||[]).filter(r=>r
 function spPot(pot){
   if(pot==='br'){const brs=myBranches().filter(b=>salesBranches(S).includes(b));const by={};let inn=0,out=0,wh=0,rem=0;const src={};
     brs.forEach(b=>by[b]={cash:0,gas:0,fuel:0,other:0,wh:0,rem:0,n:0});
-    S.days.filter(d=>brs.includes(d.branch)).forEach(d=>{const r=adjRow(d),x=by[d.branch];x.n++;x.cash+=SPN(r.cash);['gas','fuel','other','wh'].forEach(k=>x[k]+=SPN(r[k]));x.rem+=dayRem(d)});
+    S.days.filter(d=>brs.includes(d.branch)).forEach(d=>{const r=adjRow(d),x=by[d.branch];x.n++;x.cash+=SPN(r.cash);['gas','fuel','other'].forEach(k=>x[k]+=SPN(r[k]));x.rem+=SPN(r.cash)-SPN(r.gas)-SPN(r.fuel)-SPN(r.other)});
     brs.forEach(b=>{const x=by[b];inn+=x.cash;out+=x.gas+x.fuel+x.other;wh+=x.wh;rem+=x.rem;src['daily:'+b]=x.cash});
     return {inn,out,rem,wh,by,src,open:0}}
   const cur=spMoves(pot),old=spMoves(pot,false);const bal=a=>a.reduce((s,r)=>s+(r.dir==='in'?1:-1)*SPN(r.amt),0);
@@ -2616,7 +2616,7 @@ function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
   const head=`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button></div>
    <div class="wcard ${P[3]} big"><div class="wtop"><span>${P[1]}</span><span class="wic2">${P[2]}</span></div><div class="wbal"><small>المتبقي</small>${cur$(p.rem)}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}</div>`;
   if(k==='br'){const rows=S.days.filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh').map(e=>({d,e}))).sort((a,b)=>String(b.d.date).localeCompare(a.d.date));const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;
-    return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}${x.wh?' · للمستودع '+fm(x.wh):''}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
+    return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
      <div class="card"><header><h3>المصروفات اليومية</h3><small>${rows.length} بند</small></header><div class="wdays">${rows.map(({d,e})=>`<div><span>${esc(d.branch)} · ${esc(dl2(d.date))}<small> — ${esc(cl(e.c))}${e.n?' · '+esc(e.n):''}</small></span><b class="n">${fm(e.a)}</b></div>`).join('')||'<div class="empty">ما فيه مصروفات هالشهر</div>'}</div></div>`}
   const acts=`<div class="spacts">${isAdmin()?`<button type="button" class="btn" data-spin="${k}">＋ إضافة إيراد</button>`:''}${k==='wh'?`<button type="button" class="btn pri" data-spout="wh">− صرف من العهدة</button>`:''}</div>`;
   let items='';
@@ -2707,7 +2707,7 @@ PDF.spend=()=>{const sel=tabState.sp;
   if(!sel){const rows=spPots().map(([k,l])=>{const p=spPot(k);return {l,inn:p.inn,out:p.out,rem:p.rem,open:p.open}});
     return {name:'المصروفات-'+VM,html:pdfHead('المصروفات — '+mName(),null,['المتبقي',fm(rows.reduce((a,r)=>a+r.rem,0))+' ر.س'])+ptable([{h:'البطاقة',v:r=>r.l},{h:'رصيد سابق',v:r=>r.open||'',n:1},{h:'الإيرادات',v:r=>r.inn,n:1},{h:'المصروف',v:r=>r.out,n:1},{h:'المتبقي',v:r=>r.rem,n:1}],rows,['الإجمالي','',rows.reduce((a,r)=>a+r.inn,0),rows.reduce((a,r)=>a+r.out,0),rows.reduce((a,r)=>a+r.rem,0)])+pfoot()}}
   const P=POTS.find(p=>p[0]===sel),p=spPot(sel);
-  if(sel==='br')return {name:'مصروفات-الفروع-'+VM,html:pdfHead(P[1]+' — '+mName(),null,['المصروف',fm(p.out)+' ر.س'])+pk([['النقد',p.inn],['المصروف',p.out],['للمستودع',p.wh],['المتبقي',p.rem]])+ptable([{h:'الفرع',v:r=>r[0]},{h:'النقد',v:r=>r[1].cash,n:1},{h:'غاز',v:r=>r[1].gas,n:1},{h:'بنزين',v:r=>r[1].fuel,n:1},{h:'أخرى',v:r=>r[1].other,n:1},{h:'للمستودع',v:r=>r[1].wh,n:1},{h:'المتبقي',v:r=>r[1].rem,n:1}],Object.entries(p.by))+pfoot()};
+  if(sel==='br')return {name:'مصروفات-الفروع-'+VM,html:pdfHead(P[1]+' — '+mName(),null,['المصروف',fm(p.out)+' ر.س'])+pk([['النقد',p.inn],['المصروف',p.out],['المتبقي',p.rem]])+ptable([{h:'الفرع',v:r=>r[0]},{h:'النقد',v:r=>r[1].cash,n:1},{h:'غاز',v:r=>r[1].gas,n:1},{h:'بنزين',v:r=>r[1].fuel,n:1},{h:'أخرى',v:r=>r[1].other,n:1},{h:'المتبقي',v:r=>r[1].rem,n:1}],Object.entries(p.by))+pfoot()};
   const who=r=>r.dir==='in'?spSrcL(r.src):r.pot==='pay'?(stOf(r.stId)||{}).name:r.pot==='fixed'?(fxOf(r.fxId)||{}).name:[r.desc,(coOf(r.coId)||{}).name].filter(Boolean).join(' — ');
   const mv=p.moves.slice().reverse();
   return {name:P[1].replace(/\s/g,'-')+'-'+VM,html:pdfHead(P[1]+' — '+mName(),null,['المتبقي',fm(p.rem)+' ر.س'])+pk([...(p.open?[['رصيد سابق',p.open]]:[]),['الإيرادات',p.inn],['المصروف',p.out],['المتبقي',p.rem],...(p.vat?[['الضريبة',p.vat]]:[])])+
