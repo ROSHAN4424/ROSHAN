@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="13625b20ce"><meta name="roshan-built" content="2026-12-03 23:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="4983a9e166"><meta name="roshan-built" content="2026-12-03 23:22"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -634,6 +634,20 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .wal i{height:6px;border-radius:9px;background:var(--bg);overflow:hidden;display:block}.wal i u{display:block;height:100%;background:var(--p);border-radius:9px}
 .wal.out i u{background:#e5484d}.wal.out b{color:var(--bad)}
 .wal.tot{border-top:1px dashed var(--line);padding-top:7px;font-weight:700}.wal.tot i{background:none}.wal.tot b{font-size:15px}.wal.tot.neg b{color:var(--bad)}
+.srtot{display:grid;gap:6px;justify-items:center;text-align:center;padding:14px 12px;border-radius:16px;background:linear-gradient(135deg,#f3f0ff,#ece7ff);margin-bottom:12px}
+.srtot>small{color:var(--mute);font-size:12px}.srtot>div:first-of-type{display:flex;align-items:baseline;gap:6px}.srtot b{font-size:32px;color:var(--p)}.srtot>div small{color:var(--mute)}
+.srbar{display:flex;gap:2px;height:8px;width:100%;border-radius:99px;overflow:hidden;background:#fff}.srbar i{display:block}
+#srN{font-size:12px;color:var(--ink);opacity:.8}
+.srlist{display:grid;gap:8px;margin-bottom:12px}
+.srtot,.srlist{grid-column:1/-1}.srow{display:grid!important;grid-template-columns:1fr!important;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.srow.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}
+.srhit{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:none;font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer}
+.sric{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c) 14%,#fff);flex:none}
+.srl{display:grid;gap:1px;flex:1}.srl b{font-size:14.5px}.srl small{font-size:11.5px;color:var(--mute)}
+.srck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;font-size:13px;font-weight:800;flex:none}
+.srow.on .srck{background:var(--c);border-color:var(--c);color:#fff}
+.srow input{display:none;width:auto!important;margin:0 12px 12px;font-size:20px;font-weight:700;text-align:center;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-family:var(--ff)}
+.srow.on input{display:block}
 .wcard.w3{background:linear-gradient(135deg,#7a1240,#b8285f 60%,#e05a8a)}
 .sptrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:1}
 .sptrip span{display:grid;gap:2px;background:#ffffff1f;border-radius:10px;padding:6px 8px;font-size:10.5px}.sptrip b{font-size:13px}
@@ -2677,22 +2691,32 @@ function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
 /* ---- forms ---- */
 function spCheck(pot,amt,old){const p=spPot(pot);const av=r2s(p.rem+(old||0));return SPN(amt)>av+0.001?`الرصيد المتبقي ${fm(av)} ر.س ما يكفي — أضف إيراد أول`:''}
 const spSplitSrcs=()=>spSrcs().filter(x=>x[0]!=='other');
-function spInForm(pot,id){if(!isAdmin())return;const r=id?(A.spend||[]).find(x=>x.id===id):null;const P=POTS.find(p=>p[0]===pot);
-  const grp=r&&r.grp?(A.spend||[]).filter(x=>x.grp===r.grp):null;const SS=spSplitSrcs();const fk=k=>'s_'+SS.findIndex(x=>x[0]===k);
-  const row=r?{...r}:{date:defDate(),src:'cash'};if(grp){row.src='split';row.amt='';grp.forEach(g=>row[fk(g.src)]=g.amt)}
-  const isS=o=>o.src==='split';const splitSum=o=>SS.reduce((a,x,i)=>a+SPN(o['s_'+i]),0);
-  openForm({title:(r?'تعديل إيراد — ':'إيراد لـ ')+P[1],row,fields:[
-    {k:'src',l:'مصدر الإيراد / طريقة الاستلام',t:'seg',w:1,req:1,o:()=>[...SS,['split','تقسيم على أكثر من مصدر']]},
-    {k:'amt',l:'المبلغ',t:'num',req:1,show:o=>!isS(o),valid:v=>SPN(v)>0?'':'اكتب المبلغ'},
-    ...SS.map(([k,l],i)=>({k:'s_'+i,l:l,t:'num',blank:1,show:isS,valid:i?null:(v,o)=>splitSum(o)>0?'':'اكتب مبلغ مصدر واحد على الأقل'})),
-    {k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
-   onSave:o=>{const base={date:o.date,note:o.note||''};
-     if(r){const ids=new Set((grp||[r]).map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id))}
-     const meta={pot,dir:'in',by:r?r.by:ME.username,at:r?r.at:new Date().toISOString(),...(r?{edited:ME.username}:{})};
-     let tot=0;if(isS(o)){const g=uid('sg');SS.forEach(([k],i)=>{const v=SPN(o['s_'+i]);if(v>0){tot+=v;A.spend.push({...base,...meta,id:uid('sp'),src:k,amt:v,grp:g})}})}
-     else{tot=SPN(o.amt);A.spend.push({...base,...meta,id:r&&!grp?r.id:uid('sp'),src:o.src,amt:tot})}
-     audit(r?'تعديل':'إضافة','المصروفات',P[1]+' إيراد '+fm(tot)+(isS(o)?' (مقسّم)':''));commit('تم الحفظ','spend')},
-   onDel:r&&canDel()?()=>{const ids=new Set((grp||[r]).map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id));audit('حذف','المصروفات',P[1]+' إيراد');commit('تم الحذف','spend')}:null})}
+const SRC_C=k=>k==='cash'?'#12a36f':k==='mada'?'#7c3aed':String(k).includes('الأهلي')?'#e0973a':'#2f6fed',SRC_I=k=>k==='cash'?'💵':k==='mada'?'💳':'🏦';
+function spInForm(pot,id){if(!isAdmin()||!guard())return;const r=id?(A.spend||[]).find(x=>x.id===id):null;const P=POTS.find(p=>p[0]===pot);
+  const grp=r?(r.grp?(A.spend||[]).filter(x=>x.grp===r.grp):[r]):[];const SS=spSplitSrcs();const pre={};grp.forEach(g=>pre[g.src]=(pre[g.src]||0)+SPN(g.amt));
+  $('#ovl').innerHTML=`<div class="ov" id="ov"><form class="modal" id="mf" novalidate><header><h3>${esc((r?'تعديل إيراد — ':'إيراد لـ ')+P[1])}</h3><button type="button" class="ib" style="display:grid" id="mx" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></header>
+   <div class="mb"><div class="srtot"><small>إجمالي الإيراد</small><div><b class="n" id="srT">0</b><small>ر.س</small></div><div class="srbar" id="srB"></div><span id="srN">اختر مصدر أو أكثر — وتقدر تقسم المبلغ بينهم</span></div>
+    <div class="srlist">${SS.map(([k,l])=>`<div class="srow ${pre[k]?'on':''}" data-s="${esc(k)}" style="--c:${SRC_C(k)}"><button type="button" class="srhit" aria-pressed="${!!pre[k]}"><span class="sric">${SRC_I(k)}</span><span class="srl"><b>${esc(l)}</b><small>${pre[k]?'':'اضغط للاختيار'}</small></span><span class="srck">✓</span></button><input type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" value="${pre[k]||''}" aria-label="مبلغ ${esc(l)}"></div>`).join('')}</div>
+    <div class="fl"><label for="srD">التاريخ *</label><input type="date" id="srD" value="${esc(r?r.date:defDate())}"></div>
+    <div class="fl w"><label for="srNo">ملاحظة</label><input type="text" id="srNo" value="${esc(r&&r.note||'')}"></div>
+    <div class="hint" id="merr" hidden style="color:var(--bad)"></div></div>
+   <footer><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" id="mc">إلغاء</button>${r&&canDel()?'<button class="btn del" type="button" id="md">حذف</button>':''}</footer></form></div>`;
+  const close=()=>$('#ovl').innerHTML='';$('#mx').onclick=$('#mc').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+  const rows=()=>[...document.querySelectorAll('#mf .srow')];
+  const upd=()=>{const on=rows().filter(x=>x.classList.contains('on')).map(x=>({k:x.dataset.s,v:SPN(x.querySelector('input').value)}));const t=on.reduce((a,x)=>a+x.v,0);
+    $('#srT').textContent=fm(t);$('#srB').innerHTML=on.filter(x=>x.v>0).map(x=>`<i style="flex:${x.v};background:${SRC_C(x.k)}"></i>`).join('');
+    $('#srN').textContent=!on.length?'اختر مصدر أو أكثر — وتقدر تقسم المبلغ بينهم':on.length===1?'من '+spSrcL(on[0].k):'مقسّم على '+on.length+' مصادر: '+on.map(x=>spSrcL(x.k).replace('تحويل ','')+(x.v?' '+fm(x.v):'')).join(' + ');
+    rows().forEach(x=>{x.querySelector('small').textContent=x.classList.contains('on')?(t&&SPN(x.querySelector('input').value)?fm(SPN(x.querySelector('input').value)/t*100,0)+'% من الإجمالي':'اكتب المبلغ'):'اضغط للاختيار'})};
+  rows().forEach(x=>{x.querySelector('.srhit').onclick=()=>{const on=!x.classList.contains('on');x.classList.toggle('on',on);x.querySelector('.srhit').setAttribute('aria-pressed',on);const inp=x.querySelector('input');if(on)setTimeout(()=>inp.focus(),30);else inp.value='';upd()};x.querySelector('input').oninput=upd});upd();
+  $('#mf').onsubmit=e=>{e.preventDefault();if(!guard())return;const on=rows().filter(x=>x.classList.contains('on')).map(x=>({k:x.dataset.s,v:SPN(x.querySelector('input').value)})).filter(x=>x.v>0);
+    const err=m=>{const b=$('#merr');b.hidden=false;b.textContent=m};const date=$('#srD').value;
+    if(!on.length)return err('اختر مصدر واكتب المبلغ');if(!date)return err('اختر التاريخ');
+    if(r){const ids=new Set(grp.map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id))}
+    const g=on.length>1?uid('sg'):null,note=$('#srNo').value.trim();const tot=on.reduce((a,x)=>a+x.v,0);
+    on.forEach((x,i)=>A.spend.push({id:r&&!i&&!g?r.id:uid('sp'),pot,dir:'in',src:x.k,amt:x.v,date,note,...(g?{grp:g}:{}),by:r?r.by:ME.username,at:r?r.at:new Date().toISOString(),...(r?{edited:ME.username}:{})}));
+    audit(r?'تعديل':'إضافة','المصروفات',P[1]+' إيراد '+fm(tot)+(g?' (مقسّم)':''));close();commit('تم الحفظ','spend')};
+  if($('#md'))$('#md').onclick=()=>{const b=$('#md');if(b.dataset.c){if(!guard())return;const ids=new Set(grp.map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id));audit('حذف','المصروفات',P[1]+' إيراد');close();commit('تم الحذف','spend')}else{b.dataset.c=1;b.textContent='تأكيد الحذف'}};
+  if(!r)setTimeout(()=>{const f=rows()[0];if(f&&!grp.length)f.querySelector('.srhit').focus()},30)}
 function spDel(r){A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','المصروفات',(POTS.find(p=>p[0]===r.pot)||[])[1]+' '+fm(r.amt));commit('تم الحذف','spend')}
 function spOutForm(pot,ref,id){const r=id?(A.spend||[]).find(x=>x.id===id):null;if(r)ref=r.stId||r.fxId||r.coId||ref;const P=POTS.find(p=>p[0]===pot);const old=r?SPN(r.amt):0;
   const vatOn=o=>{const c=coOf(o.coId);return pot==='fixed'?!!(fxOf(ref)||{}).taxable:!!(c&&c.vatNo)};
