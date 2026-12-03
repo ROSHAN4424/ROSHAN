@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5427f3e16a"><meta name="roshan-built" content="2026-11-30 01:26"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="face9653d0"><meta name="roshan-built" content="2026-12-03 17:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -602,6 +602,7 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .bdbr{display:grid;gap:10px;padding:12px}.bdb{border:1px solid var(--line);border-radius:14px;padding:12px}.bdbh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bdbh i{width:10px;height:10px;border-radius:3px}.bdbh b{flex:1}.bdbh .n{font-weight:800;font-size:17px}
 .bdbg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bdbg span{display:grid;gap:2px;text-align:center;font-size:11px;color:var(--mute);background:var(--soft);border-radius:10px;padding:7px 2px}.bdbg b{font-size:13px;color:var(--ink)}.bdbg b.good{color:#0f8a5f}.bdbg span.warn{background:#fff6e5}.bdbg span.warn b{color:#b07000}.bdn{color:var(--mute);font-size:12px;display:block;margin-top:6px}
 .backm{display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.sessw{position:fixed;inset:0;z-index:200;background:#0008;display:grid;place-items:center;padding:20px}.sessc{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;text-align:center}.sessi{font-size:40px}.sessc h3{margin:0}.sessc p{margin:0;color:var(--mute);font-size:14px;line-height:1.7}.sessc p b{color:var(--ink)}.sessn{color:var(--bad)!important;font-size:12.5px!important}.sessc .btn{height:48px}
 </style>
 </head>
 <body>
@@ -989,12 +990,12 @@ const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
 async function saveUsers(){await saveDoc('kv/users',{list:USERS})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
-function logout(msg){if(FB_ON){ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
+function logout(msg){if(typeof sessStop==='function')sessStop();if(FB_ON){ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
 function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x!==id)}
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#splash').hidden=true;
   if(FB_ON?!FB_SETUP:!USERS.length)showForm('fSign');else showForm('fIn');
   setTimeout(()=>{const f=document.querySelector('#login form:not([hidden]) input');f&&f.focus()},50)}
-function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds();ensureLists()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();{const h='#'+(can('home')?'home':firstAllowed());if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}render()}
+function enterApp(u){ME=u;setTimeout(async()=>{await finishLegacy();ensureFunds();ensureLists();if(typeof fbRepairMembers==='function')fbRepairMembers();if(typeof sessStart==='function')sessStart()},300);lsSet('roshan-session',{u:u.username,h:u.hash});$('#login').hidden=true;$('#app').hidden=false;$('#splash').hidden=true;applyTheme();{const h='#'+(can('home')?'home':firstAllowed());if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}render()}
 function firstAllowed(){const s=SECTIONS.find(x=>can(x[0]));return s?s[0]:'home'}
 function boot(){
   if(loaded)return;loaded=true;
@@ -1914,7 +1915,7 @@ function userForm(id){
       let live=false;try{live=!!dup.uid&&(await DB.doc('members/'+dup.uid).get()).exists}catch(x){live=true}
       if(!live){USERS=USERS.filter(x=>x.id!==dup.id);dup=null}}
     if(dup&&dup.id!==id)return fail('اسم المستخدم مستخدم مسبقاً لـ «'+(dup.name||dup.username)+'» — اختر اسم ثاني أو عدّل حسابه من القائمة');
-    if(FB_ON&&id&&pw&&id!==ME.id)return fail('تغيير كلمة مرور موظف غير متاح — احذفه وأضفه باسم مستخدم جديد، أو هو يغيّرها من حسابه');
+    if(FB_ON&&id&&pw&&id!==ME.id&&pw.length<6)return fail('كلمة المرور 6 أحرف على الأقل');
     if(FB_ON&&id&&u.username.toLowerCase()!==un.toLowerCase())return fail('ما يمكن تغيير اسم المستخدم بعد الإنشاء');
     if(FB_ON&&!id&&pw.length<6)return fail('كلمة المرور 6 أحرف على الأقل');
     if(!id&&pw.length<4)return fail('كلمة المرور 4 أحرف على الأقل');if(pw&&pw.length<4)return fail('كلمة المرور 4 أحرف على الأقل');
@@ -1923,7 +1924,7 @@ function userForm(id){
     const o=id?u:{id:uid('u'),created:new Date().toISOString()};
     Object.assign(o,{name,username:un,role,branch:role==='admin'?'all':$('#uBr').value,perms:[...document.querySelectorAll('#uPerms input:checked')].map(x=>x.value),canDelete:role==='admin'||$('#uDel').checked,active:$('#uAct').checked});
     if(FB_ON){
-      try{if(!id)o.uid=await fbCreateMember(un,pw,role,$('#uAct').checked);else if(id===ME.id&&pw)return fail('غيّر كلمة مرورك من: المزيد ← تغيير كلمة المرور')}catch(x){return fail(x.code==='roshan/exists'?'اسم المستخدم هذا له حساب دخول قديم في Firebase — اختر اسم مستخدم ثاني، أو احذف الحساب القديم من Firebase ← Authentication':x.code==='auth/weak-password'?'كلمة المرور 6 أحرف على الأقل':'تعذّر إنشاء الحساب: '+(x.code||x.message))}
+      try{if(!id)o.uid=await fbCreateMember(un,pw,role,$('#uAct').checked);else if(id===ME.id&&pw)return fail('غيّر كلمة مرورك من: المزيد ← تغيير كلمة المرور');else if(pw||!u.uid)o.uid=pw?(u.uid?await fbResetStaffPass(u,pw):await fbCreateMember(un,pw,role,$('#uAct').checked)):u.uid}catch(x){return fail(x.code==='roshan/exists'?'اسم المستخدم هذا له حساب دخول قديم في Firebase — اختر اسم مستخدم ثاني، أو احذف الحساب القديم من Firebase ← Authentication':x.code==='auth/weak-password'?'كلمة المرور 6 أحرف على الأقل':'تعذّر إنشاء الحساب: '+(x.code||x.message))}
     }else if(pw){o.salt=rnd(10);o.hash=await hash(pw,o.salt)}
     if(!id)USERS.push(o);
     try{if(FB_ON)await fbSyncMember(o);await saveUsers()}catch(x){return fail('تعذّر الحفظ')}
@@ -2362,7 +2363,8 @@ async function fbStart(){
 function fbBoot(){
   const cu=AUTHN&&AUTHN.currentUser;if(!cu){showLogin();return}
   const u=USERS.find(x=>x.uid&&x.uid===cu.uid)||findUser(cu.email.split('@')[0]);
-  if(u&&u.active!==false)enterApp(u);else{AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent='هذا الحساب غير مفعّل — راجع المدير'},300)}
+  if(u&&u.uid&&u.uid!==cu.uid&&!(u.role==='admin')){AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent='كلمة المرور اتغيّرت — ادخل بكلمة المرور الجديدة'},300);return}
+  if(u&&u.active!==false)enterApp(u);else{AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent=u?'هذا الحساب موقوف — راجع المدير':'حسابك ما انربط للحين — اطلب من المدير يفتح البرنامج مرة (يتصلح تلقائياً) ثم جرّب'},300)}
 }
 async function fbSignup(n,un,p,er){
   signingUp=true;
@@ -2391,11 +2393,15 @@ async function fbLogin(un,p,er){
 }
 async function fbCreateMember(un,pw,role,active){
   const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(FBCFG,'sec');
-  let r;try{r=await sec.auth().createUserWithEmailAndPassword(fbEmail(un),pw)}
-  catch(x){if(x.code!=='auth/email-already-in-use')throw x;/* login exists from an earlier attempt: reuse it if the password matches */
-    try{r=await sec.auth().signInWithEmailAndPassword(fbEmail(un),pw)}catch(y){const e=new Error('exists');e.code='roshan/exists';throw e}}
+  const key=un.toLowerCase();let r,email=fbEmail(un),alt=false;
+  try{r=await sec.auth().createUserWithEmailAndPassword(email,pw)}
+  catch(x){if(x.code!=='auth/email-already-in-use')throw x;
+    /* a login with this name already exists (earlier attempt / before a reset): reuse it if the password matches, otherwise make a fresh login and map the username to it */
+    try{r=await sec.auth().signInWithEmailAndPassword(email,pw)}catch(y){email=key+'.r'+Date.now().toString(36)+'@roshan-app.com';r=await sec.auth().createUserWithEmailAndPassword(email,pw);alt=true}}
   const id=r.user.uid;await sec.auth().signOut();
-  await DB.doc('members/'+id).set({username:un.toLowerCase(),role,active});return id;
+  await DB.doc('members/'+id).set({username:key,role,active});
+  if(alt)await DB.doc('logins/'+key).set({email,uid:id,at:new Date().toISOString()});
+  return id;
 }
 async function fbSyncMember(u){if(u.uid)await DB.doc('members/'+u.uid).set({username:u.username.toLowerCase(),role:u.role,active:u.active!==false})}
 async function fbChangePass(oldP,newP){
@@ -2435,6 +2441,29 @@ async function forceUpdate(btn){
   setTimeout(()=>{if(FB_ON)location.replace(location.pathname+'?v='+(newer||Date.now())+location.hash);else location.reload()},newer?300:600);
 }
 function verLabel(){return (BUILT?'آخر تحديث '+BUILT.replace(/^(\d{4})-(\d\d)-(\d\d) /,'$3/$2 · '):'')+(BUILD?' · '+BUILD.slice(0,6):'')}
+
+/* admin sets a new password for a staff member: a fresh login replaces the old one (the old one is switched off) */
+async function fbResetStaffPass(u,pw){const old=u.uid;const id=await fbCreateMemberAlt(u.username,pw,u.role,u.active!==false);if(old&&old!==id){try{await DB.doc('members/'+old).set({username:u.username.toLowerCase(),role:u.role,active:false})}catch(e){}}return id}
+async function fbCreateMemberAlt(un,pw,role,active){const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(FBCFG,'sec');const key=un.toLowerCase(),email=key+'.r'+Date.now().toString(36)+'@roshan-app.com';
+  const r=await sec.auth().createUserWithEmailAndPassword(email,pw);const id=r.user.uid;await sec.auth().signOut();
+  await DB.doc('members/'+id).set({username:key,role,active});await DB.doc('logins/'+key).set({email,uid:id,at:new Date().toISOString()});return id}
+/* admin: make sure every user in the list has a working member record (fixes "account not activated") */
+async function fbRepairMembers(){if(!FB_ON||!isAdmin())return;let n=0;
+  for(const u of USERS){if(!u.uid)continue;try{const d=await DB.doc('members/'+u.uid).get();const v=d.exists?d.data():null;const want={username:u.username.toLowerCase(),role:u.role,active:u.active!==false};
+    if(!v||v.role!==want.role||v.active!==want.active||v.username!==want.username){await DB.doc('members/'+u.uid).set(want);n++}}catch(e){}}
+  if(n)console.log('repaired members',n)}
+/* ===== one device per account: warn when the same user signs in elsewhere ===== */
+let SESS_ID=null,sessUnsub=null;
+const devName=()=>{const ua=navigator.userAgent;const d=/iPhone/.test(ua)?'آيفون':/iPad/.test(ua)?'آيباد':/Android/.test(ua)?'أندرويد':/Mac/.test(ua)?'ماك':/Windows/.test(ua)?'ويندوز':'جهاز';const b=/CriOS|Chrome/.test(ua)?'كروم':/Safari/.test(ua)?'سفاري':/Firefox/.test(ua)?'فايرفوكس':'';return d+(b?' · '+b:'')};
+function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
+  ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});
+  if(sessUnsub)sessUnsub();sessUnsub=ref.onSnapshot(d=>{const v=d.data()||{};if(v.sid&&v.sid!==SESS_ID)sessWarn(v,ref)},()=>{})}
+function sessStop(){if(sessUnsub){sessUnsub();sessUnsub=null}SESS_ID=null;const w=$('#sessW');if(w)w.remove()}
+function sessWarn(v,ref){if($('#sessW'))return;const t=v.at?new Date(v.at):null;const w=document.createElement('div');w.id='sessW';w.className='sessw';w.setAttribute('role','alertdialog');
+  w.innerHTML=`<div class="sessc"><div class="sessi">📱</div><h3>حسابك مفتوح على جهاز ثاني</h3><p>انفتح حسابك <b>${esc(ME&&ME.username||'')}</b> على <b>${esc(v.dev||'جهاز آخر')}</b>${t?' الساعة '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):''}.<br>الحساب يشتغل على جهاز واحد بس — سجّل الخروج هنا، أو كمّل هنا ويطلع الجهاز الثاني.</p>
+   <p class="sessn">إذا ما كنت أنت، غيّر كلمة المرور فوراً.</p><button type="button" class="btn pri" id="sessOut">تسجيل الخروج من هذا الجهاز</button><button type="button" class="btn" id="sessHere">أكمل هنا وأطلّع الجهاز الثاني</button></div>`;
+  document.body.appendChild(w);$('#sessOut').onclick=()=>{sessStop();logout()};
+  $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});w.remove()}}
 
 /* ================= support funds (صناديق الدعم) ================= */
 let ASSETS=null;
