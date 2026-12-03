@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="6c73da9f8b"><meta name="roshan-built" content="2026-12-03 23:40"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="03a3a2f147"><meta name="roshan-built" content="2026-12-03 23:54"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -639,7 +639,7 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .srbar{display:flex;gap:2px;height:8px;width:100%;border-radius:99px;overflow:hidden;background:#fff}.srbar i{display:block}
 #srN{font-size:12px;color:var(--ink);opacity:.8}
 .srlist{display:grid;gap:8px;margin-bottom:12px}
-.srtot,.srlist{grid-column:1/-1}.srpay label small{color:var(--p);font-weight:700}.srpay .srlist{margin:4px 0 0}.sric.sm{width:32px;height:32px;font-size:15px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff)}.n.bad{color:var(--bad)}.srow{display:grid!important;grid-template-columns:1fr!important;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.srtot,.srlist{grid-column:1/-1}.srow.over{--c:#e5484d!important}.srow.over small{color:var(--bad)!important;font-weight:700}.srpay label small{color:var(--p);font-weight:700}.srpay .srlist{margin:4px 0 0}.sric.sm{width:32px;height:32px;font-size:15px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff)}.n.bad{color:var(--bad)}.srow{display:grid!important;grid-template-columns:1fr!important;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .srow.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}
 .srhit{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:none;font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer}
 .sric{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c) 14%,#fff);flex:none}
@@ -2695,6 +2695,14 @@ function spDetail(k){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
 /* ---- forms ---- */
 function spCheck(pot,amt,old){const p=spPot(pot);const av=r2s(p.rem+(old||0));return SPN(amt)>av+0.001?`الرصيد المتبقي ${fm(av)} ر.س ما يكفي — أضف إيراد أول`:''}
 const spSplitSrcs=()=>spSrcs().filter(x=>x[0]!=='other');
+/* what is actually available in each payment source (cumulative to the end of the viewed month) */
+function srcAvail(skip){const end=ymEnd(VM),brs=myBranches();const av={};spSplitSrcs().forEach(([k])=>av[k]=0);const add=(k,v)=>{if(k in av)av[k]+=v};
+  (A.days||[]).filter(d=>String(d.date)<=end&&brs.includes(d.branch)).forEach(d=>{const r=adjRow(d);
+    if(d.received)add('cash',d.recvAmt!=null?SPN(d.recvAmt):dayRem(d));
+    Object.entries(r.bank||{}).forEach(([b,v])=>add('bank:'+b,SPN(v)));
+    const m=SPN(r.mada),md=SPN(r.madaDriver),f=m+md?cardFees({cardFees:A.cardFees||[]},d,m+md):0;add('mada',m+md-f)});
+  (A.spend||[]).filter(x=>x.dir==='in'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(x.src,-SPN(x.amt)));
+  Object.keys(av).forEach(k=>av[k]=r2s(av[k]));return av}
 /* source picker shared by income + spend forms */
 function srcRowsHtml(list,pre,avail){return `<div class="srlist">${list.map(([k,l])=>`<div class="srow ${pre[k]!=null&&pre[k]!==0?'on':''}" data-s="${esc(k)}" ${avail?`data-avn="${SPN(avail[k])}"`:''} style="--c:${SRC_C(k)}"><button type="button" class="srhit" aria-pressed="${!!pre[k]}"><span class="sric">${SRC_I(k)}</span><span class="srl"><b>${esc(l)}</b><small>${avail?'المتاح '+fm(avail[k]||0):''}</small></span><span class="srck">✓</span></button><input type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" value="${pre[k]||''}" aria-label="مبلغ ${esc(l)}"></div>`).join('')}</div>`}
 const srcRows=()=>[...document.querySelectorAll('#mf .srow')];
@@ -2702,10 +2710,10 @@ const srcRead=()=>srcRows().filter(x=>x.classList.contains('on')).map(x=>({k:x.d
 function srcBind(upd,target){srcRows().forEach(x=>{x.querySelector('.srhit').onclick=()=>{const on=!x.classList.contains('on');x.classList.toggle('on',on);x.querySelector('.srhit').setAttribute('aria-pressed',on);const inp=x.querySelector('input');
    if(on){const t=target?target():0;if(t&&!inp.value){const left=r2s(t-srcRead().reduce((a,y)=>a+y.v,0));const av=x.dataset.avn!=null?SPN(x.dataset.avn):Infinity;const v=Math.min(left,av);if(v>0)inp.value=r2s(v)}setTimeout(()=>inp.focus(),30)}else inp.value='';upd()};x.querySelector('input').oninput=upd});upd()}
 function spInForm(pot,id){if(!isAdmin()||!guard())return;const r=id?(A.spend||[]).find(x=>x.id===id):null;const P=POTS.find(p=>p[0]===pot);
-  const grp=r?(r.grp?(A.spend||[]).filter(x=>x.grp===r.grp):[r]):[];const SS=spSplitSrcs();const pre={};grp.forEach(g=>pre[g.src]=(pre[g.src]||0)+SPN(g.amt));
+  const grp=r?(r.grp?(A.spend||[]).filter(x=>x.grp===r.grp):[r]):[];const SS=spSplitSrcs();const AV=srcAvail(new Set(grp.map(x=>x.id)));const pre={};grp.forEach(g=>pre[g.src]=(pre[g.src]||0)+SPN(g.amt));
   $('#ovl').innerHTML=`<div class="ov" id="ov"><form class="modal" id="mf" novalidate><header><h3>${esc((r?'تعديل إيراد — ':'إيراد لـ ')+P[1])}</h3><button type="button" class="ib" style="display:grid" id="mx" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></header>
    <div class="mb"><div class="srtot"><small>إجمالي الإيراد</small><div><b class="n" id="srT">0</b><small>ر.س</small></div><div class="srbar" id="srB"></div><span id="srN">اختر مصدر أو أكثر — وتقدر تقسم المبلغ بينهم</span></div>
-    ${srcRowsHtml(SS,pre)}
+    ${srcRowsHtml(SS,pre,AV)}
     <div class="fl"><label for="srD">التاريخ *</label><input type="date" id="srD" value="${esc(r?r.date:defDate())}"></div>
     <div class="fl w"><label for="srNo">ملاحظة</label><input type="text" id="srNo" value="${esc(r&&r.note||'')}"></div>
     <div class="hint" id="merr" hidden style="color:var(--bad)"></div></div>
@@ -2715,11 +2723,12 @@ function spInForm(pot,id){if(!isAdmin()||!guard())return;const r=id?(A.spend||[]
   const upd=()=>{const on=rows().filter(x=>x.classList.contains('on')).map(x=>({k:x.dataset.s,v:SPN(x.querySelector('input').value)}));const t=on.reduce((a,x)=>a+x.v,0);
     $('#srT').textContent=fm(t);$('#srB').innerHTML=on.filter(x=>x.v>0).map(x=>`<i style="flex:${x.v};background:${SRC_C(x.k)}"></i>`).join('');
     $('#srN').textContent=!on.length?'اختر مصدر أو أكثر — وتقدر تقسم المبلغ بينهم':on.length===1?'من '+spSrcL(on[0].k):'مقسّم على '+on.length+' مصادر: '+on.map(x=>spSrcL(x.k).replace('تحويل ','')+(x.v?' '+fm(x.v):'')).join(' + ');
-    rows().forEach(x=>{x.querySelector('small').textContent=x.classList.contains('on')?(t&&SPN(x.querySelector('input').value)?fm(SPN(x.querySelector('input').value)/t*100,0)+'% من الإجمالي':'اكتب المبلغ'):'اضغط للاختيار'})};
+    rows().forEach(x=>{const v=SPN(x.querySelector('input').value),av=SPN(AV[x.dataset.s]),on=x.classList.contains('on'),over=on&&v>av+0.001;x.classList.toggle('over',over);
+      x.querySelector('small').textContent=over?'غير متوفر — المتاح '+fm(av):'المتاح '+fm(av)+(on&&t&&v?' · '+fm(v/t*100,0)+'% من الإجمالي':'')})};
   srcBind(upd);
   $('#mf').onsubmit=e=>{e.preventDefault();if(!guard())return;const on=rows().filter(x=>x.classList.contains('on')).map(x=>({k:x.dataset.s,v:SPN(x.querySelector('input').value)})).filter(x=>x.v>0);
     const err=m=>{const b=$('#merr');b.hidden=false;b.textContent=m};const date=$('#srD').value;
-    if(!on.length)return err('اختر مصدر واكتب المبلغ');if(!date)return err('اختر التاريخ');
+    if(!on.length)return err('اختر مصدر واكتب المبلغ');{const bad=on.find(x=>x.v>SPN(AV[x.k])+0.001);if(bad)return err(`المبلغ غير متوفر — المتاح في ${spSrcL(bad.k)} ${fm(AV[bad.k])} ر.س بس`)}if(!date)return err('اختر التاريخ');
     if(r){const ids=new Set(grp.map(x=>x.id));A.spend=A.spend.filter(x=>!ids.has(x.id))}
     const g=on.length>1?uid('sg'):null,note=$('#srNo').value.trim();const tot=on.reduce((a,x)=>a+x.v,0);
     on.forEach((x,i)=>A.spend.push({id:r&&!i&&!g?r.id:uid('sp'),pot,dir:'in',src:x.k,amt:x.v,date,note,...(g?{grp:g}:{}),by:r?r.by:ME.username,at:r?r.at:new Date().toISOString(),...(r?{edited:ME.username}:{})}));
