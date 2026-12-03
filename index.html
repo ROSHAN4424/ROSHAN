@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="4fbc171f5d"><meta name="roshan-built" content="2026-12-03 20:31"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="f905cde648"><meta name="roshan-built" content="2026-12-03 22:43"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -628,6 +628,19 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .wdays{border-top:1px solid var(--line);padding:6px 14px 10px}.wdays>div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.wdays>div:last-child{border:0}.wdays small.bad{color:var(--bad)}.wdays small.ok{color:#0f8a5f}
 .wbal b{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:8px}.wbal b small.cur{font-size:15px;font-weight:600;opacity:.85}.wcard.wcash{background:linear-gradient(135deg,#1f3a5f,#2d5f8f 60%,#4f86b8)}.wic2{font-size:22px}.wmini span i{font-style:normal;font-size:10.5px;opacity:.85}
 .wcard::after{pointer-events:none}.splist .wtop{position:relative;z-index:2}.spxw{display:flex;align-items:center;gap:8px}.spx{width:32px;height:32px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;cursor:pointer;position:relative;z-index:2}.spx .i{width:17px!important;height:17px!important}
+.wtot{background:radial-gradient(120% 90% at 100% 0,#3a2a8f 0,#1b1448 55%,#120d33 100%);color:#fff;border-radius:22px;padding:16px;margin:0 0 14px;box-shadow:0 10px 30px #1b144833;display:grid;gap:12px}
+.wth{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.wth>span:first-child{display:grid;gap:2px}.wth small{opacity:.75;font-size:12px}
+.wth>span>b{font-size:30px;display:flex;align-items:baseline;gap:5px;flex-direction:row-reverse;justify-content:flex-end}.wth .cur{font-size:13px;opacity:.7}
+.wtbr{display:grid;gap:4px;font-size:12px}.wtbr i{font-style:normal;display:flex;align-items:center;gap:6px;opacity:.9}.wtbr em{width:9px;height:9px;border-radius:3px}
+.wtbar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;background:#ffffff14}
+.wtrows{display:grid;gap:2px;background:#ffffff0d;border-radius:16px;padding:4px}
+.wtr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px}.wtr+.wtr{border-top:1px solid #ffffff14}
+.wtic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none;box-shadow:inset 0 0 0 1px #ffffff30}
+.wtm{flex:1;min-width:0;display:grid;gap:4px}.wtl{display:flex;align-items:baseline;gap:6px}.wtl b{font-size:14px}.wtl small{font-size:11px;opacity:.65}
+.wteq{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:11.5px;opacity:.88}.wteq i{font-style:normal;display:inline-flex;align-items:center;gap:4px}.wteq u{width:7px;height:7px;border-radius:2px;text-decoration:none;display:inline-block}.wteq em{font-style:normal;opacity:.6;font-weight:700}
+.wtsb{display:flex;height:4px;border-radius:9px;overflow:hidden;gap:1px;background:#ffffff14}
+.wtv{font-size:17px;white-space:nowrap}
+.wtf{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;opacity:.8;justify-content:space-between}.wtf b{font-size:13px;opacity:1}
 .wcard.w3{background:linear-gradient(135deg,#7a1240,#b8285f 60%,#e05a8a)}
 .splist{grid-template-columns:1fr 1fr}.splist .wcard:first-child{grid-column:1/-1}
 .splist .wbal b{font-size:24px}
@@ -2373,6 +2386,7 @@ V.wallet=()=>{
   if(sel==='__cash')return cashDetail(brs);
   if(sel&&brs.includes(sel))return walletDetail(sel);
   return `<div class="ph"><div><h2>المحفظة المالية</h2><p>إيرادات ${esc(mName())} لكل فرع — اضغط على المحفظة لتفاصيلها.</p></div>${brs.length>1?`<button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير الفروع مجمّعة</button>`:''}</div>
+   ${brs.length>1?walletTotal(brs):''}
    <div class="wlist">${brs.map((b,i)=>{const w=walletData(b);return `<button type="button" class="wcard w${i%3}" data-wbr="${esc(b)}">
      <div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
      <div class="wbal"><small>إيرادات ${esc(mName())}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية</small></div>
@@ -2439,6 +2453,22 @@ V.mywallet=()=>{const w=myWalletData();const dl=d=>{const x=new Date(d+'T00:00')
 PDF.mywallet=()=>{const w=myWalletData();const rows=[...w.held.map(r=>({d:r.date,b:r.branch,s:r.recvReq?'طلب استلام مرسل':'عندي',a:dayRem(r),who:''})),...w.done.map(r=>({d:r.date,b:r.branch,s:'سلّمته',a:r.recvAmt!=null?+r.recvAmt:dayRem(r),who:nameOf(r.receivedBy||'')}))].sort((a,b)=>String(a.d).localeCompare(b.d));
   return {name:'محفظة-'+ME.username,html:pdfHead('محفظة '+(ME.name||ME.username),null,['عندي الحين',fm(w.tot)+' ر.س'])+pk([['النقد اللي عندي',w.tot],['سلّمته هالشهر',w.gave],['طلبات تنتظر الموافقة',w.req.length]])+
    ptable([{h:'التاريخ',v:r=>r.d},{h:'الفرع',v:r=>r.b},{h:'الحالة',v:r=>r.s},{h:'المستلِم',v:r=>r.who},{h:'المبلغ',v:r=>r.a,n:1}],rows)+'<div class="sg" data-b><div>الموظف: '+esc(ME.name||'')+'</div><div>المسؤول</div></div>'+pfoot()}};
+
+/* ===== إجمالي كل الفروع لكل طريقة دفع ===== */
+const WT_C={cash:'#12a36f',mada:'#2f6fed',madaDriver:'#8b5cf6'},WT_B=['#f5b83d','#ff7a8a','#5ad1e6','#b6e35a','#f0a6ff'],WT_I={cash:'💵',mada:'💳',madaDriver:'🛵'};
+function walletTotal(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRC();const all=W.reduce((a,[,w])=>a+w.all,0);const n=W.reduce((a,[,w])=>a+w.n,0),fees=W.reduce((a,[,w])=>a+w.fees,0);
+  const col=k=>WT_C[k]||(k.includes('الأهلي')||k.includes('اهلي')?'#e0973a':'#d9487a');const pc=v=>all?v/all*100:0;
+  const rows=src.map(([k,l])=>{const t=W.reduce((a,[,w])=>a+(w.tot[k]||0),0);return {k,l,t,per:W.map(([b,w],i)=>({b,v:w.tot[k]||0,i}))}}).filter(r=>r.t||r.k==='cash');
+  return `<section class="wtot" aria-label="إجمالي كل الفروع">
+   <div class="wth"><span><small>إجمالي كل الفروع · ${esc(mName())}</small><b class="n">${fm(all)}<small class="cur">ر.س</small></b></span><span class="wtbr">${W.map(([b,w],i)=>`<i><em style="background:${WT_B[i%5]}"></em>${esc(b)} <b class="n">${fm(w.all)}</b></i>`).join('')}</span></div>
+   <div class="wtbar" role="img" aria-label="توزيع طرق الدفع">${rows.filter(r=>r.t).map(r=>`<span style="flex:${r.t};background:${col(r.k)}" title="${esc(r.l)}"></span>`).join('')||'<span style="flex:1;background:#ffffff22"></span>'}</div>
+   <div class="wtrows">${rows.map(r=>`<div class="wtr"><span class="wtic" style="background:${col(r.k)}">${WT_I[r.k]||'🏦'}</span>
+     <span class="wtm"><span class="wtl"><b>${esc(r.l)}</b><small>${fm(pc(r.t),1)}%</small></span>
+      <span class="wteq">${r.per.map((x,j)=>`${j?'<em>+</em>':''}<i><u style="background:${WT_B[x.i%5]}"></u>${esc(x.b)} <b class="n">${fm(x.v)}</b></i>`).join('')}</span>
+      <span class="wtsb">${r.per.map(x=>`<span style="flex:${x.v||0};background:${WT_B[x.i%5]}"></span>`).join('')}</span></span>
+     <b class="n wtv">${fm(r.t)}</b></div>`).join('')}</div>
+   <div class="wtf"><span>${n} يومية</span><span>رسوم الشبكة ${fm(fees)} ر.س</span><span>الصافي بعد الرسوم <b class="n">${fm(all-fees)}</b></span></div>
+  </section>`}
 
 /* ================= VAT: purchase invoices register + VAT return ================= */
 const vatRate=()=>Number((A.biz||{}).rate??15)||15;
