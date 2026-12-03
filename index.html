@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="c930972a57"><meta name="roshan-built" content="2026-12-03 17:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="44d35c062a"><meta name="roshan-built" content="2026-12-03 17:24"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2369,7 +2369,21 @@ function fbBoot(){
   const cu=AUTHN&&AUTHN.currentUser;if(!cu){showLogin();return}
   const u=USERS.find(x=>x.uid&&x.uid===cu.uid)||findUser(cu.email.split('@')[0]);
   if(u&&u.uid&&u.uid!==cu.uid&&!(u.role==='admin')){AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent='كلمة المرور اتغيّرت — ادخل بكلمة المرور الجديدة'},300);return}
-  if(u&&u.active!==false)enterApp(u);else{AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent=u?'هذا الحساب موقوف — راجع المدير':'حسابك ما انربط للحين — اطلب من المدير يفتح البرنامج مرة (يتصلح تلقائياً) ثم جرّب'},300)}
+  if(u&&u.active!==false){enterApp(u);return}
+  if(u){AUTHN.signOut();setTimeout(()=>{$('#lErr').textContent='هذا الحساب موقوف — راجع المدير'},300);return}
+  fbHeal(cu);
+}
+/* signed in, but not in the users list: look at our own member record and repair what we can */
+async function fbHeal(cu){let m=null,err='';try{const d=await DB.doc('members/'+cu.uid).get();m=d.exists?d.data():null}catch(e){err=e.code||'x'}
+  const un=(m&&m.username)||cu.email.split('@')[0].split('.r')[0];
+  if(m&&m.active!==false&&m.role==='admin'){/* admin missing from the list (list overwritten): put him back */
+    try{const d=await DB.doc('kv/users').get();const prev=d.exists&&Array.isArray((d.data()||{}).list)?d.data().list:[];
+      const nu={id:uid('u'),name:un,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,uid:cu.uid,created:new Date().toISOString()};
+      USERS=[...prev.filter(x=>String(x.username).toLowerCase()!==un.toLowerCase()),nu];await DB.doc('kv/users').set({list:USERS});enterApp(nu);toast('رجّعنا حسابك لقائمة المستخدمين ✓');return}catch(e){err=e.code||'w'}}
+  AUTHN.signOut();
+  setTimeout(()=>{const el=$('#lErr');el.innerHTML=m?(m.active===false?'هذا الحساب موقوف — راجع المدير':'حسابك مو موجود في قائمة المستخدمين — اطلب من المدير يضيفه'):
+    `حسابك ما له سجل تفعيل في Firebase.<br><small>الحل من Firebase ← Firestore ← <b>members</b> ← Add document — رقم المستند: <b dir="ltr" style="user-select:all">${cu.uid}</b> والحقول: username = ${esc(un)} · role = admin · active = true</small>${err?'<br><small>('+esc(err)+')</small>':''}`},300)}
+function _unused(){
 }
 async function fbSignup(n,un,p,er){
   signingUp=true;
