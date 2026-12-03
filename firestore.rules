@@ -7,23 +7,37 @@ service cloud.firestore {
     function isAdmin() { return isMember() && mem().role == 'admin'; }
     function setupDone() { return exists(/databases/$(database)/documents/pub/setup); }
 
+    // public flag only (is the first admin created?)
     match /pub/{d} {
       allow read: if true;
       allow write: if isAdmin();
     }
+    // one record per login: role + active. Only the admin changes it.
     match /members/{uid} {
       allow read: if signed() && (request.auth.uid == uid || isAdmin());
       allow create: if signed() && ((!setupDone() && request.auth.uid == uid && request.resource.data.role == 'admin') || isAdmin());
       allow update, delete: if isAdmin();
     }
+    // username -> login email lookup used on the sign-in screen.
+    // Single lookups only (no listing), and nobody can take over another user's entry.
     match /logins/{un} {
-      allow read: if true;
-      allow create, update: if signed() && (request.resource.data.uid == request.auth.uid || isAdmin());
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() || (signed() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || (signed() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid);
       allow delete: if isAdmin();
     }
+    // app data
     match /kv/{doc} {
       allow read: if isMember();
-      allow write: if isMember() && (doc != 'users' || isAdmin());
+      // admins write everything; staff only write the monthly data they enter (slips, expenses, log) and their own session
+      allow write: if isAdmin() || (isMember() && (
+        doc.matches('^(days|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$')
+        || doc == 'sess_' + request.auth.uid));
+    }
+    // anything else: closed
+    match /{path=**} {
+      allow read, write: if false;
     }
   }
 }

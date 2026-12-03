@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="ebb75ad03d"><meta name="roshan-built" content="2026-12-04 01:40"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="9e254d1d1b"><meta name="roshan-built" content="2026-12-04 01:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1099,7 +1099,7 @@ async function flush(){
   }finally{flushing=false}
 }
 function commit(msg,...keys){
-  A.updated=new Date().toISOString();keys.forEach(k=>dirty.add(k));dirty.add('meta');
+  A.updated=new Date().toISOString();keys.forEach(k=>dirty.add(k));if(!FB_ON||isAdmin())dirty.add('meta');
   clearTimeout(flushT);setSync('تعديلات غير محفوظة…','busy');flushT=setTimeout(flush,700);
   refreshView();if(msg)toast(msg);render();
 }
@@ -1166,7 +1166,7 @@ async function hash(pw,salt){try{const b=await crypto.subtle.digest('SHA-256',ne
   catch(e){let h=0;for(const c of salt+'|'+pw)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(n));r.forEach(x=>s+=a[x%a.length]);return s};
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
-async function saveUsers(){await saveDoc('kv/users',{list:USERS})}
+async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:USERS})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
 function logout(msg){if(typeof sessStop==='function')sessStop();if(FB_ON){ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
 function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x!==id)}
@@ -1721,7 +1721,7 @@ function lockBanner(r,ro,cc){
 }
 document.addEventListener('click',e=>{
   const rt=e.target.closest('[data-return]');if(rt){const r=A.days.find(x=>x.id===rt.dataset.return);if(!r)return;
-    openForm({title:'إرجاع اليومية للتعديل',fields:[{k:'note',l:'سبب الإرجاع / المطلوب تعديله',t:'text',w:1}],row:{},hint:`فرع ${r.branch} — ${r.date}`,
+    openForm({title:'إرجاع اليومية للتعديل',fields:[{k:'note',l:'سبب الإرجاع / المطلوب تعديله',t:'text',w:1}],row:{},hint:`فرع ${esc(r.branch)} — ${r.date}`,
       onSave:o=>{if(!guard())return;Object.assign(r,{returnedBy:ME.username,returnedAt:new Date().toISOString(),returnNote:o.note||null});audit('إرجاع','اليومية',`${r.branch} — ${r.date}${o.note?' — '+o.note:''}`);commit('تم إرجاع اليومية للتعديل','days')}});return}
   const rl=e.target.closest('[data-relock]');if(rl){const r=A.days.find(x=>x.id===rl.dataset.relock);if(!r)return;r.returnedBy=r.returnedAt=r.returnNote=null;audit('قفل','اليومية',`${r.branch} — ${r.date}`);commit('تم قفل اليومية','days');return}
   /* hand over cash on a locked slip: saves immediately */
@@ -3349,7 +3349,8 @@ async function fbCreateMemberAlt(un,pw,role,active){const sec=firebase.apps.find
 async function fbRepairMembers(){if(!FB_ON||!isAdmin())return;let n=0;
   for(const u of USERS){if(!u.uid)continue;try{const d=await DB.doc('members/'+u.uid).get();const v=d.exists?d.data():null;const want={username:u.username.toLowerCase(),role:u.role,active:u.active!==false};
     if(!v||v.role!==want.role||v.active!==want.active||v.username!==want.username){await DB.doc('members/'+u.uid).set(want);n++}}catch(e){}}
-  if(n)console.log('repaired members',n)}
+  if(n)console.log('repaired members',n);
+  if(USERS.some(u=>u.hash||u.salt))try{await saveUsers()}catch(e){}}
 /* ===== one device per account: warn when the same user signs in elsewhere ===== */
 let SESS_ID=null,sessUnsub=null;
 const devName=()=>{const ua=navigator.userAgent;const d=/iPhone/.test(ua)?'آيفون':/iPad/.test(ua)?'آيباد':/Android/.test(ua)?'أندرويد':/Mac/.test(ua)?'ماك':/Windows/.test(ua)?'ويندوز':'جهاز';const b=/CriOS|Chrome/.test(ua)?'كروم':/Safari/.test(ua)?'سفاري':/Firefox/.test(ua)?'فايرفوكس':'';return d+(b?' · '+b:'')};
