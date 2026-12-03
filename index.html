@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5455b09a41"><meta name="roshan-built" content="2026-12-03 18:27"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="7b1152311b"><meta name="roshan-built" content="2026-12-03 18:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -626,6 +626,9 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .wsh{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;background:none;font-family:var(--ff);color:var(--ink);cursor:pointer;text-align:start}.wic{font-size:24px}.wst{flex:1;display:grid}.wst b{font-size:16px}.wst small{color:var(--mute);font-size:12px}.wsh>b{font-size:18px}.wsh em{font-style:normal;font-size:22px;color:var(--mute);transition:.2s}.wvsrc.on .wsh em{transform:rotate(-90deg)}
 .wbar{height:5px;background:var(--soft);margin:0 14px 12px;border-radius:4px;overflow:hidden}.wbar i{display:block;height:100%;background:var(--p)}
 .wdays{border-top:1px solid var(--line);padding:6px 14px 10px}.wdays>div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.wdays>div:last-child{border:0}.wdays small.bad{color:var(--bad)}.wdays small.ok{color:#0f8a5f}
+.wbal b{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:8px}.wbal b small.cur{font-size:15px;font-weight:600;opacity:.85}.wcard.wcash{background:linear-gradient(135deg,#1f3a5f,#2d5f8f 60%,#4f86b8)}.wic2{font-size:22px}.wmini span i{font-style:normal;font-size:10.5px;opacity:.85}
+.wcol{display:grid;justify-items:center;min-width:64px}.wcol b{font-size:15px}.wcol b.good{color:#0f8a5f}.wcol b.warn{color:#b07000}.wcol small{font-size:10.5px;color:var(--mute)}.wdays small i{font-style:normal;font-weight:700}.wdays small i.bad{color:var(--bad)}.wdays small i.ok{color:#0f8a5f}
+.wlist+.wcard{margin-top:14px}
 </style>
 </head>
 <body>
@@ -2231,18 +2234,35 @@ function walletData(br){const days=S.days.filter(d=>d.branch===br).map(d=>({d,r:
   return {src,tot,all,days,val,fees,n:days.length}}
 V.wallet=()=>{
   const brs=myBranches().filter(b=>salesBranches(S).includes(b));const sel=tabState.wBr;
+  if(sel==='__cash')return cashDetail(brs);
   if(sel&&brs.includes(sel))return walletDetail(sel);
   return `<div class="ph"><div><h2>المحفظة المالية</h2><p>إيرادات ${esc(mName())} لكل فرع — اضغط على المحفظة لتفاصيلها.</p></div>${brs.length>1?`<button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير الفروع مجمّعة</button>`:''}</div>
    <div class="wlist">${brs.map((b,i)=>{const w=walletData(b);return `<button type="button" class="wcard w${i%3}" data-wbr="${esc(b)}">
      <div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
-     <div class="wbal"><small>إيرادات ${esc(mName())}</small><b class="n">${fm(w.all)}</b><small>ر.س · ${w.n} يومية</small></div>
-     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div>`;
+     <div class="wbal"><small>إيرادات ${esc(mName())}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية</small></div>
+     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div>${cashWallet(brs)}`;
 };
+function cashData(brs){const inM=r=>String(r.date||'').startsWith(VM);const ds=A.days.filter(r=>inM(r)&&brs.includes(r.branch));
+  const by={};brs.forEach(b=>by[b]={got:0,pend:0,hand:0,n:0,diff:0});
+  ds.forEach(r=>{const x=by[r.branch],rem=dayRem(r);if(r.received){const a=r.recvAmt!=null?+r.recvAmt:rem;x.got+=a;x.n++;x.diff+=+r.recvDiff||0}else if(rem>0){x.pend+=rem;if(r.handedBy)x.hand+=rem}});
+  const T=k=>brs.reduce((a,b)=>a+by[b][k],0);return {by,got:T('got'),pend:T('pend'),hand:T('hand'),n:T('n'),ds}}
+function cashWallet(brs){const c=cashData(brs);
+  return `<button type="button" class="wcard wcash" data-wbr="__cash"><div class="wtop"><span>محفظة النقد المستلم</span><span class="wic2">💵</span></div>
+   <div class="wbal"><small>المحصّل في ${esc(mName())}</small><b class="n">${fm(c.got)}<small class="cur">ر.س</small></b><small>${c.n} استلام${c.pend?' · باقي في الفروع '+fm(c.pend)+' ر.س':' · كل النقد مستلم ✓'}</small></div>
+   <div class="wmini">${brs.map(b=>`<span>${esc(b)}<b class="n">${fm(c.by[b].got)}</b>${c.by[b].pend?`<i>باقي ${fm(c.by[b].pend)}</i>`:''}</span>`).join('')}</div></button>`}
+function cashDetail(brs){const c=cashData(brs);const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
+  const got=c.ds.filter(r=>r.received).sort((a,b)=>String(b.receivedAt||b.date).localeCompare(a.receivedAt||a.date));const pend=c.ds.filter(r=>!r.received&&dayRem(r)>0).sort((a,b)=>String(a.date).localeCompare(b.date));
+  return `<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-wback>‹ المحافظ</button><button type="button" class="btn sm" data-follow="rc">استلام المبالغ</button></div>
+   <div class="wcard wcash big"><div class="wtop"><span>محفظة النقد المستلم</span><span class="wic2">💵</span></div>
+    <div class="wbal"><small>المحصّل في ${esc(mName())}</small><b class="n">${fm(c.got)}<small class="cur">ر.س</small></b><small>${c.n} استلام</small></div></div>
+   <div class="wvsrcs">${brs.map(b=>{const x=c.by[b];return `<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>${x.n} استلام${x.hand?' · مسلّم ينتظر التأكيد '+fm(x.hand):''}</small></span><span class="wcol"><b class="n good">${fm(x.got)}</b><small>محصّل</small></span><span class="wcol"><b class="n ${x.pend?'warn':''}">${fm(x.pend)}</b><small>باقي في الفرع</small></span></div></div>`}).join('')}</div>
+   <div class="card"><header><h3>سجل الاستلام</h3><small>${got.length} عملية</small></header><div class="wdays">${got.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — ${r.handedBy?esc(nameOf(r.handedBy))+' ← ':''}${esc(nameOf(r.receivedBy||''))}${r.recvDiff?` <i class="${r.recvDiff<0?'bad':'ok'}">${r.recvDiff<0?'ناقص':'زايد'} ${fm(Math.abs(r.recvDiff))}</i>`:''}</small></span><b class="n">${fm(r.recvAmt!=null?r.recvAmt:dayRem(r))}</b></div>`).join('')||'<div class="empty">ما فيه استلام هالشهر</div>'}</div></div>
+   ${pend.length?`<div class="card"><header><h3>باقي في الفروع</h3><small>${fm(c.pend)} ر.س</small></header><div class="wdays">${pend.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — ${r.handedBy?'سلّمه '+esc(nameOf(r.handedBy))+' — ينتظر التأكيد':'لم يُسلَّم'}</small></span><b class="n">${fm(dayRem(r))}</b></div>`).join('')}</div></div>`:''}`}
 function walletDetail(b){const w=walletData(b);const mx=Math.max(1,...Object.values(w.tot));const open=tabState.wSrc;
   const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()};
   return `<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-wback>‹ المحافظ</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير المحفظة</button></div>
    <div class="wcard w0 big"><div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
-    <div class="wbal"><small>إيرادات ${esc(mName())}</small><b class="n">${fm(w.all)}</b><small>ر.س · ${w.n} يومية${w.fees?' · رسوم الشبكة '+fm(w.fees):''}</small></div></div>
+    <div class="wbal"><small>إيرادات ${esc(mName())}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية${w.fees?' · رسوم الشبكة '+fm(w.fees)+' ر.س':''}</small></div></div>
    <div class="wvsrcs">${w.src.map(([k,l,ic])=>{const rows=w.days.filter(x=>w.val(x.r,k)).sort((a,c)=>String(c.d.date).localeCompare(a.d.date));return `<div class="wvsrc ${open===k?'on':''}">
      <button type="button" class="wsh" data-wsrc="${esc(k)}" aria-expanded="${open===k}"><span class="wic">${ic}</span><span class="wst"><b>${esc(l)}</b><small>${rows.length} يوم · ${fm(w.all?w.tot[k]/w.all*100:0,1)}%</small></span><b class="n">${fm(w.tot[k])}</b><em>‹</em></button>
      <div class="wbar"><i style="width:${w.tot[k]/mx*100}%"></i></div>
