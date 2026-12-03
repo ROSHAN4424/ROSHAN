@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="4f37200470"><meta name="roshan-built" content="2026-12-03 17:49"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="6dfc583e65"><meta name="roshan-built" content="2026-12-03 17:59"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1455,16 +1455,7 @@ V.daily=()=>{
     <div class="sr2 auto"><span>الكاش<small>تلقائي = النقد + التحويلات</small></span><b data-o="fcash">0</b></div>${inp('mada','المدى')}${inp('madaDriver','مدى سايق')}
     ${cardBlock(r)}
     <div class="tot"><span>الإجمالي</span><b data-o="total">0</b></div>
-    <div class="fmatch" role="group" aria-label="مطابقة فودكس"><input type="hidden" data-t="match" value="${esc(r.match||'')}">
-     <button type="button" class="fm ok" data-fm="ok" aria-pressed="${r.match==='ok'}"><i>✓</i>مطابق فودكس</button>
-     <button type="button" class="fm bad" data-fm="diff" aria-pressed="${r.match==='diff'}"><i>✕</i>غير مطابق</button></div>
-    <div class="fdiff" id="fdiff" ${r.match==='diff'?'':'hidden'}>
-     <div class="dtype" role="group" aria-label="نوع الفرق"><input type="hidden" data-t="diffType" value="${esc(r.diffType||'')}">
-      <button type="button" data-dtyp="short" aria-pressed="${r.diffType==='short'}">🔻 عجز</button><button type="button" data-dtyp="over" aria-pressed="${r.diffType==='over'}">🔺 فايض</button></div>
-     ${inp('diffAmt','مبلغ الفرق')}
-     <label class="sr2"><span>مكان ${r.diffType==='over'?'الفايض':'العجز'}</span><select data-t="diffSrc"><option value="">— اختر —</option>${diffOpts().map(([v,l])=>`<option value="${esc(v)}" ${diffKey(r)===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-     <label class="sr2 note"><span>التوضيح</span><input data-t="diffNote" value="${esc(r.diffNote||'')}" placeholder="مثال: فاتورة مدى ما انحسبت"></label>
-     <div class="dsumm" data-o="dsum"></div></div></section>
+    ${isAdmin()?matchBlock(r,inp):''}</section>
    <section class="sb2"><h3><span>2</span>توزيع الكاش</h3>
     ${inp('cash','النقد')}${banks.map((a,i)=>`<label class="sr2"><span>${esc(short(a))}</span><input data-bank="${esc(a)}" inputmode="decimal" autocomplete="off" value="${esc((r.bank||{})[a]??'')}" placeholder="0"></label>`).join('')}
     <div class="tot"><span>المجموع = الكاش</span><b data-o="split">0</b></div></section>
@@ -1486,6 +1477,7 @@ function slipRead(){
    const man=f.querySelector('[data-fmode]')&&f.querySelector('[data-fmode]').value==='manual';o.cards=!man&&Object.keys(c).length?c:null;o.feesManual=man?num((f.querySelector('[data-fman]')||{}).value):null}
   f.querySelectorAll('[data-t]').forEach(i=>o[i.dataset.t]=i.type==='checkbox'?i.checked:(i.value.trim()||null));
   try{o.exps=JSON.parse(o.expsJ||'[]')}catch(e){o.exps=[]}delete o.expsJ;
+  if(!isAdmin()){const r0=A.days.find(d=>d.branch===tabState.dBr&&d.date===dateFromDay(tabState.dDay));['match','diffType','diffAmt','diffSrc','diffNote'].forEach(k=>o[k]=r0?r0[k]:null)}
   o.handed=!!o.handed;delete o.received;if(o.match!=='diff'){o.diffType=o.diffSrc=o.diffNote=null;o.diffAmt=null}
   return o;
 }
@@ -1519,8 +1511,9 @@ function slipText(){
 function slipSave(){
   if(!guard())return;const c=slipCalc();if(!c)return;const o=c.o;
   if(!c.total&&!c.exp){toast('اكتب أرقام اليومية أولاً');return}
-  if(!o.match){toast('حدّد: مطابق فودكس أو غير مطابق');const b=document.querySelector('#slip .fmatch');b&&b.scrollIntoView({block:'center',behavior:'smooth'});b&&b.classList.add('shake');setTimeout(()=>b&&b.classList.remove('shake'),600);return}
-  if(o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
+  if(!isAdmin()){['match','diffType','diffAmt','diffSrc','diffNote'].forEach(k=>delete o[k])}
+  else if(!o.match){toast('حدّد: مطابق فودكس أو غير مطابق');const b=document.querySelector('#slip .fmatch');b&&b.scrollIntoView({block:'center',behavior:'smooth'});b&&b.classList.add('shake');setTimeout(()=>b&&b.classList.remove('shake'),600);return}
+  if(isAdmin()&&o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
   o.cash=c.cash;const date=dateFromDay(tabState.dDay);
   let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;if(r&&!canEditDay(r)){toast('اليومية مقفلة — اطلب من المسؤول إرجاعها للتعديل');return}o.spender=(r&&r.spender)||ME.name||ME.username;
   if(!r){r={id:uid('da'),branch:tabState.dBr,date,by:ME.username,at:new Date().toISOString()};A.days.push(r)}
@@ -1609,6 +1602,18 @@ document.addEventListener('click',e=>{const f=e.target.closest('#slip');if(!f||f
   const a=e.target.closest('[data-exadd]');if(a){const t=document.createElement('div');t.innerHTML=expRowHtml({c:a.dataset.exadd});const rw=t.firstChild;f.querySelector('.exrows').appendChild(rw);rw.querySelector('[data-exa]').focus();expSync(f);slipCalc();return}
   const x=e.target.closest('[data-exx]');if(x){x.closest('.exr').remove();expSync(f);slipCalc()}});
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.exr')){const f=e.target.closest('#slip');expSync(f);slipCalc()}},true);
+
+/* Foodics reconciliation block — admins only */
+function matchBlock(r,inp){return `<div class="fmatch" role="group" aria-label="مطابقة فودكس"><input type="hidden" data-t="match" value="${esc(r.match||'')}">
+     <button type="button" class="fm ok" data-fm="ok" aria-pressed="${r.match==='ok'}"><i>✓</i>مطابق فودكس</button>
+     <button type="button" class="fm bad" data-fm="diff" aria-pressed="${r.match==='diff'}"><i>✕</i>غير مطابق</button></div>
+    <div class="fdiff" id="fdiff" ${r.match==='diff'?'':'hidden'}>
+     <div class="dtype" role="group" aria-label="نوع الفرق"><input type="hidden" data-t="diffType" value="${esc(r.diffType||'')}">
+      <button type="button" data-dtyp="short" aria-pressed="${r.diffType==='short'}">🔻 عجز</button><button type="button" data-dtyp="over" aria-pressed="${r.diffType==='over'}">🔺 فايض</button></div>
+     ${inp('diffAmt','مبلغ الفرق')}
+     <label class="sr2"><span>مكان ${r.diffType==='over'?'الفايض':'العجز'}</span><select data-t="diffSrc"><option value="">— اختر —</option>${diffOpts().map(([v,l])=>`<option value="${esc(v)}" ${diffKey(r)===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+     <label class="sr2 note"><span>التوضيح</span><input data-t="diffNote" value="${esc(r.diffNote||'')}" placeholder="مثال: فاتورة مدى ما انحسبت"></label>
+     <div class="dsumm" data-o="dsum"></div></div>`}
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
