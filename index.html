@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="c86cf22dbb"><meta name="roshan-ver" content="1.0.29"><meta name="roshan-built" content="2026-12-04 19:37"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="d30cfdcdd5"><meta name="roshan-ver" content="1.0.30"><meta name="roshan-built" content="2026-12-04 22:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -763,7 +763,7 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .cha span{font-size:24px;margin-bottom:4px}.cha b{font-size:14.5px}.cha small{color:var(--mute);font-size:11.5px}
 .cha.pri{grid-column:1/-1;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:linear-gradient(135deg,#5b2bd4,#8b5cf6);border:0;color:#fff;box-shadow:0 10px 24px #5b2bd433}.cha.pri span{grid-row:1/3;width:48px;height:48px;border-radius:14px;background:#ffffff26;display:grid;place-items:center;margin:0}.cha.pri b{font-size:17px}.cha.pri small{color:#fff;opacity:.8}
 .tabbar.nofab{grid-auto-columns:1fr}
-.wcard.w3{background:linear-gradient(135deg,#7a1240,#b8285f 60%,#e05a8a)}
+.wcard.w3{background:linear-gradient(135deg,#7a1240,#b8285f 60%,#e05a8a)}.wcard.w5{background:linear-gradient(135deg,#1d3f8f,#2f6fed 60%,#5c9dff)}
 .sptrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:1}
 .sptrip span{display:grid;gap:2px;background:#ffffff1f;border-radius:10px;padding:6px 8px;font-size:10.5px}.sptrip b{font-size:13px}
 .spacts{display:flex;gap:8px;margin:0 0 12px}.spacts .btn{flex:1;justify-content:center}
@@ -2947,7 +2947,7 @@ function brFilter(key,all){const sel=new Set(tabState[key]||[]);
   $('#mf').onsubmit=e=>{e.preventDefault();tabState[key]=[...document.querySelectorAll('#mf .bfo input:checked')].map(i=>i.value);close();render()}}
 
 /* ================= المصروفات: 5 pots — warehouse custody, branches, fixed, salaries, companies ================= */
-const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3']];
+const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3'],['dly','المصروفات اليومية','🧾','w5']];
 const SUPPLY=['بلاستيك','شوكولاته مستوردة','خام','أخرى'];
 const SPN=x=>Number(x)||0,r2s=x=>Math.round(x*100)/100;
 const spSrcs=()=>[['cash','النقد المستلم'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'تحويل '+diffLabel('bank:'+b)]),['mada','مدى']];
@@ -2983,7 +2983,7 @@ function salOf(s){const n=Number(ymEnd(VM).slice(8));const m=(s.m||{})[VM]||{};c
   const paid=(A.spend||[]).filter(r=>r.pot==='pay'&&r.dir==='out'&&r.stId===s.id&&String(r.date).startsWith(VM)).reduce((a,r)=>a+SPN(r.amt),0);
   return {n,days,basic,base,ot,ded,due,paid,rem:r2s(due-paid),note:m.note||''}}
 function fxPaid(f){return (A.spend||[]).filter(r=>r.pot==='fixed'&&r.dir==='out'&&r.fxId===f.id&&String(r.date).startsWith(VM)).reduce((a,r)=>a+SPN(r.amt),0)}
-function coPaid(c){const m=(A.spend||[]).filter(r=>(r.pot==='co'||r.pot==='wh')&&r.dir==='out'&&r.coId===c.id&&String(r.date).startsWith(VM));return {co:m.filter(r=>r.pot==='co').reduce((a,r)=>a+SPN(r.amt),0),wh:m.filter(r=>r.pot==='wh').reduce((a,r)=>a+SPN(r.amt),0),n:m.length}}
+function coPaid(c){const m=(A.spend||[]).filter(r=>(r.pot==='co'||r.pot==='wh'||r.pot==='dly')&&r.dir==='out'&&r.coId===c.id&&String(r.date).startsWith(VM));return {co:m.filter(r=>r.pot==='co').reduce((a,r)=>a+SPN(r.amt),0),wh:m.filter(r=>r.pot==='wh').reduce((a,r)=>a+SPN(r.amt),0),n:m.length}}
 const cur$=v=>`<b class="n">${fm(v)}<small class="cur">ر.س</small></b>`;
 const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span><span><small>المتبقي</small><b class="n">${fm(p.rem)}</b></span></div>`;
 V.spend=()=>{
@@ -3006,8 +3006,8 @@ function spDetail(k,opt={}){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
    <div class="wcard ${P[3]} big"><div class="wtop"><span>${P[1]}</span><span class="wic2">${P[2]}</span></div><div class="wbal"><small>المتبقي</small>${cur$(p.rem)}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}</div>`;
   if(k==='br'){const rows=spDaysR().filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh'&&e.c!=='pd').map(e=>({d,e}))).sort((a,b)=>String(b.d.date).localeCompare(a.d.date));const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;
     return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
-     <div class="card"><header><h3>المصروفات اليومية</h3><small>${rows.length} بند</small></header><div class="wdays">${rows.map(({d,e})=>`<div><span>${esc(d.branch)} · ${esc(dl2(d.date))}<small> — ${esc(cl(e.c))}${e.n?' · '+esc(e.n):''}</small></span><b class="n">${fm(e.a)}</b></div>`).join('')||'<div class="empty">ما فيه مصروفات هالشهر</div>'}</div></div>`}
-  const acts=`<div class="spacts">${canEd('spend')?`<button type="button" class="btn" data-spin="${k}">＋ إضافة إيراد</button>`:''}${k==='wh'&&!(isPartner()&&!canEd('spend'))?`<button type="button" class="btn pri" data-spout="wh">− صرف من العهدة</button>`:''}</div>`;
+     <div class="card"><header><h3>مصروفات الفروع بالتفصيل</h3><small>${rows.length} بند</small></header><div class="wdays">${rows.map(({d,e})=>`<div><span>${esc(d.branch)} · ${esc(dl2(d.date))}<small> — ${esc(cl(e.c))}${e.n?' · '+esc(e.n):''}</small></span><b class="n">${fm(e.a)}</b></div>`).join('')||'<div class="empty">ما فيه مصروفات هالشهر</div>'}</div></div>`}
+  const acts=`<div class="spacts">${canEd('spend')?`<button type="button" class="btn" data-spin="${k}">＋ إضافة إيراد</button>`:''}${k==='wh'&&!(isPartner()&&!canEd('spend'))?`<button type="button" class="btn pri" data-spout="wh">− صرف من العهدة</button>`:''}${k==='dly'&&canEd('spend')?`<button type="button" class="btn pri" data-spout="dly">− مصروف يومي</button>`:''}</div>`;
   let items='';
   if(k==='fixed'){const L0=(A.fixedExp||[]);items=`<div class="card"><header><h3>اختر المصروف للسداد</h3><a class="btn sm" href="#fixedexp">إدارة القائمة</a></header><div class="sprows">${L0.map(f=>{const pd=fxPaid(f),rm=r2s(SPN(f.amount)-pd);return `<button type="button" class="sprow" data-spout="fixed" data-ref="${esc(f.id)}"><span class="spt"><b>${esc(f.name)}</b><small>${fm(f.amount)} ر.س${f.taxable?' · خاضع للضريبة':''}</small></span><span class="wcol"><b class="n ${rm>0?'warn':'good'}">${rm>0?fm(rm):'✓'}</b><small>${rm>0?'متبقي':'مسدد'}</small></span></button>`}).join('')||'<div class="empty">ما فيه مصروفات ثابتة — أضفها من المزيد</div>'}</div></div>`}
   if(k==='pay'){const L0=(A.staff||[]).filter(isWorking).map(s=>({s,x:salOf(s)})).sort((a,b)=>(a.x.rem<=0)-(b.x.rem<=0)||String(a.s.name).localeCompare(b.s.name,'ar'));const due=L0.reduce((a,o)=>a+o.x.due,0),rem=L0.reduce((a,o)=>a+Math.max(0,o.x.rem),0);
@@ -3031,7 +3031,7 @@ function spDup(pot,o,ref,r){const id=r&&r.id,amt=SPN(o.amt),old=r?SPN(r.amt):0;
     const rm=r2s(SPN(f.amount)-paid);return amt>rm+0.009?(rm<=0.009?`${f.name} مسدد بالكامل لشهر ${ym} — ما ينصرف مرتين`:`${f.name}: المتبقي لشهر ${ym} ${fm(rm)} ر.س بس (المسدد ${fm(paid)})`):''}
   if(pot==='pay'){const s=stOf(ref);if(!s)return '';const x=salOf(s);const rm=r2s(x.rem+old);return amt>rm+0.009?(rm<=0.009?`راتب ${s.name} مصروف بالكامل — ما ينصرف مرتين`:`المتبقي لـ ${s.name} ${fm(rm)} ر.س بس`):''}
   const coId=pot==='co'?ref:((A.companies||[]).find(x=>x.name===o.coName)||{}).id;const inv=String(o.invNo||'').trim();
-  if(coId&&inv){const same=(A.spend||[]).find(x=>x.id!==id&&x.coId===coId&&String(x.invNo||'').trim()===inv&&((x.dir==='out'&&(x.pot==='wh'||x.pot==='co'))||(pot==='wh'&&x.pot==='coinv')));
+  if(coId&&inv){const same=(A.spend||[]).find(x=>x.id!==id&&x.coId===coId&&String(x.invNo||'').trim()===inv&&((x.dir==='out'&&(x.pot==='wh'||x.pot==='co'||x.pot==='dly'))||((pot==='wh'||pot==='dly')&&x.pot==='coinv')));
     if(same)return same.pot==='coinv'?`الفاتورة #${inv} مسجلة على الشركة كمستحق — سدادها من المدير، ما تنصرف من العهدة`:`الفاتورة #${inv} انصرفت قبل من ${(POTS.find(p=>p[0]===same.pot)||[])[1]||''} بتاريخ ${same.date} — ما تنصرف مرتين`}
   if(pot==='co'&&coId){const LD=coLedger(coId);if(LD.bills.length&&!inv){const due=r2s(LD.due+old);if(amt>due+0.009)return due<=0.009?'كل فواتير الشركة مسددة — ما فيه مستحق':`المستحق على الشركة ${fm(due)} ر.س بس`}}
   return ''}
@@ -3097,6 +3097,8 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
     hint=(A.companies||[]).length?`تنصرف من عهدة المستودع — المتاح: <b class="n">${fm(spPot('wh').rem+old)}</b> ر.س. الضريبة لو تركتها فاضية تنحسب 15% تلقائياً إذا الشركة لها رقم ضريبي.`:'ما فيه شركات مسجلة — اطلب من المدير يضيفها من المزيد ← الشركات.'}
   else if(pot==='wh'){fields=[{k:'desc',l:'وين صرفها (البند)',t:'text',req:1,w:1,list:()=>L('warehouseItems')},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`المتبقي في العهدة: <b class="n">${fm(spPot('wh').rem+old)}</b> ر.س`}
+  if(pot==='dly'){fields=[{k:'desc',l:'البند (وين انصرف)',t:'text',req:1,w:1,list:()=>[...new Set((A.spend||[]).filter(x=>x.pot==='dly'&&x.desc).map(x=>x.desc))].slice(0,40)},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
+    hint=`رصيد البطاقة: <b class="n">${fm(spPot('dly').rem+old)}</b> ر.س — الشركة اختيارية، والفاتورة اللي فيها رقم ضريبي تدخل في إقرار الضريبة.`}
   if(pot==='fixed'){const f=fxOf(ref);if(!f)return;const rm=r2s(SPN(f.amount)-fxPaid(f)+old);row.amt=Math.max(0,rm);
     fields=[{k:'amt',l:'المبلغ المسدد',t:'num',req:1},{k:'invNo',l:'رقم الفاتورة / المرجع',t:'text'},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`<b>${esc(f.name)}</b> — المبلغ الشهري ${fm(f.amount)} · المتبقي ${fm(rm)} ر.س${f.taxable?`<br>خاضع للضريبة: ${esc(f.offName||'')} · ${esc(f.vatNo||'')}`:''}<br>رصيد البطاقة: ${fm(spPot('fixed').rem+old)} ر.س`}
@@ -3113,7 +3115,7 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
   if(r){Object.assign(row,r);if(r.coId)row.coName=(coOf(r.coId)||{}).name||''}
   if(fields.some(f=>f.k==='vatMode')&&!row.vatMode)row.vatMode=r?spVatRow(r):'incl';
   openForm({title:inv?(r?'تعديل فاتورة':'فاتورة شركة جديدة'):(r?'تعديل — ':'')+P[1],fields,row,hint,
-   onSave:o=>{if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
+   onSave:o=>{if(pot==='dly'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null}if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
      if(pot==='fixed'){o.fxId=ref;o.fund=(fxOf(ref)||{}).fund||null}if(pot==='pay')o.stId=ref;if(pot==='co')o.coId=ref;
      o.paySrc=Object.fromEntries(srcRead().filter(x=>x.v>0).map(x=>[x.k,x.v]));
      if(o.vatMode)spVatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));
@@ -3425,7 +3427,7 @@ function txPurch(R){const out=[];const inR=d=>String(d)>=R.from&&String(d)<=R.to
   const billKey=new Set((A.spend||[]).filter(r=>r.pot==='coinv').map(r=>r.coId+'|'+String(r.invNo||'').trim()));
   (A.spend||[]).forEach(r=>{if(!inR(r.date))return;let name='',vno='',src='',vat=SPN(r.vat);
     if(r.pot==='coinv'){const c=coOf(r.coId)||{};name=c.name;vno=r.supVat||c.vatNo;src='فاتورة شركة'}
-    else if(r.pot==='wh'&&r.dir==='out'){const c=coOf(r.coId)||{};name=c.name||r.desc;vno=r.supVat||c.vatNo;src='عهدة المستودع'}
+    else if((r.pot==='wh'||r.pot==='dly')&&r.dir==='out'){const c=coOf(r.coId)||{};name=c.name||r.desc;vno=r.supVat||c.vatNo;src=r.pot==='dly'?'المصروفات اليومية':'عهدة المستودع'}
     else if(r.pot==='co'&&r.dir==='out'){if(billKey.has(r.coId+'|'+String(r.invNo||'').trim()))return;const c=coOf(r.coId)||{};name=c.name;vno=r.supVat||c.vatNo;src='مصروفات الشركات'}
     else if(r.pot==='vatx'){name=r.name;vno=r.supVat;src='فاتورة خارجية'}
     else if(r.pot==='fixed'&&r.dir==='out'){const f=fxOf(r.fxId)||{};if(!f.taxable&&!r.supVat)return;name=f.offName||f.name;vno=r.supVat||f.vatNo;src='مصروف ثابت';if(!vat&&f.taxable)vat=txSplit(r.amt).vat}
