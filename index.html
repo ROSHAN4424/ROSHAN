@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="ed6ed5fb77"><meta name="roshan-ver" content="1.0.14"><meta name="roshan-built" content="2026-12-04 10:53"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="319c3ee50f"><meta name="roshan-ver" content="1.0.15"><meta name="roshan-built" content="2026-12-04 11:01"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3320,11 +3320,13 @@ const HELP=()=>[
   ['أرسلها أو انسخها','الزر الأخضر يرسل صورة اليومية على الواتساب، وزر النسخ ينسخها كنص. يشتغلون حتى لو اليومية مقفلة.'],
   ['سلّم المبلغ','المسؤول يطلب استلام المبلغ، وأنت توافق من الجرس أو من «مهامك». محفظتي توضح النقد اللي عندك واللي سلمته.'],
   ['زر +','يفتح يومية اليوم أو نافذة النقد والمصروف لأي فرع مباشرة.']]},
- {k:'wh',t:'شرح أمين المستودع',show:()=>can('spend')&&!isAdmin(),steps:[
+ {k:'wh',t:'شرح أمين المستودع',v:'roshan-warehouse-guide.mp4',show:()=>can('spend'),steps:[
   ['عهدة المستودع','الرئيسية فيها رصيد العهدة: كم استلمت وكم صرفت وكم باقي.'],
   ['إضافة فاتورة شركة','اختر الشركة، رقم الفاتورة، المبلغ، وحدد شامل الضريبة أو غير شامل. إذا شامل الضريبة والشركة ما لها رقم ضريبي، اكتبه. الفاتورة تنسجل على الشركة والسداد من المدير.'],
   ['صرف من العهدة','للمشتريات النقدية الصغيرة: البند والمبلغ ومصدر الدفع. ما يقبل أكثر من رصيد العهدة.'],
-  ['فواتير الشركات','تشوف حالة كل فاتورة: غير مسددة أو مسدد جزء منها أو مسددة.']]}];
+  ['فاتورة مشتريات للضريبة','فاتورة خارجية فيها رقم ضريبي للمورد. تدخل في الإقرار الضريبي فقط ولا تنخصم من العهدة.'],
+  ['فواتير الشركات','تشوف حالة كل فاتورة: غير مسددة أو مسدد جزء منها أو مسددة. بعد السداد التعديل يكون من المدير.'],
+  ['زر +','إضافة سريعة: فاتورة شركة، صرف من العهدة، أو فاتورة للضريبة.']]}];
 V.help=()=>{const H=HELP().filter(h=>h.show());const sel=tabState.hlp&&H.find(h=>h.k===tabState.hlp)?tabState.hlp:H[0].k;const h=H.find(x=>x.k===sel);
   return `<div class="ph"><div><h2>الشرح</h2><p>فيديو، وخطوات تقرأها أو تسمعها بصوت جوالك.</p></div></div>
   ${H.length>1?`<div class="smseg hlseg" style="grid-template-columns:repeat(${H.length},1fr)">${H.map(x=>`<button type="button" aria-selected="${x.k===sel}" data-hlp="${x.k}">${esc(x.t.replace('شرح ','').replace(' كتطبيق على الآيفون',''))}</button>`).join('')}</div>`:''}
