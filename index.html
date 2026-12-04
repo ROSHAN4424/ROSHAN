@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5c9f717bbf"><meta name="roshan-ver" content="1.0.2"><meta name="roshan-built" content="2026-12-04 08:35"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="5bceb39978"><meta name="roshan-ver" content="1.0.3"><meta name="roshan-built" content="2026-12-04 08:41"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2894,18 +2894,18 @@ function spInForm(pot,id){if(!isAdmin()||!guard())return;const r=id?(A.spend||[]
 function spDel(r){A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','المصروفات',(POTS.find(p=>p[0]===r.pot)||[])[1]+' '+fm(r.amt));commit('تم الحذف','spend')}
 /* VAT on any invoice: included (15%) or not; included needs the supplier's VAT number */
 const coVatKnown=id=>{const c=coOf(id);if(c&&c.vatNo)return c.vatNo;const b=(A.spend||[]).filter(r=>r.coId===id&&r.supVat).sort((a,b)=>String(b.at||'').localeCompare(a.at||''))[0];return b?b.supVat:''};
-function vatFields(getCoId){return [{k:'vatMode',l:'الضريبة',t:'seg',w:1,req:1,o:()=>[['incl','شامل الضريبة 15%'],['excl','غير شامل الضريبة']]},
+function spVatFields(getCoId){return [{k:'vatMode',l:'الضريبة',t:'seg',w:1,req:1,o:()=>[['incl','شامل الضريبة 15%'],['excl','غير شامل الضريبة']]},
   {k:'supVat',l:'الرقم الضريبي للمورد (15 رقم) — مطلوب للفاتورة الشاملة للضريبة',t:'text',w:1,req:1,show:o=>o.vatMode==='incl'&&!coVatKnown(getCoId(o)),valid:v=>VAT_NO_OK(v)?'':'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3'}]}
-function vatApply(o,coId){const rate=spVat();if(o.vatMode==='incl'){o.vat=r2s(SPN(o.amt)*rate/(100+rate));if(!o.supVat)o.supVat=coVatKnown(coId)||null;
+function spVatApply(o,coId){const rate=spVat();if(o.vatMode==='incl'){o.vat=r2s(SPN(o.amt)*rate/(100+rate));if(!o.supVat)o.supVat=coVatKnown(coId)||null;
     const c=coOf(coId);if(c&&!c.vatNo&&o.supVat&&isAdmin()){c.vatNo=o.supVat;dirty.add('companies')}}else{o.vat=0;o.supVat=null}}
-const vatRow=r=>r&&r.vatMode?r.vatMode:(r&&SPN(r.vat)>0?'incl':'incl');
+const spVatRow=r=>r&&r.vatMode?r.vatMode:(r&&SPN(r.vat)>0?'incl':'incl');
 function spOutForm(pot,ref,id,opt={}){const r=id?(A.spend||[]).find(x=>x.id===id):null;const inv=pot==='wh'&&(opt.inv||(r&&r.kind==='inv'));if(r)ref=r.stId||r.fxId||r.coId||ref;const P=POTS.find(p=>p[0]===pot);const old=r?SPN(r.amt):0;
   const vatOn=o=>{const c=coOf(o.coId);return pot==='fixed'?!!(fxOf(ref)||{}).taxable:!!(c&&c.vatNo)};
   const coSel={k:'coName',l:'الشركة',t:'sel',w:1,o:()=>(A.companies||[]).map(c=>c.name)};
   let fields=[],row={date:defDate()},hint='';
   if(pot==='wh'&&inv){fields=[{...coSel,l:'الشركة',req:1},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1},{k:'amt',l:'مبلغ الفاتورة (شامل الضريبة)',t:'num',req:1},{k:'vat',l:'مبلغ الضريبة',t:'num',blank:1},{k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=(A.companies||[]).length?`تنصرف من عهدة المستودع — المتاح: <b class="n">${fm(spPot('wh').rem+old)}</b> ر.س. الضريبة لو تركتها فاضية تنحسب 15% تلقائياً إذا الشركة لها رقم ضريبي.`:'ما فيه شركات مسجلة — اطلب من المدير يضيفها من المزيد ← الشركات.'}
-  else if(pot==='wh'){fields=[{k:'desc',l:'وين صرفها (البند)',t:'text',req:1,w:1,list:()=>L('warehouseItems')},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...vatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
+  else if(pot==='wh'){fields=[{k:'desc',l:'وين صرفها (البند)',t:'text',req:1,w:1,list:()=>L('warehouseItems')},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`المتبقي في العهدة: <b class="n">${fm(spPot('wh').rem+old)}</b> ر.س`}
   if(pot==='fixed'){const f=fxOf(ref);if(!f)return;const rm=r2s(SPN(f.amount)-fxPaid(f)+old);row.amt=Math.max(0,rm);
     fields=[{k:'amt',l:'المبلغ المسدد',t:'num',req:1},{k:'invNo',l:'رقم الفاتورة / المرجع',t:'text'},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
@@ -2913,7 +2913,7 @@ function spOutForm(pot,ref,id,opt={}){const r=id?(A.spend||[]).find(x=>x.id===id
   if(pot==='pay'){const s=stOf(ref);if(!s)return;const x=salOf(s);row.amt=Math.max(0,r2s(x.rem+old));
     fields=[{k:'amt',l:'المبلغ المصروف',t:'num',req:1},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`<b>${esc(s.name)}</b>${s.title?' · '+esc(s.title):''}<div class="sphint"><span>الراتب الأساسي<b class="n">${fm(x.basic)}</b></span><span>أيام العمل<b class="n">${x.days}/${x.n}</b></span><span>الإضافي<b class="n">${fm(x.ot)}</b></span><span>الحسم<b class="n">${fm(x.ded)}</b></span><span>المستحق<b class="n">${fm(x.due)}</b></span><span>المصروف<b class="n">${fm(x.paid-old)}</b></span><span>المتبقي له<b class="n">${fm(x.rem+old)}</b></span></div>رصيد البطاقة: ${fm(spPot('pay').rem+old)} ر.س`}
-  if(pot==='co'){const c=coOf(ref);if(!c)return;const LD=coLedger(c.id);if(!r&&LD.due>0)row.amt=LD.due;fields=[{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...vatFields(()=>c.id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
+  if(pot==='co'){const c=coOf(ref);if(!c)return;const LD=coLedger(c.id);if(!r&&LD.due>0)row.amt=LD.due;fields=[{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(()=>c.id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`<b>${esc(c.name)}</b> · ${esc(c.supply||'')}${c.vatNo?' · الرقم الضريبي '+esc(c.vatNo):' · بدون رقم ضريبي'}<br>رصيد البطاقة: ${fm(spPot('co').rem+old)} ر.س${LD.due>0?`<br><b>المستحق من الفواتير: ${fm(LD.due)} ر.س</b> — ${LD.bills.filter(b=>(LD.st[b.id]||{}).rem>0).map(b=>'#'+esc(b.invNo)+' ('+fm(LD.st[b.id].rem)+')').join('، ')}`:''}`}
   const PB=spPot(pot),avail={...(PB.bal||{})},pre={...(r&&r.paySrc||{})};Object.entries(pre).forEach(([k,v])=>avail[k]=(avail[k]||0)+SPN(v));
   const plist=Object.keys(avail).filter(k=>avail[k]>0.001||pre[k]).map(k=>[k,spSrcL(k)]);if(!r&&plist.length===1)pre[plist[0][0]]='';
@@ -2921,12 +2921,12 @@ function spOutForm(pot,ref,id,opt={}){const r=id?(A.spend||[]).find(x=>x.id===id
     if(Math.abs(t-SPN(v))>0.009)return `مجموع مصادر الدفع ${fm(t)} لازم يساوي المبلغ ${fm(v)}`;const bad=on.find(x=>x.v>SPN(avail[x.k])+0.001);return bad?`المتاح في ${spSrcL(bad.k)} ${fm(avail[bad.k]||0)} ر.س بس`:''};
   fields.find(f=>f.k==='amt').valid=v=>SPN(v)>0?(spCheck(pot,v,old)||payChk(v)):'اكتب المبلغ';
   if(r){Object.assign(row,r);if(r.coId)row.coName=(coOf(r.coId)||{}).name||''}
-  if(fields.some(f=>f.k==='vatMode')&&!row.vatMode)row.vatMode=r?vatRow(r):'incl';
+  if(fields.some(f=>f.k==='vatMode')&&!row.vatMode)row.vatMode=r?spVatRow(r):'incl';
   openForm({title:inv?(r?'تعديل فاتورة':'فاتورة شركة جديدة'):(r?'تعديل — ':'')+P[1],fields,row,hint,
    onSave:o=>{if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
      if(pot==='fixed'){o.fxId=ref;o.fund=(fxOf(ref)||{}).fund||null}if(pot==='pay')o.stId=ref;if(pot==='co')o.coId=ref;
      o.paySrc=Object.fromEntries(srcRead().filter(x=>x.v>0).map(x=>[x.k,x.v]));
-     if(o.vatMode)vatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));
+     if(o.vatMode)spVatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));
      if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','المصروفات',P[1]+' '+fm(o.amt))}else{A.spend.push({...o,id:uid('sp'),pot,dir:'out',by:ME.username,at:new Date().toISOString()});audit('إضافة','المصروفات',P[1]+' '+fm(o.amt))}commit('تم الحفظ','spend')},
    onDel:r&&(canDel()||r.by===ME.username)?()=>spDel(r):null});
   const af=document.querySelector('#mf [data-f="amt"]'),ai=document.querySelector('#mf [data-k="amt"]');if(!af)return;
@@ -3047,11 +3047,11 @@ const billSt=(L,b)=>{const x=L.st[b.id]||{paid:0,rem:SPN(b.amt)};return x.rem<=0
 const invRows=()=>billsOf().filter(r=>inRG(r.date)).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''));
 function billForm(id){const r=id?(A.spend||[]).find(x=>x.id===id):null;if(r&&!(isAdmin()||r.by===ME.username))return;
   const Lr=r?coLedger(r.coId):null;if(r&&!isAdmin()&&Lr&&(Lr.st[r.id]||{}).paid>0){toast('الفاتورة انسدد منها مبلغ — التعديل من المدير');return}
-  openForm({title:r?'تعديل فاتورة':'فاتورة شركة جديدة',row:r?{...r,coName:(coOf(r.coId)||{}).name||'',vatMode:vatRow(r)}:{date:defDate(),vatMode:'incl'},
+  openForm({title:r?'تعديل فاتورة':'فاتورة شركة جديدة',row:r?{...r,coName:(coOf(r.coId)||{}).name||'',vatMode:spVatRow(r)}:{date:defDate(),vatMode:'incl'},
    hint:(A.companies||[]).length?'تنسجل على الشركة كمستحق — السداد يكون من المدير.':'ما فيه شركات مسجلة — اطلب من المدير يضيفها من المزيد ← الشركات.',
    fields:[{k:'coName',l:'الشركة',t:'sel',w:1,req:1,o:()=>(A.companies||[]).map(c=>c.name)},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1,valid:(v,o)=>{const c=(A.companies||[]).find(x=>x.name===o.coName);return c&&billsOf(c.id).some(b=>b.id!==(r&&r.id)&&String(b.invNo).trim()===String(v).trim())?'هالرقم مسجل قبل لنفس الشركة':''}},
-    {k:'amt',l:'مبلغ الفاتورة',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},...vatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
-   onSave:o=>{const c=(A.companies||[]).find(x=>x.name===o.coName);delete o.coName;if(!c)return;o.coId=c.id;vatApply(o,c.id);
+    {k:'amt',l:'مبلغ الفاتورة',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
+   onSave:o=>{const c=(A.companies||[]).find(x=>x.name===o.coName);delete o.coName;if(!c)return;o.coId=c.id;spVatApply(o,c.id);
      if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','فواتير الشركات',c.name+' #'+o.invNo)}else{A.spend.push({...o,id:uid('bl'),pot:'coinv',dir:'bill',by:ME.username,at:new Date().toISOString()});audit('إضافة','فواتير الشركات',c.name+' #'+o.invNo+' '+fm(o.amt))}commit('تم تسجيل الفاتورة','spend')},
    onDel:r&&(isAdmin()||(r.by===ME.username&&!((Lr.st[r.id]||{}).paid>0)))?()=>{A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','فواتير الشركات',(coOf(r.coId)||{}).name+' #'+r.invNo);commit('تم الحذف','spend')}:null})}
 function invRow(r,L,showCo){const c=coOf(r.coId)||{};const [cls,lb]=billSt(L||coLedger(r.coId),r);const ed=isAdmin()||r.by===ME.username;
