@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="0eeb055747"><meta name="roshan-ver" content="1.0.27"><meta name="roshan-built" content="2026-12-04 18:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="a463bbf083"><meta name="roshan-ver" content="1.0.28"><meta name="roshan-built" content="2026-12-04 19:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -549,6 +549,8 @@ body{background:var(--soft2)}
 #fsRange::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--p);border:3px solid var(--card);box-shadow:0 2px 6px #0003}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden}
 .scard>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.scard h3{margin:0;font-size:17px}.scard header small{color:var(--mute);font-size:12.5px}
+.uact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}.uact em{font-style:normal;font-size:12px}.uon{color:var(--ok);font-weight:700}.uoff{color:var(--mute)}.ulog{border:0;background:var(--soft);color:var(--p);font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;cursor:pointer}
+.alog{display:grid;gap:8px;margin-top:12px;max-height:60vh;overflow:auto}.alr{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.alr>div{display:grid;gap:2px}.alr small{color:var(--mute);font-size:12px}.alr>div:last-child{text-align:end;font-size:12.5px}.alr em{font-style:normal;color:var(--p);font-weight:700}
 #uPP{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft)}#uPP .pph{display:grid;gap:2px;margin-bottom:8px}#uPP .pph small{color:var(--mute);font-size:12px}.ppr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.ppr>span{font-size:14px;font-weight:600}.ppseg{flex:none}.ppseg button{padding:6px 10px;font-size:12.5px}
 .sdet{border-bottom:1px solid var(--line)}.sdet:last-child{border-bottom:0}.sdet.off{opacity:.55}.sdet>summary{list-style:none;border-bottom:0!important}.sdet>summary::-webkit-details-marker{display:none}
 .sch{color:var(--mute);font-size:20px;transition:transform .2s;flex:none}.sdet[open] .sch{transform:rotate(-90deg)}.sdet[open]>summary{background:var(--soft)}
@@ -1249,7 +1251,7 @@ const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
 async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:USERS})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
-function logout(msg){if(typeof sessStop==='function')sessStop();if(FB_ON){ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
+async function logout(msg){if(typeof sessStop==='function')sessStop();if(FB_ON){if(typeof actEnd==='function')await actEnd();ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
 function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x!==id)}
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#splash').hidden=true;
   if(FB_ON?!FB_SETUP:!USERS.length)showForm('fSign');else showForm('fIn');
@@ -2292,7 +2294,7 @@ V.setup=()=>{
      ${rows.length?`<ul class="alog">${rows.map(r=>`<li><span class="ad ${r.a==='حذف'?'bad':r.a==='إضافة'?'ok':''}">${esc(r.a)}</span><div><b>${esc(r.s)}</b> ${esc(r.l)}<small>${esc(r.n||r.u)} · ${esc(new Date(r.t).toLocaleString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small></div></li>`).join('')}</ul>`:'<div class="empty">لا توجد عمليات مسجّلة بعد</div>'}</div>`}
   if(t==='users')body=`<div class="card"><header><h3>حسابات البرنامج</h3><small>${USERS.length} حساب</small><button class="btn pri sm" data-act="addUser"><svg class="i"><use href="#i-plus"/></svg>مستخدم جديد</button></header>
     ${USERS.map(u=>`<div class="ucard" data-user="${esc(u.id)}" tabindex="0"><span class="av">${esc((u.name||'?').trim()[0])}</span><div><b>${esc(u.name)}</b> <span class="n" style="color:var(--mute);font-size:13px">@${esc(u.username)}</span>
-      <small>${ROLE(u)} · ${u.role==='admin'||!u.branch||u.branch==='all'?'كل الفروع':'فرع '+esc(u.branch)}${u.role==='admin'?'':' · '+(u.perms||[]).length+' أقسام'}${u.last?' · آخر دخول '+esc(u.last.slice(0,10)):''}</small></div>
+      <small>${ROLE(u)} · ${u.role==='admin'||!u.branch||u.branch==='all'?'كل الفروع':'فرع '+esc(u.branch)}${u.role==='admin'?'':' · '+(u.role==='partner'?Object.values(u.pp||{}).filter(v=>v>0).length:(u.perms||[]).length)+' أقسام'}</small><span class="uact" data-uact="${esc(u.uid||'')}">${FB_ON?'…':''}</span></div>
       ${u.active===false?tag('موقوف','bad'):tag('نشط','ok')}</div>`).join('')}</div>
     <p class="sp">المدير يرى كل شيء ويدير الإعدادات. مدخل البيانات يرى الأقسام المسموحة له فقط، ويمكن حصره على فرع واحد.</p>`;
   if(t==='backup')body=`<div class="card"><header><h3>التصدير والنسخ الاحتياطي</h3></header><div class="bd" style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2384,6 +2386,22 @@ function passForm(){
     if($('#p1').value.length<4||$('#p1').value!==$('#p2').value){er.textContent='الجديدة 4 أحرف على الأقل ويجب أن تتطابق';return}
     const u=findUser(ME.username);u.salt=rnd(10);u.hash=await hash($('#p1').value,u.salt);await saveUsers();ME=u;lsSet('roshan-session',{u:u.username,h:u.hash});$('#ovl').innerHTML='';toast('تم تغيير كلمة المرور')};
 }
+
+/* ===== admin: when each user signed in / out ===== */
+let ACT_ALL=null;
+const actT=s=>{const d=new Date(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const actDur=(a,b)=>{const m=Math.max(0,Math.round((new Date(b)-new Date(a))/60000));return m<60?m+' د':Math.floor(m/60)+' س '+(m%60)+' د'};
+function actLine(uid){const v=ACT_ALL&&ACT_ALL[uid];const s=v&&v.s||[];if(!s.length)return '<em class="uoff">ما سجّل دخول بعد التحديث</em>';const c=s[s.length-1];
+  const on=!c.o&&!c.x&&Date.now()-new Date(c.l)<5*60000;
+  return on?`<em class="uon">● متصل الحين — من ${actT(c.i)}</em>`:`<em class="uoff">آخر دخول ${actT(c.i)} · ${c.o?'خرج '+actT(c.o):'آخر ظهور '+actT(c.l)}</em>`}
+async function actFill(){if(!FB_ON||!isAdmin()||!document.querySelector('[data-uact]'))return;ACT_ALL=await actAll()||{};
+  document.querySelectorAll('[data-uact]').forEach(e=>{const id=e.dataset.uact;e.innerHTML=id?actLine(id)+` <button type="button" class="ulog" data-ulog="${esc(id)}">السجل ‹</button>`:''})}
+function actSheet(uid){const u=USERS.find(x=>x.uid===uid)||{};const s=((ACT_ALL&&ACT_ALL[uid]&&ACT_ALL[uid].s)||[]).slice().reverse();
+  $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog"><div class="grab"></div><h3 style="margin:0 0 4px">سجل الدخول والخروج — ${esc(u.name||'')}</h3><small style="color:var(--mute)">آخر ${s.length} جلسة · يشوفه المدير فقط</small>
+   <div class="alog">${s.map(x=>{const end=x.o||x.l;return `<div class="alr"><div><b>${actT(x.i)}</b><small>${esc(x.d||'')}</small></div><div><span>دخول ${actT(x.i).split(' · ')[1]}</span><span>${x.o?'خروج '+actT(x.o).split(' · ')[1]:'آخر ظهور '+actT(x.l).split(' · ')[1]}</span><em>${actDur(x.i,end)}</em></div></div>`}).join('')||'<div class="empty">ما فيه سجل بعد</div>'}</div>
+   <button type="button" class="btn" id="alc" style="width:100%;margin-top:12px">إغلاق</button></div></div>`;
+  const c=()=>$('#ovl').innerHTML='';$('#alc').onclick=c;$('#ov').onclick=e=>{if(e.target.id==='ov')c()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ulog]');if(b){e.stopPropagation();e.preventDefault();actSheet(b.dataset.ulog)}},true);
 
 /* ---------- export ---------- */
 let dlNS=null;
@@ -3718,7 +3736,18 @@ async function fbRepairMembers(){if(!FB_ON||!isAdmin())return;let n=0;
 /* ===== one device per account: warn when the same user signs in elsewhere ===== */
 let SESS_ID=null,sessUnsub=null;
 const devName=()=>{const ua=navigator.userAgent;const d=/iPhone/.test(ua)?'آيفون':/iPad/.test(ua)?'آيباد':/Android/.test(ua)?'أندرويد':/Mac/.test(ua)?'ماك':/Windows/.test(ua)?'ويندوز':'جهاز';const b=/CriOS|Chrome/.test(ua)?'كروم':/Safari/.test(ua)?'سفاري':/Firefox/.test(ua)?'فايرفوكس':'';return d+(b?' · '+b:'')};
-function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
+/* ===== sign-in / sign-out log: each user writes only their own record; only the admin can read them (act/{uid}) ===== */
+let ACT=null,ACT_T=null;
+async function actStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser||!ME)return;const uid=AUTHN.currentUser.uid,ref=DB.doc('act/'+uid);let s=[];
+  try{const d=await ref.get();s=(d.exists&&d.data().s)||[]}catch(e){}
+  const now=new Date().toISOString();s.forEach(x=>{if(!x.o&&!x.x)x.x=1});s.push({i:now,l:now,o:null,d:devName()});s=s.slice(-60);
+  ACT={ref,s,u:ME.username,n:ME.name||ME.username};actPut();clearInterval(ACT_T);ACT_T=setInterval(()=>actSeen(),120000)}
+function actPut(){if(!ACT)return Promise.resolve();return ACT.ref.set({u:ACT.u,n:ACT.n,s:ACT.s}).catch(()=>{})}
+function actSeen(){if(!ACT||!ACT.s.length)return;const c=ACT.s[ACT.s.length-1];if(c.o)return;c.l=new Date().toISOString();actPut()}
+async function actEnd(){if(!ACT||!ACT.s.length)return;clearInterval(ACT_T);const c=ACT.s[ACT.s.length-1];c.o=c.l=new Date().toISOString();await Promise.race([actPut(),new Promise(r=>setTimeout(r,2500))]);ACT=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)actSeen();else if(ACT)actSeen()});addEventListener('pagehide',()=>actSeen());
+async function actAll(){if(!FB_ON||!isAdmin())return null;try{const q=await DB.collection('act').get();const o={};q.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return null}}
+function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;actStart();const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
   ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});
   if(sessUnsub)sessUnsub();sessUnsub=ref.onSnapshot(d=>{const v=d.data()||{};if(v.sid&&v.sid!==SESS_ID)sessWarn(v,ref)},()=>{})}
 function sessStop(){if(sessUnsub){sessUnsub();sessUnsub=null}SESS_ID=null;const w=$('#sessW');if(w)w.remove()}
@@ -4122,7 +4151,7 @@ function render(){
   let v=cur();if(!can(v)){v=firstAllowed();if(location.hash!=='#'+v){history.replaceState(null,'','#'+v)}}
   const act=document.activeElement;const aid=act&&act.id,pos=act&&act.selectionStart;
   buildNav();{const bv=$('#bVat');if(bv){bv.hidden=!can('vat');bv.classList.toggle('on',v==='vat')}}
-  $('#view').innerHTML=hubTabs(v)+V[v]();document.body.dataset.v=v;{const ph=$('#view .ph')||$('#view .dsum');if(ph&&PDF[v]&&!ph.querySelector('[data-act=pdf]')){const b=document.createElement('button');b.type='button';b.className='btn sm pdfchip';b.dataset.act='pdf';b.innerHTML='<svg class="i"><use href="#i-dl"/></svg>تصدير';const act=ph.querySelector(':scope>div:not(:first-child)');(act||ph).appendChild(b)}}
+  $('#view').innerHTML=hubTabs(v)+V[v]();if(typeof actFill==='function'&&FB_ON&&isAdmin())setTimeout(actFill,0);document.body.dataset.v=v;{const ph=$('#view .ph')||$('#view .dsum');if(ph&&PDF[v]&&!ph.querySelector('[data-act=pdf]')){const b=document.createElement('button');b.type='button';b.className='btn sm pdfchip';b.dataset.act='pdf';b.innerHTML='<svg class="i"><use href="#i-dl"/></svg>تصدير';const act=ph.querySelector(':scope>div:not(:first-child)');(act||ph).appendChild(b)}}
   $('#mBar').innerHTML=monthBar();$('#lockBar').hidden=!isClosed(VM);$('#lockBar').innerHTML=isClosed(VM)?`🔒 شهر ${esc(mName())} مقفل ومؤرشف${isAdmin()?' — أنت مدير وتقدر تعدّل، وأي تعديل يتسجّل':' — للعرض فقط'}`:'';
   $('#bMe').textContent=(ME.name||'?').trim()[0];
   

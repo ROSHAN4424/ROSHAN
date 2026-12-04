@@ -38,6 +38,11 @@ service cloud.firestore {
         || (mem().keys().hasAll(['w']) && doc.matches('^[A-Za-z]+[.].+$') && (doc.split('[.]')[0] in mem().w))
         || (!mem().keys().hasAll(['w']) && doc.matches('^(days|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$'))));
     }
+    // sign-in / sign-out log: each user writes only their own record; only the admin reads them
+    match /act/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signed() && request.auth.uid == uid;
+    }
     // anything else: closed
     match /{path=**} {
       allow read, write: if false;
