@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="1afece380d"><meta name="roshan-ver" content="1.0.19"><meta name="roshan-built" content="2026-12-04 12:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="c74e8ec7c7"><meta name="roshan-ver" content="1.0.20"><meta name="roshan-built" content="2026-12-04 12:55"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1092,7 +1092,7 @@ const tag=(t,c)=>`<span class="tag ${c||''}">${esc(t)}</span>`;
 const stTag=s=>tag(s,/غير مسدد|متأخر|منتهية|ملغي|ولم|فوري/.test(s)?'bad':/جزئي|قريب|تنبيه|مرحل|معلق|بانتظار|غير مؤكد|زائد|مستحق/.test(s)?'warn':/مسدد|مغلق|سارية|محول|مكتمل|السقف/.test(s)?'ok':'');
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2400)}
+function toast(t,ms){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),ms||2400)}
 function setSync(t,c){const e=$('#sync');e.textContent=t;e.title=t;e.setAttribute('aria-label',t);e.className=c||''}
 /* date helpers for forms: a record of the viewed month keeps its day; new ones default to today (or day 1 of a past month) */
 const defDay=()=>VM===thisMonth()?new Date().getDate():1;
@@ -1132,6 +1132,23 @@ function docsFor(k){
   Object.keys(lastSent).forEach(id=>{if(id.startsWith(k+'.')&&!g[id])g[id]=[]});
   const o={};for(const id in g)o[id]={rows:g[id]};return o;
 }
+/* stable stringify: compares rows regardless of key order */
+const sj=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(sj).join(',')+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+sj(v[k])).join(',')+'}'):JSON.stringify(v===undefined?null:v);
+let DUP_DROP=[];const EDITING={};
+/* save that never wipes another user's changes: 3-way merge (last synced ↔ mine ↔ server) inside a transaction */
+async function safeSet(id,body){const ref=DB.doc('kv/'+id);
+  if(!Array.isArray(body.rows)||!body.rows.every(r=>r&&r.id)){await ref.set(body);return body}
+  let base0=[];try{base0=(JSON.parse(lastSent[id]||'{}').rows)||[]}catch(e){}
+  const base=new Map(base0.map(r=>[r.id,sj(r)]));
+  return DB.runTransaction(async tx=>{const d=await tx.get(ref);const srv=d.exists?((d.data()||{}).rows||[]):[];
+    const loc=new Map(body.rows.map(r=>[r.id,r])),seen=new Set(),out=[];
+    for(const r of srv){seen.add(r.id);if(loc.has(r.id)){const l=loc.get(r.id);out.push(base.get(r.id)!==sj(l)?l:r)}else if(!base.has(r.id))out.push(r)}
+    for(const r of body.rows){if(seen.has(r.id))continue;if(!base.has(r.id)||base.get(r.id)!==sj(r))out.push(r)}
+    let rows=out;
+    if(id.startsWith('days.')){const srvIds=new Set(srv.map(r=>r.id)),k=r=>r.branch+'|'+r.date,has={};rows.forEach(r=>{(has[k(r)]=has[k(r)]||[]).push(r)});
+      const drop=new Set();Object.values(has).forEach(g=>{if(g.length<2)return;const keep=g.find(r=>srvIds.has(r.id))||g[0];g.forEach(r=>{if(r!==keep&&!srvIds.has(r.id)){drop.add(r.id);DUP_DROP.push({branch:r.branch,date:r.date,by:keep.by})}})});
+      if(drop.size)rows=rows.filter(r=>!drop.has(r.id))}
+    const nb={...body,rows};tx.set(ref,nb);return nb})}
 async function flush(){
   if(flushing)return;flushing=true;
   try{
@@ -1140,10 +1157,10 @@ async function flush(){
       const docs=docsFor(k);
       for(const id in docs){const body=docs[id],js=JSON.stringify(body);if(lastSent[id]===js)continue;
         setSync('جارٍ الحفظ…','busy');
-        try{await DB.doc('kv/'+id).set(body);lastSent[id]=js}
+        try{const nb=await safeSet(id,body);lastSent[id]=JSON.stringify(nb)}
         catch(e){const c=e&&e.code;if(c==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*700));dirty.add(k);break}
           setSync(c==='quota_exceeded'?'المساحة ممتلئة — راجع المدير':c==='permission-denied'?'تعذّر الحفظ — ليس لديك صلاحية كتابة':'تعذّر الحفظ ('+(c||'خطأ')+')','err');toast('تعذّر الحفظ: '+(c==='permission-denied'?'ما عندك صلاحية':c==='invalid-argument'?'البيانات كبيرة':(c||'خطأ')));return}}}
-    setSync('تم الحفظ ✓','ok');
+    setSync('تم الحفظ ✓','ok');if(DUP_DROP.length){const x=DUP_DROP[0];DUP_DROP=[];toast(`يومية فرع ${x.branch} — ${x.date} أدخلها ${nameOf(x.by)} قبلك، فما انحفظت نسختك`,6000)}
   }finally{flushing=false}
 }
 function commit(msg,...keys){
@@ -1157,6 +1174,7 @@ function applySnapshot(snap){
   snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};lastSent[id]=JSON.stringify(v);
     if(id==='users')USERS=Array.isArray(v.list)?clone(v.list):[];
     else if(id==='auth')AUTH=Object.assign({},v);
+    else if(id.startsWith('sess_')){EDITING[id]=v.edit||null}
     else if(id==='archive'){ARCH=v.months?clone(v):{months:{}}}
     else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;A.biz=v.biz||A.biz||{};if(Array.isArray(v.cardFees))A.cardFees=v.cardFees;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
     else if(id.includes('.')){const k=id.split('.')[0];if(MONTHLY[k])(inc[k]=inc[k]||[]).push(...(v.rows||[]))}
@@ -1179,7 +1197,8 @@ async function finishLegacy(){
 function startDb(){
   let timer=setTimeout(()=>{if(!loaded){setSync('تعذّر الوصول للبيانات حالياً — تحقق من الاتصال','err');boot()}},10000);
   UNSUB=DB.collection('kv').onSnapshot(snap=>{
-    applySnapshot(snap);
+    const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
+    applySnapshot(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
     if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
@@ -1653,7 +1672,7 @@ V.daily=()=>{
    <div class="dsum"><div><b>${esc(dayInfo(day))}</b><span class="dst ${saved?'ok':''}">${saved?'✓ محفوظة':'جديدة — لم تُحفظ'}</span></div>${saved&&(r.edited||r.by)?`<small>آخر تعديل: ${esc(nameOf(r.edited||r.by))}</small>`:''}
     <select id="dDay" class="dpick" aria-label="اختر اليوم">${Array.from({length:n},(_,i)=>i+1).map(d=>`<option value="${d}" ${d===day?'selected':''}>${done.includes(d)?'✓ ':''}${dayInfo(d)}</option>`).join('')}</select></div>
   </div>
-  ${saved?lockBanner(r,ro,cc):''}
+  ${saved?lockBanner(r,ro,cc):''}<div id="edwho"></div>
   <form id="slip" class="slip ${ro?'ro':''}" autocomplete="off"><fieldset class="slipf" ${ro?'disabled':''}>
    ${slipStore(r)}
    <div class="rvt">
@@ -1727,14 +1746,15 @@ function slipSave(){
   else if(!o.match){toast('حدّد: مطابق فودكس أو غير مطابق');const b=document.querySelector('#slip .fmatch');b&&b.scrollIntoView({block:'center',behavior:'smooth'});b&&b.classList.add('shake');setTimeout(()=>b&&b.classList.remove('shake'),600);return}
   if(isAdmin()&&o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
   o.cash=c.cash;const date=dateFromDay(tabState.dDay);
-  let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;if(r&&!canEditDay(r)){toast('اليومية مقفلة — اطلب من المسؤول إرجاعها للتعديل');return}o.spender=(r&&r.spender)||ME.name||ME.username;
+  let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;if(r&&!canEditDay(r)){toast(r.returnedAt&&r.by?'هذي اليومية أدخلها '+nameOf(r.by)+' — التعديل له هو':'اليومية مقفلة — اطلب من المسؤول إرجاعها للتعديل');return}
+  {const ed=editorOf(tabState.dBr,date);if(ed&&!isAdmin()){toast(ed.n+' يدخل هذي اليومية الحين — انتظر لين يحفظها',4000);return}}o.spender=(r&&r.spender)||ME.name||ME.username;
   if(!r){r={id:uid('da'),branch:tabState.dBr,date,by:ME.username,at:new Date().toISOString()};A.days.push(r)}
   if(!r.received){if(o.handed&&!r.handedBy){o.handedBy=ME.username;o.handedAt=new Date().toISOString()}else if(!o.handed){o.handedBy=null;o.handedAt=null}}
   delete o.handed;
   if(!isAdmin()&&!canConfirmRecv(date.slice(0,7))){o.returnedBy=null;o.returnedAt=null;o.returnNote=null}
   Object.assign(r,o,{edited:ME.username,editedAt:new Date().toISOString()});delete r.day;
   audit(isNew?'إضافة':'تعديل','اليومية',`${tabState.dBr} — ${date} — ${fm(c.total)} ر.س`);
-  commit('تم حفظ يومية '+tabState.dBr+' — '+tabState.dDay,'days');
+  commit('تم حفظ يومية '+tabState.dBr+' — '+tabState.dDay,'days');if(myEdit)edSet(null);
 }
 
 /* match / receive toggles inside the slip */
@@ -1760,10 +1780,21 @@ function recvBlock(r,saved){
 }
 
 /* ===== lock after save: data entry can edit only after the month owner returns it ===== */
-function canEditDay(r){if(!r||!r.id)return true;const ym=String(r.date||'').slice(0,7)||VM;return isAdmin()||canConfirmRecv(ym)||!!r.returnedAt}
+const sameU=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase();
+/* a saved slip belongs to whoever entered it: a returned slip is editable by its owner only */
+function canEditDay(r){if(!r||!r.id)return true;const ym=String(r.date||'').slice(0,7)||VM;return isAdmin()||canConfirmRecv(ym)||(!!r.returnedAt&&(!r.by||sameU(r.by,ME&&ME.username)))}
+/* live presence: who is typing a slip right now (kept in each user's own session doc) */
+const ED_FRESH=150000;let myEdit=null,edPing=0;
+function editorOf(b,d){const me=ME&&ME.username;for(const k in EDITING){const e=EDITING[k];if(e&&e.b===b&&e.d===d&&!sameU(e.u,me)&&Date.now()-Date.parse(e.at)<ED_FRESH)return e}return null}
+function edSet(v){if(!FB_ON||!DB||!AUTHN||!AUTHN.currentUser)return;myEdit=v;DB.doc('kv/sess_'+AUTHN.currentUser.uid).set({edit:v},{merge:true}).catch(()=>{})}
+function edBanner(){const x=document.getElementById('edwho');if(!x)return;const e=editorOf(tabState.dBr,dateFromDay(tabState.dDay));
+  x.innerHTML=e?`<div class="lockb edw"><b>✍️ ${esc(e.n||nameOf(e.u))} يدخل هذي اليومية الحين</b><small>${isAdmin()?'انتبه — لا تعدّل فوقه':'انتظر لين يحفظها — ما تقدر تدخلها بنفس الوقت'}</small></div>`:''}
+document.addEventListener('input',e=>{if(!e.target.closest('#slip:not(.ro)'))return;const v={b:tabState.dBr,d:dateFromDay(tabState.dDay),u:ME.username,n:ME.name||ME.username,at:new Date().toISOString()};
+  if(!myEdit||myEdit.b!==v.b||myEdit.d!==v.d||Date.now()-edPing>30000){edPing=Date.now();edSet(v)}});
+setInterval(()=>{if(myEdit&&(!document.querySelector('#slip:not(.ro)')||myEdit.b!==tabState.dBr||myEdit.d!==dateFromDay(tabState.dDay)))edSet(null);edBanner()},10000);
 function lockBanner(r,ro,cc){
   if(r.returnedAt&&!cc&&!isAdmin())return `<div class="lockb ret"><b>↩ أرجعها ${esc(nameOf(r.returnedBy||''))} للتعديل</b>${r.returnNote?`<span>${esc(r.returnNote)}</span>`:''}<small>عدّل واحفظ — بعد الحفظ تنقفل مرة ثانية</small></div>`;
-  if(ro)return `<div class="lockb"><b>🔒 اليومية محفوظة ومقفلة</b><small>للتعديل اطلب من ${esc(monthOwner(VM)||'المسؤول')} إرجاعها</small></div>`;
+  if(ro)return `<div class="lockb"><b>🔒 اليومية محفوظة ومقفلة${r.by?' — أدخلها '+esc(nameOf(r.by)):''}</b><small>${r.returnedAt&&r.by&&!sameU(r.by,ME.username)?'مرجعة لـ '+esc(nameOf(r.by))+' — التعديل له هو':'للتعديل اطلب من '+esc(monthOwner(VM)||'المسؤول')+' إرجاعها'}</small></div>`;
   if(cc||isAdmin())return `<div class="lockb own">${r.returnedAt?`<b>↩ مرجعة للتعديل</b><small>بانتظار تعديل مدخل البيانات${r.returnNote?' — '+esc(r.returnNote):''}</small><button type="button" class="btn sm" data-relock="${r.id}">إلغاء الإرجاع</button>`:`<b>🔒 مقفلة على مدخل البيانات</b><button type="button" class="btn sm" data-return="${r.id}">إرجاع للتعديل</button>`}</div>`;
   return '';
 }
@@ -1829,7 +1860,7 @@ function matchBlock(r,inp){return `<div class="fmatch" role="group" aria-label="
      <div class="dsumm" data-o="dsum"></div></div>`}
 
 /* ===== slip UX: collapsible steps + sticky summary bar ===== */
-function slipEnhance(){const f=document.getElementById('slip');if(!f)return;const ro=f.classList.contains('ro');
+function slipEnhance(){const f=document.getElementById('slip');if(!f)return;edBanner();const ro=f.classList.contains('ro');
   const st=tabState.slipOpen||{1:1,2:1,3:1};f.querySelectorAll('.stp').forEach((sec,i)=>{if(!st[i+1])sec.classList.add('closed')});
   let bar=document.getElementById('slipBar');if(bar)bar.remove();
   bar=document.createElement('div');bar.id='slipBar';bar.className='slipbar';
