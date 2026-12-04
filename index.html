@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="82e3f97ce6"><meta name="roshan-ver" content="1.0.33"><meta name="roshan-built" content="2026-12-05 01:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="70561dacb1"><meta name="roshan-ver" content="1.0.34"><meta name="roshan-built" content="2026-12-05 01:20"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2277,10 +2277,13 @@ V.setup=()=>{
   if(cat[3])body=t==='emp'?empSettings():t==='exp'?expSettings():`<div class="lgrid">${cat[3].map(listCard).join('')}</div>`;
   if(t==='org')body=`<div class="card"><header><h3>بيانات المنشأة</h3></header><div class="bd sform">
      <div class="fl"><label for="shop">اسم المنشأة</label><input id="shop" value="${esc(A.shop)}"></div>
+     <div class="fl"><label for="bzLegal">اسم المكلف (كما في شهادة الضريبة)</label><input id="bzLegal" value="${esc((A.biz||{}).legal||'')}"></div>
      <div class="fl"><label for="bzVat">الرقم الضريبي (15 رقم)</label><input id="bzVat" dir="ltr" inputmode="numeric" maxlength="15" value="${esc((A.biz||{}).vat||'')}" placeholder="3xxxxxxxxxxxxx3"></div>
      <div class="fl"><label for="bzCr">رقم السجل التجاري</label><input id="bzCr" dir="ltr" inputmode="numeric" value="${esc((A.biz||{}).cr||'')}"></div>
      <div class="fl"><label for="bzRate">نسبة ضريبة القيمة المضافة %</label><input id="bzRate" inputmode="decimal" value="${esc((A.biz||{}).rate??15)}"></div>
      <div class="fl"><label for="bzAddr">العنوان</label><input id="bzAddr" value="${esc((A.biz||{}).addr||'')}"></div>
+     <div class="fl"><label for="bzVatFrom">تاريخ نفاذ التسجيل في الضريبة</label><input id="bzVatFrom" type="date" value="${esc((A.biz||{}).vatFrom||'')}"></div>
+     <div class="fl"><label for="bzCrMain">سجل المنشأة الرئيسي (في شهادة الضريبة)</label><input id="bzCrMain" dir="ltr" inputmode="numeric" value="${esc((A.biz||{}).crMain||'')}"></div>
      <div class="fl"><label for="bzPhone">الجوال</label><input id="bzPhone" dir="ltr" inputmode="tel" value="${esc((A.biz||{}).phone||'')}"></div>
      <button class="btn pri" data-act="saveGen">حفظ</button></div></div>
    <div class="card"><header><h3>رسوم البطاقات (الشبكة)</h3><small>تنخصم تلقائياً من مبيعات البطاقات</small></header><div class="bd">
@@ -2414,7 +2417,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ulog]');if
 
 /* ===== merge import: staff + permits from a file, never deletes anything ===== */
 const nmKey=x=>String(x||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ');
-function importMerge(d){A.staff=A.staff||[];A.permits=A.permits||[];let sa=0,su=0,pa=0,ps=0;const lists=A.lists=A.lists||{};
+function importMerge(d){if(d.biz&&typeof d.biz==='object'){A.biz={...(A.biz||{}),...Object.fromEntries(Object.entries(d.biz).filter(([k,v])=>v!==''&&v!=null))}}A.staff=A.staff||[];A.permits=A.permits||[];let sa=0,su=0,pa=0,ps=0;const lists=A.lists=A.lists||{};
   const addL=(k,v)=>{if(!v)return;lists[k]=lists[k]||[];if(!lists[k].includes(v))lists[k].push(v)};
   (d.staff||[]).forEach(x=>{if(!x||!x.name)return;const e=A.staff.find(s=>nmKey(s.name)===nmKey(x.name));
     const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null&&k!=='m'));
@@ -2424,10 +2427,10 @@ function importMerge(d){A.staff=A.staff||[];A.permits=A.permits||[];let sa=0,su=
   (d.permits||[]).forEach(x=>{if(!x||!x.type)return;const k=p=>[nmKey(p.type),nmKey(p.entity),String(p.number||'').trim()].join('|');
     if(A.permits.some(p=>k(p)===k(x))){ps++;return}A.permits.push({id:uid('pm'),type:x.type,entity:x.entity||'',number:x.number||'',start:x.start||'',end:x.end||''});pa++;addL('branches',x.entity);addL('permitTypes',x.type)});
   audit('استيراد','الموظفين والتصاريح',`موظفين +${sa} / تحديث ${su} · تصاريح +${pa} / مكرر ${ps}`);
-  commit(`تم الاستيراد: ${sa} موظف جديد، ${su} تحديث، ${pa} تصريح${ps?' ('+ps+' مكرر تجاهلته)':''}`,'staff','permits','meta');return {sa,su,pa,ps}}
+  commit(sa+su+pa+ps?`تم الاستيراد: ${sa} موظف جديد، ${su} تحديث، ${pa} تصريح${ps?' ('+ps+' مكرر تجاهلته)':''}`:'تم حفظ بيانات المنشأة','staff','permits','meta');return {sa,su,pa,ps}}
 document.addEventListener('change',e=>{if(e.target.id!=='impMerge')return;if(!isAdmin())return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||(!d.staff&&!d.permits))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length;
-    if(!confirm(`الملف فيه ${n} موظف و${m} تصريح. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast('الملف غير صالح')}e.target.value=''};rd.readAsText(f)},true);
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||(!d.staff&&!d.permits&&!d.biz))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length;
+    if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast('الملف غير صالح')}e.target.value=''};rd.readAsText(f)},true);
 
 /* ---------- export ---------- */
 let dlNS=null;
@@ -3501,7 +3504,7 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-vck]');if
 PDF.tax=()=>{const q=txQ(),D=txData(q),R=D.R;
   return {name:'إقرار-الضريبة-'+q,html:pdfHead('ضريبة القيمة المضافة — '+R.label,null,['صافي المستحق',fm(D.due)+' ر.س'])+
    pk([['المبيعات قبل الضريبة',D.st.net],['ضريبة المخرجات',D.st.vat],['ضريبة المدخلات',D.pt.vat],['صافي الضريبة',D.due]])+
-   `<p data-b>الفترة: ${esc(R.months)} ${R.y} · آخر موعد للتقديم والسداد: ${esc(R.due)}${(A.biz||{}).vatNo?' · الرقم الضريبي للمنشأة: '+esc(A.biz.vatNo):''}</p>`+
+   `<p data-b>الفترة: ${esc(R.months)} ${R.y} · آخر موعد للتقديم والسداد: ${esc(R.due)}${(()=>{const b=A.biz||{},v=b.vat||b.vatNo;return (b.legal?' · المكلف: '+esc(b.legal):'')+(v?' · الرقم الضريبي: '+esc(v):'')+(b.cr?' · السجل التجاري: '+esc(b.cr):'')})()}</p>`+
    '<h2 data-b>الإقرار</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1},{h:'الضريبة',v:r=>r[2],n:1}],[['المبيعات (شامل الضريبة '+D.st.total+')',D.st.net,D.st.vat],['المشتريات المؤهلة (شامل الضريبة '+D.pt.total+')',D.pt.net,D.pt.vat]],['صافي الضريبة المستحقة','',D.due])+
    '<h2 data-b>تحليل الإيرادات — حسب الفرع</h2>'+ptable([{h:'الفرع',v:r=>r[0]},{h:'اليوميات',v:r=>r[1].n,n:1},{h:'الكاش',v:r=>r[1].cash,n:1},{h:'تحويل بنكي',v:r=>r[1].bank,n:1},{h:'مدى وبطاقات',v:r=>r[1].cards,n:1},{h:'الإجمالي',v:r=>r[1].total,n:1},{h:'قبل الضريبة',v:r=>r[1].net,n:1},{h:'الضريبة',v:r=>r[1].vat,n:1}],Object.entries(D.byB),['الإجمالي','','','','',D.st.total,D.st.net,D.st.vat])+
    '<h2 data-b>تحليل الإيرادات — كل إيراد</h2>'+ptable([{h:'التاريخ',v:x=>x.date},{h:'الفرع',v:x=>x.b},{h:'الكاش',v:x=>x.cash,n:1},{h:'تحويل',v:x=>x.bank,n:1},{h:'مدى/بطاقات',v:x=>x.cards,n:1},{h:'الإجمالي',v:x=>x.total,n:1},{h:'قبل الضريبة',v:x=>x.net,n:1},{h:'الضريبة',v:x=>x.vat,n:1}],D.S,['الإجمالي','','','','',D.st.total,D.st.net,D.st.vat])+
@@ -4269,7 +4272,7 @@ view.addEventListener('click',e=>{
   else if(a==='img'){xpProgress(XP_NAME[cur()]||'',' img');exportPdf(cur(),true,true).then(r=>r?xpResult(r,'img'):($('#ovl').innerHTML=''))}
   else if(a==='json'){saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}))}
   else if(a==='saveGen'){A.shop=$('#shop').value.trim()||A.shop;const v=$('#bzVat').value.replace(/\D/g,'');if(v&&!/^3\d{13}3$/.test(v))toast('تنبيه: الرقم الضريبي السعودي 15 رقم يبدأ وينتهي بـ 3');
-    A.biz={...(A.biz||{}),vat:v,cr:$('#bzCr').value.trim(),rate:Number($('#bzRate').value)||15,addr:$('#bzAddr').value.trim(),phone:$('#bzPhone').value.trim()};audit('تعديل','الإعدادات','بيانات المنشأة');commit('تم الحفظ')}
+    A.biz={...(A.biz||{}),vat:v,legal:($('#bzLegal')||{value:''}).value.trim(),vatFrom:($('#bzVatFrom')||{value:''}).value,crMain:($('#bzCrMain')||{value:''}).value.trim(),cr:$('#bzCr').value.trim(),rate:Number($('#bzRate').value)||15,addr:$('#bzAddr').value.trim(),phone:$('#bzPhone').value.trim()};audit('تعديل','الإعدادات','بيانات المنشأة');commit('تم الحفظ')}
   else if(a==='saveFees'){A.cardFees=(A.cardFees||DEF_FEES).map(x=>({...x,pct:Number(document.querySelector(`[data-fee="${x.k}|pct"]`).value)||0,fix:Number(document.querySelector(`[data-fee="${x.k}|fix"]`).value)||0}));audit('تعديل','الإعدادات','رسوم البطاقات');commit('تم حفظ الرسوم','days')}
   else if(a==='newKey'){(async()=>{const key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};await saveDoc('kv/auth',AUTH);
     $('#newKeyOut').innerHTML=`<p style="margin:14px 0 6px;font-weight:600">المفتاح الجديد — احفظه الآن:</p><div class="keybox">${esc(key)}</div>`})()}
