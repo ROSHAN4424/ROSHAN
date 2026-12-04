@@ -33,7 +33,8 @@ service cloud.firestore {
       // admins write everything; staff only write the monthly data they enter (slips, expenses, log) and their own session
       allow write: if isAdmin() || (isMember() && (
         doc.matches('^(days|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$')
-        || doc == 'sess_' + request.auth.uid));
+        || doc == 'sess_' + request.auth.uid
+        || (doc == 'companies' && mem().role == 'wh')));
     }
     // anything else: closed
     match /{path=**} {
