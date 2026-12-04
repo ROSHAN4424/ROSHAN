@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="d30cfdcdd5"><meta name="roshan-ver" content="1.0.30"><meta name="roshan-built" content="2026-12-04 22:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="42e5b355aa"><meta name="roshan-ver" content="1.0.31"><meta name="roshan-built" content="2026-12-04 23:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2947,7 +2947,7 @@ function brFilter(key,all){const sel=new Set(tabState[key]||[]);
   $('#mf').onsubmit=e=>{e.preventDefault();tabState[key]=[...document.querySelectorAll('#mf .bfo input:checked')].map(i=>i.value);close();render()}}
 
 /* ================= المصروفات: 5 pots — warehouse custody, branches, fixed, salaries, companies ================= */
-const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3'],['dly','المصروفات اليومية','🧾','w5']];
+const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['dly','المصروفات اليومية','🧾','w5'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3']];
 const SUPPLY=['بلاستيك','شوكولاته مستوردة','خام','أخرى'];
 const SPN=x=>Number(x)||0,r2s=x=>Math.round(x*100)/100;
 const spSrcs=()=>[['cash','النقد المستلم'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'تحويل '+diffLabel('bank:'+b)]),['mada','مدى']];
@@ -2990,7 +2990,7 @@ V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
   return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(RG().label)} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>${rgChip()}
    <div class="wlist splist">${pots.map(([k,l,ic,c])=>{const p=spPot(k);const src=Object.entries(p.src).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);return `<button type="button" class="wcard ${c}" data-sp="${k}">
-     <div class="wtop"><span>المصروفات</span><span class="spxw"><span class="spx" data-spx="${k}" role="button" aria-label="تصدير ${l}"><svg class="i"><use href="#i-dl"/></svg></span><span class="wic2">${ic}</span></span></div><b class="wname">${l.replace('مصروفات ','')}</b>
+     <div class="wtop"><span>المصروفات</span><span class="spxw"><span class="spx" data-spx="${k}" role="button" aria-label="تصدير ${l}"><svg class="i"><use href="#i-dl"/></svg></span><span class="wic2">${ic}</span></span></div><b class="wname">${l.replace(/^مصروفات /,'')}</b>
      <div class="wbal"><small>المتبقي · ${esc(RG().label)}</small>${cur$(p.rem)}<small>${k==='br'?'من نقد الفروع':src.length?'من '+src.slice(0,3).map(([s])=>esc(spSrcL(s).replace('تحويل ',''))).join(' + '):'ما فيه إيرادات بعد'}${p.open?' · رصيد سابق '+fm(p.open):''}</small></div>
      <div class="wmini"><span>${k==='br'?'النقد':'الإيرادات'}<b class="n">${fm(p.inn)}</b></span><span>المصروف<b class="n">${fm(p.out)}</b></span><span>المتبقي<b class="n">${fm(p.rem)}</b></span></div></button>`}).join('')}</div>`;
 };
@@ -3213,7 +3213,7 @@ async function exportSpendXlsx(){try{await loadXLSX()}catch(e){toast('تعذّر
   const sel=tabState.sp,ks=sel?[sel]:spPots().map(p=>p[0]);
   if(!sel)add('الملخص',ks.map(k=>{const p=spPot(k);return {'البطاقة':POTS.find(x=>x[0]===k)[1],'رصيد سابق':p.open||0,'الإيرادات':p.inn,'المصروف':p.out,'المتبقي':p.rem}}));
   ks.forEach(k=>{const R=spReport(k);if(sel)add('الملخص',R.kp.map(([a,b])=>({'البند':a,'المبلغ':b})));
-    R.secs.forEach(x=>add((sel?'':R.P[1].replace('مصروفات ','')+' - ')+x.t,x.rows.map(r=>{const o={};x.cols.forEach(c=>{const v=c.v(r);o[c.h]=c.n?(v===''||v==null||isNaN(Number(v))?(v&&isNaN(Number(v))?v:0):Number(v)):(v==null||String(v).trim()===''?'-':v)});return o})))});
+    R.secs.forEach(x=>add((sel?'':R.P[1].replace(/^مصروفات /,'')+' - ')+x.t,x.rows.map(r=>{const o={};x.cols.forEach(c=>{const v=c.v(r);o[c.h]=c.n?(v===''||v==null||isNaN(Number(v))?(v&&isNaN(Number(v))?v:0):Number(v)):(v==null||String(v).trim()===''?'-':v)});return o})))});
   const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});saveFile(`روشان-${sel?POTS.find(x=>x[0]===sel)[1].replace(/\s/g,'-'):'المصروفات'}-${VM}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 /* ---- reports for the More pages ---- */
 PDF.companies=()=>{const L0=(A.companies||[]).slice().sort((a,b)=>String(a.supply).localeCompare(b.supply,'ar')||String(a.name).localeCompare(b.name,'ar'));const P=L0.map(c=>({c,x:coPaid(c)}));
@@ -3321,7 +3321,7 @@ V.summary=()=>{const D=smData(),{C,Q,cmp}=D;const t=C.tot,q=Q.tot;const nm=Strin
   <div class="card smc"><header><h3>طرق الدفع</h3><a href="#wallet" class="smlnk">المحفظة المالية</a></header>
    <div class="smstack">${payM.filter(m=>m[1]).map(m=>`<i style="flex:${m[1]};background:${m[2]}"></i>`).join('')||'<i style="flex:1;background:var(--line)"></i>'}</div>
    <div class="smpm">${payM.map(m=>`<div><u style="background:${m[2]}"></u><span>${m[0]}</span><b class="n">${fm(m[1])}</b><small>${fm(t.sales?m[1]/t.sales*100:0,0)}%</small></div>`).join('')}</div></div>
-  ${pots.length?`<div class="card smc"><header><h3>المصروفات</h3><a href="#spend" class="smlnk">فتح المصروفات</a></header><div class="smpots">${pots.map(({p,x})=>`<a href="#spend" data-sp="${p[0]}"><span>${p[2]}</span><small>${esc(p[1].replace('مصروفات ',''))}</small><b class="n">${fm(x.rem)}</b><i>صُرف ${fm(x.out)}</i></a>`).join('')}</div></div>`:''}
+  ${pots.length?`<div class="card smc"><header><h3>المصروفات</h3><a href="#spend" class="smlnk">فتح المصروفات</a></header><div class="smpots">${pots.map(({p,x})=>`<a href="#spend" data-sp="${p[0]}"><span>${p[2]}</span><small>${esc(p[1].replace(/^مصروفات /,''))}</small><b class="n">${fm(x.rem)}</b><i>صُرف ${fm(x.out)}</i></a>`).join('')}</div></div>`:''}
   ${pend||box?`<div class="card smc"><header><h3>يحتاج متابعة</h3></header><div class="smfu">${box?`<a href="#wallet" data-wbr="__cash"><span>💵</span><b>نقد في صناديق الفروع</b><b class="n">${fm(box)}</b></a>`:''}${pend?`<a href="#wallet" data-wbr="__cash"><span>🤝</span><b>طلبات استلام بانتظار الموافقة</b><b class="n">${pend}</b></a>`:''}</div></div>`:''}`};
 document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-smm]')){tabState.smM=b.dataset.smm;tabState.smR=null;render();return}
