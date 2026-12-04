@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="a6c2470695"><meta name="roshan-ver" content="1.0.18"><meta name="roshan-built" content="2026-12-04 12:24"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="1afece380d"><meta name="roshan-ver" content="1.0.19"><meta name="roshan-built" content="2026-12-04 12:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -201,6 +201,7 @@ a.btn{text-decoration:none}
 #chart{position:relative}#chart .hit{cursor:pointer}#chart .hit.on{fill:color-mix(in srgb,var(--p) 10%,transparent)}
 .ctip{position:absolute;top:4px;z-index:2;display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px #0002;font-size:12.5px;white-space:nowrap;pointer-events:none}.ctip span{display:flex;align-items:center;gap:6px}.ctip i{width:8px;height:8px;border-radius:2px}
 .pdi em.over,.pdc b.over{color:#b07000}
+.updf{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:rgba(20,10,40,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.updc{background:var(--card,#fff);border-radius:20px;padding:24px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}.updc .updi{font-size:40px;animation:spin 1.6s linear infinite;display:inline-block}.updc h3{margin:8px 0 6px;font-size:18px}.updc p{margin:0 0 16px;line-height:1.7;color:var(--mut,#666);font-size:14px}.updc .btn{width:100%}.updc small{display:block;margin-top:10px;color:var(--mut,#888);font-size:12px}@keyframes spin{to{transform:rotate(360deg)}}
 .updb{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:#fff;box-shadow:0 10px 30px #0004;animation:fdin .3s}.updb span{flex:1;font-weight:600;font-size:14.5px}
 .smhd~x{}button.rpi{width:100%;font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer;background:none;border:0;border-bottom:1px solid var(--line)}button.rpi>span:nth-child(2){flex:1;display:grid;min-width:0}button.rpi>.btn{flex:none!important;width:auto!important;min-width:0;padding:7px 14px}
 .rpg{margin:14px 0 4px;font-size:13.5px;color:var(--mute)}.rpi{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rpi .i{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--pl);color:var(--p);flex:none}.rpi span{flex:1;display:grid;min-width:0}.rpi b{font-size:14.5px}.rpi small{font-size:12px;color:var(--mute)}
@@ -1114,7 +1115,7 @@ const canDel=()=>isAdmin()||!!(ME&&ME.canDelete);
 const myBranches=()=>{const all=A.lists.salesBranches||[];return !ME||isAdmin()||!ME.branch||ME.branch==='all'?all:all.filter(b=>b===ME.branch)};
 const isClosed=ym=>!!(ARCH.months[ym||VM]&&ARCH.months[ym||VM].closed);
 const locked=()=>isClosed(VM)&&!isAdmin();
-function guard(){if(locked()){toast('شهر '+mName()+' مقفل ومؤرشف — التعديل للمدير فقط');return false}return true}
+function guard(){if(typeof UPD_NEW!=='undefined'&&UPD_NEW){toast('فيه تحديث جديد — جارٍ التحديث…');location.replace(location.pathname+'?v='+UPD_NEW+location.hash);return false}if(locked()){toast('شهر '+mName()+' مقفل ومؤرشف — التعديل للمدير فقط');return false}return true}
 
 /* --- audit log --- */
 function audit(action,sec,label){if(!ME)return;A.audit.push({id:uid('lg'),t:new Date().toISOString(),u:ME.username,n:ME.name,a:action,s:sec,l:String(label||'').slice(0,140),m:VM});dirty.add('audit')}
@@ -3649,13 +3650,20 @@ function fbEmailForm(){
 
 /* ===== auto-update: GitHub Pages / home-screen copies can be stale — check for a newer build ===== */
 const BUILD=(document.querySelector('meta[name=roshan-build]')||{}).content||'';let updShown=false;
+/* forced update: a newer build blocks the app until it reloads, so everyone works on the same version */
+let UPD_NEW=null;
 async function checkUpdate(){if(!BUILD||!FB_ON||updShown)return;
   try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="roshan-build" content="([^"]+)"/);
-    if(!m||m[1]===BUILD)return;const go=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
+    if(!m||m[1]===BUILD)return;UPD_NEW=m[1];const go=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
     if(!ME){go();return}/* not signed in yet: just reload */
-    updShown=true;const d=document.createElement('div');d.className='updb';d.setAttribute('role','status');
-    const nv=(t.match(/name="roshan-ver" content="([\d.]+)"/)||[])[1];d.innerHTML='<span>🔄 فيه تحديث جديد'+(nv?' — الإصدار '+nv:' للبرنامج')+'</span><button type="button" class="btn sm pri">حدّث الآن</button>';d.querySelector('button').onclick=go;document.body.appendChild(d)}catch(e){}}
-if(FB_ON&&BUILD){setTimeout(checkUpdate,2500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
+    updShown=true;const nv=(t.match(/name="roshan-ver" content="([\d.]+)"/)||[])[1];
+    /* let any pending save finish first, so nothing is lost */
+    clearTimeout(flushT);if(dirty.size)flush();for(let i=0;i<40&&(flushing||dirty.size);i++)await new Promise(z=>setTimeout(z,250));
+    const d=document.createElement('div');d.className='updf';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+    d.innerHTML=`<div class="updc"><div class="updi">🔄</div><h3>تحديث جديد${nv?' — الإصدار '+nv:''}</h3><p>لازم الكل يكون على نفس النسخة. بياناتك محفوظة، والبرنامج بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button><small>نسختك الحالية ${VER||''}</small></div>`;
+    d.querySelector('button').onclick=go;document.body.appendChild(d);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+    let n=5;const iv=setInterval(()=>{n--;const x=document.getElementById('updN');if(x)x.textContent=n;if(n<=0){clearInterval(iv);go()}},1000)}catch(e){}}
+if(FB_ON&&BUILD){setTimeout(checkUpdate,1500);setInterval(checkUpdate,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('focus',checkUpdate);addEventListener('online',checkUpdate)}
 
 /* manual "update now": check for a newer build, then reload bypassing caches */
 const BUILT=(document.querySelector('meta[name=roshan-built]')||{}).content||'';
