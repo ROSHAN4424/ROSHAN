@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="e397e9961e"><meta name="roshan-ver" content="1.0.21"><meta name="roshan-built" content="2026-12-04 13:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="259215a422"><meta name="roshan-ver" content="1.0.23"><meta name="roshan-built" content="2026-12-04 13:29"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
 <title>ROSHAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3367,53 +3367,6 @@ PDF.cars=()=>{const L0=(A.cars||[]).slice().sort((a,b)=>carWorst(a)-carWorst(b))
    '<h2 data-b>السيارات</h2>'+ptable([{h:'اللوحة',v:c=>c.plate},{h:'النوع',v:c=>c.model},{h:'السنة',v:c=>c.year},{h:'الفرع',v:c=>c.branch},{h:'السائق',v:c=>c.driver},...CARF.map(([k,l])=>({h:l,v:c=>st(c,k)}))],L0)+
    '<h2 data-b>أوراق منتهية أو قريبة الانتهاء</h2>'+ptable([{h:'اللوحة',v:x=>x.c.plate},{h:'الورقة',v:x=>x.d.l},{h:'تاريخ الانتهاء',v:x=>x.d.date},{h:'الحالة',v:x=>x.d.days<0?'منتهية منذ '+(-x.d.days)+' يوم':'باقي '+x.d.days+' يوم'}],docs)+pfoot()}};
 
-/* ================= الشرح: videos + steps you can read or listen to (phone voice) ================= */
-const HELP_MEDIA='https://roshan4424.github.io/ROSHAN/media/';
-const HELP=()=>[
- {k:'install',t:'ثبّت روشان كتطبيق على الآيفون',v:'roshan-install-iphone.mp4',show:()=>true,steps:[
-  ['افتح الرابط في سفاري','roshan4424.github.io/ROSHAN — إذا فتحته من واتساب اضغط «فتح في سفاري» أول.'],
-  ['اضغط زر المشاركة','من شريط سفاري اضغط زر النقاط الثلاث ثم «مشاركة».'],
-  ['اختر «إضافة إلى الصفحة الرئيسية»','انزل في القائمة لين تلقاها واضغطها.'],
-  ['اضغط «إضافة»','الاسم يطلع ROSHAN تلقائياً. بعدها تلقى أيقونة روشان على شاشتك، تفتح بملء الشاشة والتحديثات توصلك لحالها.']]},
- {k:'entry',t:'شرح مدخل البيانات',v:'roshan-data-entry-guide.mp4',show:()=>can('daily'),steps:[
-  ['الملخص أول شاشة','لكل فرع بطاقة «يومية اليوم». اضغط «إدخال» تفتح لك اليومية.'],
-  ['صفحة اليومية','فوق تختار الفرع واليوم، وتحت ثلاث خانات: النقد، التحويل البنكي، البطاقات.'],
-  ['إيرادات النقد','اكتب النقد المستلم من الكاشير.'],
-  ['المصروف اليومي','اضغط مستودع أو غاز أو بنزين أو أخرى واكتب المبلغ. كل مصروف ينخصم من النقد.'],
-  ['دين الشريك','اضغط «دين شريك»، اكتب المبلغ، اختر الشريك، وحدد النوع: فاتورة مشتريات من المحل أو سحبيات.'],
-  ['التحويل البنكي','اضغط البنك اللي وصله التحويل، الراجحي أو الأهلي، واكتب المبلغ.'],
-  ['البطاقات الائتمانية','اختر نوع البطاقة واكتب مبلغها. الرسوم تنحسب تلقائياً.'],
-  ['راجع واحفظ','المربع البنفسجي فيه الكاش والمدى والإجمالي والمبلغ المتبقي. تأكد منها ثم اضغط «حفظ اليومية».'],
-  ['بعد الحفظ تنقفل','ما تقدر تعدلها إلا إذا المسؤول رجعها لك، وتطلع لك في «مهامك».'],
-  ['أرسلها أو انسخها','الزر الأخضر يرسل صورة اليومية على الواتساب، وزر النسخ ينسخها كنص. يشتغلون حتى لو اليومية مقفلة.'],
-  ['سلّم المبلغ','المسؤول يطلب استلام المبلغ، وأنت توافق من الجرس أو من «مهامك». محفظتي توضح النقد اللي عندك واللي سلمته.'],
-  ['زر +','يفتح يومية اليوم أو نافذة النقد والمصروف لأي فرع مباشرة.']]},
- {k:'wh',t:'شرح أمين المستودع',v:'roshan-warehouse-guide.mp4',show:()=>can('spend'),steps:[
-  ['عهدة المستودع','الرئيسية فيها رصيد العهدة: كم استلمت وكم صرفت وكم باقي.'],
-  ['إضافة فاتورة شركة','اختر الشركة، رقم الفاتورة، المبلغ، وحدد شامل الضريبة أو غير شامل. إذا شامل الضريبة والشركة ما لها رقم ضريبي، اكتبه. الفاتورة تنسجل على الشركة والسداد من المدير.'],
-  ['صرف من العهدة','للمشتريات النقدية الصغيرة: البند والمبلغ ومصدر الدفع. ما يقبل أكثر من رصيد العهدة.'],
-  ['فاتورة مشتريات للضريبة','فاتورة خارجية فيها رقم ضريبي للمورد. تدخل في الإقرار الضريبي فقط ولا تنخصم من العهدة.'],
-  ['فواتير الشركات','تشوف حالة كل فاتورة: غير مسددة أو مسدد جزء منها أو مسددة. بعد السداد التعديل يكون من المدير.'],
-  ['زر +','إضافة سريعة: فاتورة شركة، صرف من العهدة، أو فاتورة للضريبة.']]}];
-V.help=()=>{const H=HELP().filter(h=>h.show());const sel=tabState.hlp&&H.find(h=>h.k===tabState.hlp)?tabState.hlp:H[0].k;const h=H.find(x=>x.k===sel);
-  return `<div class="ph"><div><h2>الشرح</h2><p>فيديو، وخطوات تقرأها أو تسمعها بصوت جوالك.</p></div></div>
-  ${H.length>1?`<div class="smseg hlseg" style="grid-template-columns:repeat(${H.length},1fr)">${H.map(x=>`<button type="button" aria-selected="${x.k===sel}" data-hlp="${x.k}">${esc(x.t.replace('شرح ','').replace(' كتطبيق على الآيفون',''))}</button>`).join('')}</div>`:''}
-  <div class="card hlc"><header><h3>${esc(h.t)}</h3></header>
-   ${h.v?`<video class="hlv" src="${HELP_MEDIA+h.v}" controls playsinline preload="metadata"></video>`:''}
-   <div class="hlbar"><button type="button" class="btn pri" data-say="${h.k}">🔊 استمع للشرح كامل</button><button type="button" class="btn" data-shush>⏹ إيقاف</button></div>
-   <ol class="hls">${h.steps.map(([a,b],i)=>`<li data-hli="${i}"><span class="hln">${i+1}</span><span class="hlt"><b>${esc(a)}</b><small>${esc(b)}</small></span><button type="button" class="hlsay" data-say1="${h.k}|${i}" aria-label="استمع">🔊</button></li>`).join('')}</ol></div>`};
-function hlVoice(){const vs=(speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];return vs.find(v=>/^ar[-_]SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}
-function hlSay(k,only){if(!('speechSynthesis' in window)){toast('جهازك ما يدعم القراءة بالصوت');return}speechSynthesis.cancel();const h=HELP().find(x=>x.k===k);if(!h)return;
-  const idx=only!=null?[only]:h.steps.map((_,i)=>i);const v=hlVoice();if(!v)toast('إذا ما طلع صوت: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية');
-  const mark=i=>document.querySelectorAll('.hls li').forEach(li=>li.classList.toggle('on',Number(li.dataset.hli)===i));
-  idx.forEach((i,j)=>{const [a,b]=h.steps[i];const u=new SpeechSynthesisUtterance((only==null?'الخطوة '+(i+1)+'. ':'')+a+'. '+b);u.lang='ar-SA';if(v)u.voice=v;u.rate=.95;u.onstart=()=>mark(i);if(j===idx.length-1)u.onend=()=>mark(-1);speechSynthesis.speak(u)})}
-document.addEventListener('click',e=>{const t=e.target;let b;
-  if(b=t.closest('[data-hlp]')){if('speechSynthesis' in window)speechSynthesis.cancel();tabState.hlp=b.dataset.hlp;render();return}
-  if(b=t.closest('[data-say]')){hlSay(b.dataset.say);return}
-  if(b=t.closest('[data-say1]')){const [k,i]=b.dataset.say1.split('|');hlSay(k,Number(i));return}
-  if(t.closest('[data-shush]')){if('speechSynthesis' in window)speechSynthesis.cancel();document.querySelectorAll('.hls li.on').forEach(li=>li.classList.remove('on'))}});
-window.addEventListener('hashchange',()=>{try{if(location.hash!=='#help'&&'speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}});
-
 /* ================= ضريبة القيمة المضافة — quarterly: sales analysis, purchases analysis, VAT return ================= */
 const TXR=()=>SPN((A.biz||{}).rate??15)||15;
 const txQ=()=>{const v=tabState.vq;if(v&&/^\d{4}-Q[1-4]$/.test(v))return v;const [y,m]=VM.split('-').map(Number);return y+'-Q'+Math.ceil(m/3)};
@@ -3885,7 +3838,7 @@ V.more=()=>{
   const th=lsGet('roshan-theme')||'auto';
   return `<div class="mprof"><span class="aav">${esc((ME.name||'?').trim().slice(0,2))}</span><div><b>${esc(ME.name)}</b><small>@${esc(ME.username)} · ${isAdmin()?'شريك / مدير':'موظف'}${!isAdmin()&&ME.branch&&ME.branch!=='all'?' · فرع '+esc(ME.branch):''}</small></div></div>
   ${ownerChip()?`<div class="mown">${ownerChip()}</div>`:''}
-  <div class="mgrp"><h4>المساعدة</h4>${row('#help','i-files','الشرح','فيديو وشرح بالصوت والكتابة — وتثبيت التطبيق على الآيفون')}</div>
+
   <div class="mgrp"><h4>التقارير</h4>${RPT().some(g=>g[1].some(x=>can(x[4])))?row('#reports','i-files','كل التقارير','PDF وصورة وExcel لكل أقسام البرنامج'):''}${can('summary')?row('#reports','i-chart','ملخص الشهر','المبيعات والفروع وطرق الدفع','data-rpt="sm_m"'):''}${can('wallet')&&myBranches().filter(b=>salesBranches(S).includes(b)).length>1?row('#reports','i-wallet','التقرير الشامل لكل الفروع','كل طريقة دفع ووين صُرف مبلغها','data-rpt="w_all"'):''}${can('spend')?row('#reports','i-spend','تقرير المصروفات','كل البطاقات','data-rpt="sp_all"'):''}${can('report')?row('#report','i-rp','التقرير المالي','الإيرادات والمدفوعات والصافي'):''}${can('vat')?row('#vat','i-tax','الضريبة','الإقرار والمشتريات الخاضعة'):''}${can('archive')?row('#archive','i-arch','أرشيف الشهور','إقفال الشهر وتقاريره'):''}</div>
   ${fullHome()&&!ALLF&&can('daily')?`<div class="mgrp"><h4>الإيرادات</h4>${row('#daily','i-ex','اليومية','إدخال ومراجعة يوميات الفروع')}</div>`:''}
   ${!isAdmin()&&can('companies')?`<div class="mgrp"><h4>المستودع</h4>${row('#companies','i-db','الشركات','أضف الشركات ومعلوماتها: الرقم الضريبي ونوع التوريد')}${row('#invoices','i-files','فواتير الشركات','فواتيرك وحالتها')}</div>`:''}
@@ -4092,7 +4045,7 @@ const TABS=[
  {k:'boxes',l:'الصناديق',ic:'i-fund',groups:[['',[['boxes','الصناديق']]]]},
  {k:'pay',l:'المدفوعات',ic:'i-db',groups:[['يومية',[['brexp','مصروفات الفروع'],['warehouse','المستودع'],['whin','التحويلات']]],['الشركات',[['debts','فواتير وسداد']]],['شهرية',[['payroll','الرواتب'],['staff','الموظفين'],['expenses','ثابتة وغيرها'],['funds','الصناديق']]]]},
  {k:'nums',l:'الملخص',ic:'i-rp',groups:[['',[['home','الملخص'],['mywallet','محفظتي'],['invoices','فواتير الشركات']]]]},
- {k:'more',l:'المزيد',ic:'i-menu',groups:[['',[['more','المزيد'],['docs','الوثائق'],['setup','الإعدادات'],['reports','كل التقارير'],['report','التقرير المالي'],['vat','الضريبة'],['archive','الأرشيف'],['companies','الشركات'],['fixedexp','المصروفات الثابتة'],['salaries','الموظفين والرواتب'],['cars','السيارات'],['help','الشرح'],['tax','ضريبة القيمة المضافة']]]]}];
+ {k:'more',l:'المزيد',ic:'i-menu',groups:[['',[['more','المزيد'],['docs','الوثائق'],['setup','الإعدادات'],['reports','كل التقارير'],['report','التقرير المالي'],['vat','الضريبة'],['archive','الأرشيف'],['companies','الشركات'],['fixedexp','المصروفات الثابتة'],['salaries','الموظفين والرواتب'],['cars','السيارات'],['tax','ضريبة القيمة المضافة']]]]}];
 const tabKids=t=>t.groups.map(([g,k])=>[g,k.filter(c=>can(c[0]))]).filter(x=>x[1].length);
 const tabOf=v=>TABS.find(t=>t.groups.some(g=>g[1].some(c=>c[0]===v)))||TABS[0];
 const tabFirst=t=>{const g=tabKids(t);return g.length?g[0][1][0][0]:null};
