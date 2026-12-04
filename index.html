@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="4f006aa332"><meta name="roshan-ver" content="1.0.32"><meta name="roshan-built" content="2026-12-05 00:20"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="82e3f97ce6"><meta name="roshan-ver" content="1.0.33"><meta name="roshan-built" content="2026-12-05 01:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2300,7 +2300,9 @@ V.setup=()=>{
   if(t==='backup')body=`<div class="card"><header><h3>التصدير والنسخ الاحتياطي</h3></header><div class="bd" style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn pri" data-act="xlsx"><svg class="i"><use href="#i-dl"/></svg>تصدير Excel كامل</button><button class="btn" data-act="json">نسخة احتياطية JSON</button>
     <label class="btn">استرجاع نسخة JSON<input type="file" id="imp" accept=".json" hidden></label></div>
-    <p class="sp" style="margin:0 18px 16px">الاسترجاع يستبدل كل بيانات البرنامج (عدا الحسابات) بمحتوى الملف.</p></div>`;
+    <p class="sp" style="margin:0 18px 16px">الاسترجاع يستبدل كل بيانات البرنامج (عدا الحسابات) بمحتوى الملف.</p></div>
+    <div class="card"><header><h3>استيراد الموظفين والتصاريح (دمج)</h3></header><div class="bd" style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn pri">اختر ملف الاستيراد<input type="file" id="impMerge" accept=".json,application/json" hidden></label></div>
+    <p class="sp" style="margin:0 18px 16px">يضيف الموظفين والتصاريح من الملف <b>بدون ما يمسح شي</b>: الموظف الموجود بنفس الاسم تتحدث بياناته، والتصريح المكرر (نفس النوع والفرع والرقم) يتجاهله.</p></div>`;
   if(t==='security'&&FB_ON)body=`<div class="card"><header><h3>استعادة الحساب</h3></header><div class="bd sp">في نسختك ما فيه مفتاح استعادة. لو نسيت كلمة المرور: اضغط «نسيت كلمة المرور؟» في شاشة الدخول ويوصلك رابط على إيميلك — بشرط تربط الإيميل أول من <b>المزيد ← إيميل الاسترجاع</b>.<br><br>كلمات مرور الموظفين تغيّرها أنت من <b>المستخدمون والصلاحيات ← تعديل</b>.</div></div>`;
   else if(t==='security')body=`<div class="card"><header><h3>مفتاح استعادة الأدمن</h3></header><div class="bd"><p class="sp">أنشئ مفتاحاً جديداً إذا ضاع القديم. المفتاح القديم يتوقف عن العمل فوراً.</p>
     <button class="btn" data-act="newKey">إنشاء مفتاح استعادة جديد</button><div id="newKeyOut"></div></div></div>
@@ -2409,6 +2411,23 @@ function actSheet(uid){const u=USERS.find(x=>x.uid===uid)||{};const s=((ACT_ALL&
    <button type="button" class="btn" id="alc" style="width:100%;margin-top:12px">إغلاق</button></div></div>`;
   const c=()=>$('#ovl').innerHTML='';$('#alc').onclick=c;$('#ov').onclick=e=>{if(e.target.id==='ov')c()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ulog]');if(b){e.stopPropagation();e.preventDefault();actSheet(b.dataset.ulog)}},true);
+
+/* ===== merge import: staff + permits from a file, never deletes anything ===== */
+const nmKey=x=>String(x||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ');
+function importMerge(d){A.staff=A.staff||[];A.permits=A.permits||[];let sa=0,su=0,pa=0,ps=0;const lists=A.lists=A.lists||{};
+  const addL=(k,v)=>{if(!v)return;lists[k]=lists[k]||[];if(!lists[k].includes(v))lists[k].push(v)};
+  (d.staff||[]).forEach(x=>{if(!x||!x.name)return;const e=A.staff.find(s=>nmKey(s.name)===nmKey(x.name));
+    const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null&&k!=='m'));
+    if(e){Object.assign(e,clean);if(x.m){e.m=e.m||{};Object.entries(x.m).forEach(([ym,v])=>e.m[ym]={...(e.m[ym]||{}),...v})}su++}
+    else{A.staff.push({id:uid('st'),payDay:'28',status:'active',...clean,m:x.m||{}});sa++}
+    addL('jobTitles',x.title);addL('nationalities',x.nationality);addL('branches',x.branch)});
+  (d.permits||[]).forEach(x=>{if(!x||!x.type)return;const k=p=>[nmKey(p.type),nmKey(p.entity),String(p.number||'').trim()].join('|');
+    if(A.permits.some(p=>k(p)===k(x))){ps++;return}A.permits.push({id:uid('pm'),type:x.type,entity:x.entity||'',number:x.number||'',start:x.start||'',end:x.end||''});pa++;addL('branches',x.entity);addL('permitTypes',x.type)});
+  audit('استيراد','الموظفين والتصاريح',`موظفين +${sa} / تحديث ${su} · تصاريح +${pa} / مكرر ${ps}`);
+  commit(`تم الاستيراد: ${sa} موظف جديد، ${su} تحديث، ${pa} تصريح${ps?' ('+ps+' مكرر تجاهلته)':''}`,'staff','permits','meta');return {sa,su,pa,ps}}
+document.addEventListener('change',e=>{if(e.target.id!=='impMerge')return;if(!isAdmin())return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||(!d.staff&&!d.permits))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length;
+    if(!confirm(`الملف فيه ${n} موظف و${m} تصريح. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast('الملف غير صالح')}e.target.value=''};rd.readAsText(f)},true);
 
 /* ---------- export ---------- */
 let dlNS=null;
