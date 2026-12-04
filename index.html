@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="42e5b355aa"><meta name="roshan-ver" content="1.0.31"><meta name="roshan-built" content="2026-12-04 23:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="4f006aa332"><meta name="roshan-ver" content="1.0.32"><meta name="roshan-built" content="2026-12-05 00:20"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2391,11 +2391,18 @@ function passForm(){
 let ACT_ALL=null;
 const actT=s=>{const d=new Date(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const actDur=(a,b)=>{const m=Math.max(0,Math.round((new Date(b)-new Date(a))/60000));return m<60?m+' د':Math.floor(m/60)+' س '+(m%60)+' د'};
-function actLine(uid){const v=ACT_ALL&&ACT_ALL[uid];const s=v&&v.s||[];if(!s.length)return '<em class="uoff">ما سجّل دخول بعد التحديث</em>';const c=s[s.length-1];
+function actLine(uid){if(ACT_ALL&&ACT_ALL.__err)return `<em class="uoff">تعذّر تحميل السجل (${esc(ACT_ALL.__err)})</em>`;const v=ACT_ALL&&ACT_ALL[uid];const s=v&&v.s||[];if(!s.length)return '<em class="uoff">ما سجّل دخول بعد التحديث</em>';const c=s[s.length-1];
   const on=!c.o&&!c.x&&Date.now()-new Date(c.l)<5*60000;
   return on?`<em class="uon">● متصل الحين — من ${actT(c.i)}</em>`:`<em class="uoff">آخر دخول ${actT(c.i)} · ${c.o?'خرج '+actT(c.o):'آخر ظهور '+actT(c.l)}</em>`}
-async function actFill(){if(!FB_ON||!isAdmin()||!document.querySelector('[data-uact]'))return;ACT_ALL=await actAll()||{};
-  document.querySelectorAll('[data-uact]').forEach(e=>{const id=e.dataset.uact;e.innerHTML=id?actLine(id)+` <button type="button" class="ulog" data-ulog="${esc(id)}">السجل ‹</button>`:''})}
+let ACT_AT=0,ACT_BUSY=false;
+function actPaint(){document.querySelectorAll('[data-uact]').forEach(e=>{if(e.dataset.done==='1')return;const id=e.dataset.uact;e.dataset.done='1';e.innerHTML=id?actLine(id)+` <button type="button" class="ulog" data-ulog="${esc(id)}">السجل ‹</button>`:''})}
+async function actFill(){if(!FB_ON||!isAdmin()||!document.querySelector('[data-uact]'))return;
+  if(ACT_ALL)actPaint();
+  if(ACT_BUSY||(ACT_ALL&&Date.now()-ACT_AT<30000))return;ACT_BUSY=true;
+  try{const v=await Promise.race([actAll(),new Promise(r=>setTimeout(()=>r(null),8000))]);if(v){ACT_ALL=v;ACT_AT=v.__err?0:Date.now()}else if(!ACT_ALL)ACT_ALL={__err:'لا يوجد اتصال'}}finally{ACT_BUSY=false}
+  document.querySelectorAll('[data-uact]').forEach(e=>e.dataset.done='');actPaint()}
+/* the users list can be redrawn by live updates: paint it again whenever it appears */
+new MutationObserver(()=>{if(document.querySelector('[data-uact]:not([data-done="1"])'))actFill()}).observe(document.getElementById('view')||document.body,{childList:true,subtree:true});
 function actSheet(uid){const u=USERS.find(x=>x.uid===uid)||{};const s=((ACT_ALL&&ACT_ALL[uid]&&ACT_ALL[uid].s)||[]).slice().reverse();
   $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog"><div class="grab"></div><h3 style="margin:0 0 4px">سجل الدخول والخروج — ${esc(u.name||'')}</h3><small style="color:var(--mute)">آخر ${s.length} جلسة · يشوفه المدير فقط</small>
    <div class="alog">${s.map(x=>{const end=x.o||x.l;return `<div class="alr"><div><b>${actT(x.i)}</b><small>${esc(x.d||'')}</small></div><div><span>دخول ${actT(x.i).split(' · ')[1]}</span><span>${x.o?'خروج '+actT(x.o).split(' · ')[1]:'آخر ظهور '+actT(x.l).split(' · ')[1]}</span><em>${actDur(x.i,end)}</em></div></div>`}).join('')||'<div class="empty">ما فيه سجل بعد</div>'}</div>
@@ -3748,7 +3755,7 @@ function actPut(){if(!ACT)return Promise.resolve();return ACT.ref.set({u:ACT.u,n
 function actSeen(){if(!ACT||!ACT.s.length)return;const c=ACT.s[ACT.s.length-1];if(c.o)return;c.l=new Date().toISOString();actPut()}
 async function actEnd(){if(!ACT||!ACT.s.length)return;clearInterval(ACT_T);const c=ACT.s[ACT.s.length-1];c.o=c.l=new Date().toISOString();await Promise.race([actPut(),new Promise(r=>setTimeout(r,2500))]);ACT=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)actSeen();else if(ACT)actSeen()});addEventListener('pagehide',()=>actSeen());
-async function actAll(){if(!FB_ON||!isAdmin())return null;try{const q=await DB.collection('act').get();const o={};q.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return null}}
+async function actAll(){if(!FB_ON||!isAdmin())return null;try{const q=await DB.collection('act').get();const o={};q.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return {__err:(e&&e.code)||'error'}}}
 function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;actStart();const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
   ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});
   if(sessUnsub)sessUnsub();sessUnsub=ref.onSnapshot(d=>{const v=d.data()||{};if(v.sid&&v.sid!==SESS_ID)sessWarn(v,ref)},()=>{})}
