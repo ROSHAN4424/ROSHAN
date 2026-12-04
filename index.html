@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="c74e8ec7c7"><meta name="roshan-ver" content="1.0.20"><meta name="roshan-built" content="2026-12-04 12:55"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="e397e9961e"><meta name="roshan-ver" content="1.0.21"><meta name="roshan-built" content="2026-12-04 13:13"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2526,7 +2526,7 @@ PDF.staff=()=>{const st={active:'على رأس العمل',leave:'إجازة',in
    ptable([{h:'الموظف',v:r=>r.name},{h:'المسمى',v:r=>r.title||''},{h:'الجنسية',v:r=>r.nationality||''},{h:'الفرع',v:r=>r.branch||''},{h:'الراتب',v:r=>Number(r.basic)||0,n:1},{h:'يوم الاستحقاق',v:r=>r.payDay||''},{h:'الحالة',v:r=>st[stStatus(r)]||''},{h:'الجوال',v:r=>r.phone||''}],rows)+pfoot()}};
 
 /* ================= export sheet: choose format → progress → preview + share/save ================= */
-const XP_NAME={tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
+const XP_NAME={invoices:'فواتير الشركات',tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
 function exportSheet(kind){const rgT=kind==='summary'?'sm':['wallet','spend','boxes'].includes(kind)?'g':'';
   const nm=(kind==='debts'&&tabState.cred)?'كشف حساب '+tabState.cred:kind==='wallet'?(tabState.wBr==='__all'?'التقرير الشامل لكل الفروع':tabState.wBr?'محفظة فرع '+tabState.wBr:'محافظ الفروع مجمّعة'):kind==='spend'?(tabState.sp?(POTS.find(p=>p[0]===tabState.sp)||[])[1]:'المصروفات'):kind==='boxes'?(tabState.bx&&bxOf(tabState.bx)?bxOf(tabState.bx)[1]:'الصناديق'):(XP_NAME[kind]||'التقرير');const xl=kind==='tax'?'tax':kind==='vat'?'vat':kind==='wallet'?'wallet':kind==='spend'?'spend':'all';
   const opt=(f,ic,t,d)=>`<button type="button" class="xpo" data-xpf="${f}"><span class="xpi ${f}">${ic}</span><span><b>${t}</b><small>${d}</small></span><em>‹</em></button>`;
@@ -2538,7 +2538,7 @@ function exportSheet(kind){const rgT=kind==='summary'?'sm':['wallet','spend','bo
    ${opt('xlsx','XLS',xl==='vat'?'Excel الضريبة':'Excel','جداول قابلة للتعديل'+(xl==='vat'?' — الفواتير والإقرار':xl==='tax'?' — الإقرار والإيرادات والمشتريات':xl==='wallet'?' — الإيرادات يوم بيوم لكل مصدر':xl==='spend'?' — كل جداول البطاقة':' — كل بيانات الشهر'))}
   </div></div>`;
   $('#ov').onclick=async e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}if(e.target.closest('[data-xprg]')){rgOpen(rgT,()=>exportSheet(kind));return}const b=e.target.closest('[data-xpf]');if(!b)return;const f=b.dataset.xpf;
-    if(f==='xlsx'){$('#ovl').innerHTML='';return xl==='vat'?exportVatXlsx():xl==='tax'?exportTaxXlsx():xl==='wallet'?exportWalletXlsx():xl==='spend'?exportSpendXlsx():exportXlsx()}
+    if(f==='xlsx'){$('#ovl').innerHTML='';return xl==='vat'?exportVatXlsx():xl==='tax'?exportTaxXlsx():xl==='wallet'?exportWalletXlsx():xl==='spend'?exportSpendXlsx():PDF[kind]&&kind!=='daily'?exportCardXlsx(kind,nm):exportXlsx()}
     xpProgress(nm,f);const r=await exportPdf(kind,f==='img',true);if(!r){$('#ovl').innerHTML='';return}xpResult(r,f)};
 }
 function xpProgress(nm,f){$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet xps" role="dialog" aria-label="جارٍ التجهيز" aria-busy="true"><div class="grab"></div>
@@ -2557,6 +2557,18 @@ function xpResult(r,f){const kb=r.blob.size/1024,sz=kb>1024?fm(kb/1024,1)+' MB':
     if(a.dataset.xpa==='save'){await saveFile(r.fn,r.blob);return}
     if(a.dataset.xpa==='open'){const u=URL.createObjectURL(r.blob);const w=window.open(u,'_blank');if(!w)await saveFile(r.fn,r.blob);setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 }
+
+/* any card without its own Excel: build the workbook from the card's own report tables (one sheet per table) */
+async function exportCardXlsx(kind,nm){let d=null;try{d=PDF[kind]()}catch(e){}if(!d||!d.html)return exportXlsx();try{await loadXLSX()}catch(e){toast('تعذّر تحميل مكتبة Excel');return}
+  const box=document.createElement('div');box.innerHTML=d.html;const wb=XLSX.utils.book_new();const used={};
+  const num=t=>{const x=String(t).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/,/g,'').replace(/ر\.س/g,'').trim();return /^-?\d+(\.\d+)?$/.test(x)?Number(x):t};
+  const kp=[...box.querySelectorAll('.pk > div, .pk > span, .kp > div')].map(e=>[...e.children].map(c=>c.textContent.trim())).filter(a=>a.length>=2);
+  if(kp.length){const ws=XLSX.utils.aoa_to_sheet([['البند','القيمة'],...kp.map(a=>[a[0],num(a[1])])]);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,'الملخص');used['الملخص']=1}
+  box.querySelectorAll('table').forEach((t,i)=>{let h=t.previousElementSibling;while(h&&!/^H[1-4]$/.test(h.tagName))h=h.previousElementSibling;
+    let n=(h?h.textContent.trim():(i?'التفاصيل '+(i+1):'التفاصيل')).replace(/[\\/?*\[\]:]/g,' ').slice(0,28)||('جدول '+(i+1));while(used[n])n=n.slice(0,26)+' '+(++used[n]);used[n]=1;
+    const rows=[...t.rows].map(r=>[...r.cells].map(c=>num(c.textContent.trim())));const ws=XLSX.utils.aoa_to_sheet(rows);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,n)});
+  if(!wb.SheetNames.length)return exportXlsx();
+  const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});saveFile(`روشان-${String(nm||XP_NAME[kind]||kind).replace(/\s+/g,'-')}-${VM}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 
 /* ================= المحفظة المالية: one revenue wallet per sales branch ================= */
 const WSRC=()=>[['cash','النقد','💵'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'البنك '+diffLabel('bank:'+b),'🏦']),['mada','مدى','💳'],['madaDriver','مدى سايق','🛵']];
@@ -4234,7 +4246,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 
 }
 </script>
