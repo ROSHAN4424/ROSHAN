@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="070c7337d0"><meta name="roshan-ver" content="1.0.17"><meta name="roshan-built" content="2026-12-04 12:12"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="a6c2470695"><meta name="roshan-ver" content="1.0.18"><meta name="roshan-built" content="2026-12-04 12:24"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2597,7 +2597,7 @@ async function exportWalletXlsx(){try{await loadXLSX()}catch(e){toast('تعذّ�
 
 /* ===== محفظتي: what the data-entry employee is holding ===== */
 function myWalletData(){const me=ME.username;const mine=A.days.filter(r=>r.by===me&&String(r.date||'').startsWith(VM));
-  const held=mine.filter(r=>!r.received&&dayRem(r)>0),req=held.filter(r=>r.recvReq),done=A.days.filter(r=>r.handedBy===me&&r.received&&String(r.date||'').startsWith(VM));
+  const held=mine.filter(r=>!r.received&&dayRem(r)>0),req=held.filter(r=>r.recvReq),done=A.days.filter(r=>(r.handedBy===me||(!r.handedBy&&r.by===me))&&r.received&&String(r.date||'').startsWith(VM));
   const by={};held.forEach(r=>{by[r.branch]=(by[r.branch]||0)+dayRem(r)});return {held,req,done,by,tot:held.reduce((a,r)=>a+dayRem(r),0),gave:done.reduce((a,r)=>a+(r.recvAmt!=null?+r.recvAmt:dayRem(r)),0)}}
 const isCustody=()=>can('spend')&&!can('daily');
 function myWalletCard(){if(isCustody())return custodyCard();const w=myWalletData();return `<a class="wcard wme" href="#mywallet"><div class="wtop"><span>محفظتي</span><span class="wic2">👛</span></div>
@@ -3786,10 +3786,14 @@ function pendingCash(){
     const o=out[r.branch]||(out[r.branch]={n:0,sum:0,oldest:r.date});o.n++;o.sum+=rem;if(r.date<o.oldest)o.oldest=r.date}
   return out;
 }
+/* bulk receive: money held by another employee needs his approval first (request), unless he already handed it */
+function recvOrReq(r){const a=dayRem(r),now=new Date().toISOString();if(r.by&&r.by!==ME.username&&!r.handedBy){if(r.recvReq)return 'q';r.recvReq={by:ME.username,at:now,amt:a,note:null};return 'q'}
+  Object.assign(r,{received:true,receivedBy:ME.username,receivedAt:now,recvAmt:a});return 'r'}
+const recvMsg=(n,q)=>[n?`تم استلام ${n} يومية`:'',q?`انرسل ${q} طلب استلام للموظف — ينتظر موافقته`:''].filter(Boolean).join(' · ');
 function receiveAll(branch){
   if(!canConfirmRecv(VM)){toast('تأكيد الاستلام لمسؤول الشهر أو المدير');return}if(!guard())return;const lim=todayIso();let n=0;
-  for(const r of A.days){if(r.branch===branch&&String(r.date).startsWith(VM)&&!r.received&&r.date<=lim){r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++}}
-  if(!n){toast('لا توجد مبالغ معلّقة');return}audit('استلام','اليومية',`${branch} — ${n} يوم — ${mName()}`);commit(`تم استلام ${n} يومية`,'days');
+  let q=0;for(const r of A.days){if(r.branch===branch&&String(r.date).startsWith(VM)&&!r.received&&r.date<=lim){recvOrReq(r)==='q'?q++:n++}}
+  if(!n&&!q){toast('لا توجد مبالغ معلّقة');return}audit('استلام','اليومية',`${branch} — ${n} يوم${q?' · '+q+' طلب':''} — ${mName()}`);commit(recvMsg(n,q),'days');
 }
 function copyPayroll(){
   if(!guard())return;const prev=shiftYm(VM,-1);const src=A.payroll.filter(p=>p.month===prev);if(!src.length){toast('ما فيه رواتب في '+ymName(prev));return}
@@ -3888,8 +3892,8 @@ function recvSheet(){
   </div></div>`;
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}
     const one=e.target.closest('[data-rone]');if(one){const r=A.days.find(x=>x.id===one.dataset.rone);if(!r)return;$('#ovl').innerHTML='';recvConfirm(r,()=>setTimeout(recvSheet,50));return}
-    const all=e.target.closest('[data-rall]');if(all){if(!all.dataset.c){all.dataset.c=1;all.textContent='تأكيد؟';return}if(!guard())return;const b=all.dataset.rall;let n=0,s=0;for(const r of A.days){if(r.branch===b&&!r.received&&String(r.date)<=todayIso()&&dayRem(r)>0){if(!canConfirmRecv(String(r.date).slice(0,7)))continue;r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++;s+=dayRem(r)}}
-      if(n){audit('استلام','اليومية',`${b} — ${n} يوم — ${fm(s)} ر.س`);commit(`تم استلام ${n} يومية`,'days')}recvSheet()}};
+    const all=e.target.closest('[data-rall]');if(all){if(!all.dataset.c){all.dataset.c=1;all.textContent='تأكيد؟';return}if(!guard())return;const b=all.dataset.rall;let n=0,q=0,s=0;for(const r of A.days){if(r.branch===b&&!r.received&&String(r.date)<=todayIso()&&dayRem(r)>0){if(!canConfirmRecv(String(r.date).slice(0,7)))continue;s+=dayRem(r);recvOrReq(r)==='q'?q++:n++}}
+      if(n||q){audit('استلام','اليومية',`${b} — ${n} يوم${q?' · '+q+' طلب':''} — ${fm(s)} ر.س`);commit(recvMsg(n,q),'days')}recvSheet()}};
 }
 function walletSheet(){
   const ps=Object.entries(partnerOwed()).sort((a,b)=>b[1]-a[1]);const pt=ps.reduce((a,x)=>a+x[1],0);
