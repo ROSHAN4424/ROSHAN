@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="bf60cce43b"><meta name="roshan-ver" content="1.0.26"><meta name="roshan-built" content="2026-12-04 16:15"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="0eeb055747"><meta name="roshan-ver" content="1.0.27"><meta name="roshan-built" content="2026-12-04 18:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1149,6 +1149,8 @@ const sj=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(sj).join(',')+']'
 let DUP_DROP=[];const EDITING={};
 /* save that never wipes another user's changes: 3-way merge (last synced ↔ mine ↔ server) inside a transaction */
 async function safeSet(id,body){const ref=DB.doc('kv/'+id);
+  /* offline: a transaction cannot run — queue a plain write in the offline cache instead (it syncs by itself when the internet is back) */
+  if(navigator.onLine===false){ref.set(body).catch(()=>{});setSync('محفوظ على الجهاز — يرسل لما يرجع الإنترنت','busy');return body}
   if(!Array.isArray(body.rows)||!body.rows.every(r=>r&&r.id)){await ref.set(body);return body}
   let base0=[];try{base0=(JSON.parse(lastSent[id]||'{}').rows)||[]}catch(e){}
   const base=new Map(base0.map(r=>[r.id,sj(r)]));
@@ -1169,10 +1171,10 @@ async function flush(){
       const docs=docsFor(k);
       for(const id in docs){const body=docs[id],js=JSON.stringify(body);if(lastSent[id]===js)continue;
         setSync('جارٍ الحفظ…','busy');
-        try{const nb=await safeSet(id,body);lastSent[id]=JSON.stringify(nb)}
+        try{let nb;try{nb=await safeSet(id,body)}catch(e0){if(e0&&(e0.code==='unavailable'||e0.code==='failed-precondition')&&!navigator.onLine){DB.doc('kv/'+id).set(body).catch(()=>{});nb=body}else throw e0}lastSent[id]=JSON.stringify(nb)}
         catch(e){const c=e&&e.code;if(c==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*700));dirty.add(k);break}
           setSync(c==='quota_exceeded'?'المساحة ممتلئة — راجع المدير':c==='permission-denied'?'تعذّر الحفظ — ليس لديك صلاحية كتابة':'تعذّر الحفظ ('+(c||'خطأ')+')','err');toast('تعذّر الحفظ: '+(c==='permission-denied'?'ما عندك صلاحية':c==='invalid-argument'?'البيانات كبيرة':(c||'خطأ')));return}}}
-    setSync('تم الحفظ ✓','ok');if(DUP_DROP.length){const x=DUP_DROP[0];DUP_DROP=[];toast(`يومية فرع ${x.branch} — ${x.date} أدخلها ${nameOf(x.by)} قبلك، فما انحفظت نسختك`,6000)}
+    setSync(navigator.onLine===false?'محفوظ على الجهاز — يرسل لما يرجع الإنترنت':'تم الحفظ ✓',navigator.onLine===false?'busy':'ok');if(DUP_DROP.length){const x=DUP_DROP[0];DUP_DROP=[];toast(`يومية فرع ${x.branch} — ${x.date} أدخلها ${nameOf(x.by)} قبلك، فما انحفظت نسختك`,6000)}
   }finally{flushing=false}
 }
 function commit(msg,...keys){
@@ -3674,7 +3676,8 @@ function fbEmailForm(){
 }
 
 /* ===== auto-update: GitHub Pages / home-screen copies can be stale — check for a newer build ===== */
-const BUILD=(document.querySelector('meta[name=roshan-build]')||{}).content||'';let updShown=false;
+const BUILD=(document.querySelector('meta[name=roshan-build]')||{}).content||'';
+if(BUILD&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let updShown=false;
 /* forced update: a newer build blocks the app until it reloads, so everyone works on the same version */
 let UPD_NEW=null;
 async function checkUpdate(){if(!BUILD||!FB_ON||updShown)return;
