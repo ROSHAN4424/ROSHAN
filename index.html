@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="08e5484ea4"><meta name="roshan-ver" content="1.0.9"><meta name="roshan-built" content="2026-12-04 09:44"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="9db8d905a0"><meta name="roshan-ver" content="1.0.10"><meta name="roshan-built" content="2026-12-04 10:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2023,7 +2023,7 @@ function entryHome(){if(typeof isCustody==='function'&&isCustody())return custod
    ${hub.length?`<section class="eh"><h3>أقسامك</h3><div class="ehub">${hub.map(([k,n,ic])=>`<a href="#${k}"><svg class="i"><use href="#${ic}"/></svg><span>${n}</span></a>`).join('')}</div></section>`:''}`;
 }
 /* ================= follow-up center (bell): alerts · cash receipts · partner debts ================= */
-function followCounts(){const rc=A.days.filter(r=>!r.received&&myBranches().includes(r.branch)&&String(r.date)<todayIso()&&dayRem(r)>0).length;const pd=can('pdebts')||isAdmin()?Object.keys(partnerOwed()).length:0;return {rc,pd}}
+function followCounts(){const rc=A.days.filter(r=>!r.received&&myBranches().includes(r.branch)&&String(r.date)<=todayIso()&&dayRem(r)>0).length;const pd=can('pdebts')||isAdmin()?Object.keys(partnerOwed()).length:0;return {rc,pd}}
 function followSheet(tab){
   const c=followCounts(),al=alertsList();
   if(tab==='rc')recvSheet();else if(tab==='pd')walletSheet();
@@ -3651,7 +3651,7 @@ function pendingCash(){
 }
 function receiveAll(branch){
   if(!canConfirmRecv(VM)){toast('تأكيد الاستلام لمسؤول الشهر أو المدير');return}if(!guard())return;const lim=todayIso();let n=0;
-  for(const r of A.days){if(r.branch===branch&&String(r.date).startsWith(VM)&&!r.received&&r.date<lim){r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++}}
+  for(const r of A.days){if(r.branch===branch&&String(r.date).startsWith(VM)&&!r.received&&r.date<=lim){r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++}}
   if(!n){toast('لا توجد مبالغ معلّقة');return}audit('استلام','اليومية',`${branch} — ${n} يوم — ${mName()}`);commit(`تم استلام ${n} يومية`,'days');
 }
 function copyPayroll(){
@@ -3727,7 +3727,7 @@ V.pdebts=()=>{
   ${P.length?`<div class="pdg">${P.map(o=>`<div class="pdc"><div class="pdh"><span class="oav">${esc(o.name.trim().slice(0,2))}</span><div><b>${esc(o.name)}</b><small>${o.items.length} عملية · مسدد ${fm(o.paid)}</small></div><b class="n ${o.rem>0?'bad':o.rem<0?'over':'ok'}">${o.rem?fm(o.rem):'✓'}</b></div><div class="pdl">${o.items.sort((a,b)=>String(b.date).localeCompare(a.date)).map(item).join('')}</div></div>`).join('')}</div>`:'<div class="empty card">لا توجد ديون على الشركاء في هذا الشهر ✓</div>'}`;
 };
 function cashPending(){
-  const out={};for(const r of A.days){if(r.received||!myBranches().includes(r.branch)||String(r.date)>=todayIso())continue;
+  const out={};for(const r of A.days){if(r.received||!myBranches().includes(r.branch)||String(r.date)>todayIso())continue;
     const rem=(Number(r.cash)||0)-((Number(r.wh)||0)+(Number(r.gas)||0)+(Number(r.fuel)||0)+(Number(r.other)||0)+(Number(r.pd)||0));if(rem<=0)continue;
     const o=out[r.branch]||(out[r.branch]={n:0,sum:0,months:new Set()});o.n++;o.sum+=rem;o.months.add(String(r.date).slice(0,7))}
   return out;
@@ -3736,7 +3736,7 @@ function partnerOwed(){const by={};(A.partnerDebts||[]).filter(p=>myBranches().i
 function walletBadge(){const a=Object.values(cashPending()).reduce((s,o)=>s+o.n,0),b=Object.keys(partnerOwed()).length;const e=$('#walletN'),r=$('#recvN');if(e){e.hidden=!b;e.textContent=b}if(r){r.hidden=!a;r.textContent=a>99?'99+':a}}
 const dayRem=r0=>{const r=adjRow(r0);return (Number(r.cash)||0)-((Number(r.wh)||0)+(Number(r.gas)||0)+(Number(r.fuel)||0)+(Number(r.other)||0)+(Number(r.pd)||0));}
 function recvSheet(){
-  const pend=A.days.filter(r=>!r.received&&myBranches().includes(r.branch)&&String(r.date)<todayIso()&&dayRem(r)>0).sort((a,b)=>String(a.date).localeCompare(b.date));
+  const pend=A.days.filter(r=>!r.received&&myBranches().includes(r.branch)&&String(r.date)<=todayIso()&&dayRem(r)>0).sort((a,b)=>String(a.date).localeCompare(b.date));
   const by={};pend.forEach(r=>(by[r.branch]=by[r.branch]||[]).push(r));const tot=pend.reduce((a,r)=>a+dayRem(r),0);
   const recent=A.days.filter(r=>r.received&&r.receivedAt&&myBranches().includes(r.branch)).sort((a,b)=>String(b.receivedAt).localeCompare(a.receivedAt)).slice(0,5);
   const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};const cc=r=>canConfirmRecv(String(r.date).slice(0,7));const ow=monthOwner(VM);
@@ -3749,7 +3749,7 @@ function recvSheet(){
   </div></div>`;
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}
     const one=e.target.closest('[data-rone]');if(one){const r=A.days.find(x=>x.id===one.dataset.rone);if(!r)return;$('#ovl').innerHTML='';recvConfirm(r,()=>setTimeout(recvSheet,50));return}
-    const all=e.target.closest('[data-rall]');if(all){if(!all.dataset.c){all.dataset.c=1;all.textContent='تأكيد؟';return}if(!guard())return;const b=all.dataset.rall;let n=0,s=0;for(const r of A.days){if(r.branch===b&&!r.received&&String(r.date)<todayIso()&&dayRem(r)>0){if(!canConfirmRecv(String(r.date).slice(0,7)))continue;r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++;s+=dayRem(r)}}
+    const all=e.target.closest('[data-rall]');if(all){if(!all.dataset.c){all.dataset.c=1;all.textContent='تأكيد؟';return}if(!guard())return;const b=all.dataset.rall;let n=0,s=0;for(const r of A.days){if(r.branch===b&&!r.received&&String(r.date)<=todayIso()&&dayRem(r)>0){if(!canConfirmRecv(String(r.date).slice(0,7)))continue;r.received=true;r.receivedBy=ME.username;r.receivedAt=new Date().toISOString();r.recvAmt=dayRem(r);n++;s+=dayRem(r)}}
       if(n){audit('استلام','اليومية',`${b} — ${n} يوم — ${fm(s)} ر.س`);commit(`تم استلام ${n} يومية`,'days')}recvSheet()}};
 }
 function walletSheet(){
@@ -3869,7 +3869,7 @@ function alertsList(){
   const out=[];
   /* cash still not received (slips older than today) */
   {const td=todayIso(),bs=myBranches(),me=String((ME||{}).username||'').toLowerCase();
-   const open=A.days.filter(r=>bs.includes(r.branch)&&!r.received&&String(r.date)<td&&dayRem(r)>0&&(fullHome()||String(r.by||'').toLowerCase()===me));
+   const open=A.days.filter(r=>bs.includes(r.branch)&&!r.received&&String(r.date)<=td&&dayRem(r)>0&&(fullHome()||String(r.by||'').toLowerCase()===me));
    if(open.length){const by={};open.forEach(r=>by[r.branch]=(by[r.branch]||0)+dayRem(r));const tot=open.reduce((a,r)=>a+dayRem(r),0);const old=open.map(r=>r.date).sort()[0];
      out.unshift({bad:true,t:(fullHome()?'مبالغ غير مستلمة':'مبالغ عندك ما سلّمتها')+' — '+fm(tot)+' ر.س',s:Object.entries(by).map(([b,v])=>b+' '+fm(v)).join(' · ')+' · '+open.length+' يومية من '+dayLbl(old),h:fullHome()?'wallet':'mywallet'})}}
   S.creditors.map(c=>creditor(S,c)).filter(c=>c.status==='متأخر'||c.status==='قريب الاستحقاق').forEach(c=>out.push({bad:c.status==='متأخر',t:c.name,s:`${c.status} · متبقٍ ${fm(c.left)} ر.س`,h:'debts'}));
