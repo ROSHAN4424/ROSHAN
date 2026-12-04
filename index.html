@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="a407bb2895"><meta name="roshan-ver" content="75"><meta name="roshan-built" content="2026-12-04 08:00"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="a0911a58a4"><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2026-12-04 08:09"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3373,7 +3373,7 @@ async function checkUpdate(){if(!BUILD||!FB_ON||updShown)return;
     if(!m||m[1]===BUILD)return;const go=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
     if(!ME){go();return}/* not signed in yet: just reload */
     updShown=true;const d=document.createElement('div');d.className='updb';d.setAttribute('role','status');
-    const nv=(t.match(/name="roshan-ver" content="(\d+)"/)||[])[1];d.innerHTML='<span>🔄 فيه تحديث جديد'+(nv?' — الإصدار '+nv:' للبرنامج')+'</span><button type="button" class="btn sm pri">حدّث الآن</button>';d.querySelector('button').onclick=go;document.body.appendChild(d)}catch(e){}}
+    const nv=(t.match(/name="roshan-ver" content="([\d.]+)"/)||[])[1];d.innerHTML='<span>🔄 فيه تحديث جديد'+(nv?' — الإصدار '+nv:' للبرنامج')+'</span><button type="button" class="btn sm pri">حدّث الآن</button>';d.querySelector('button').onclick=go;document.body.appendChild(d)}catch(e){}}
 if(FB_ON&&BUILD){setTimeout(checkUpdate,2500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 
 /* manual "update now": check for a newer build, then reload bypassing caches */
