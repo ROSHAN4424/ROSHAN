@@ -30,11 +30,13 @@ service cloud.firestore {
     // app data
     match /kv/{doc} {
       allow read: if isMember();
-      // admins write everything; staff only write the monthly data they enter (slips, expenses, log) and their own session
+      // admin writes everything. Each staff account writes only the monthly data its job needs
+      // (the list "w" in its member record, set by the admin): entry = days, warehouse = spend, partner = what the owner allowed.
       allow write: if isAdmin() || (isMember() && (
-        doc.matches('^(days|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$')
-        || doc == 'sess_' + request.auth.uid
-        || (doc == 'companies' && mem().role == 'wh')));
+        doc == 'sess_' + request.auth.uid
+        || (doc == 'companies' && mem().role == 'wh')
+        || (mem().keys().hasAll(['w']) && doc.matches('^[A-Za-z]+[.].+$') && (doc.split('[.]')[0] in mem().w))
+        || (!mem().keys().hasAll(['w']) && doc.matches('^(days|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$'))));
     }
     // anything else: closed
     match /{path=**} {

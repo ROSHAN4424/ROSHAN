@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="ec47c0970a"><meta name="roshan-ver" content="1.0.25"><meta name="roshan-built" content="2026-12-04 15:54"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="bf60cce43b"><meta name="roshan-ver" content="1.0.26"><meta name="roshan-built" content="2026-12-04 16:15"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3646,7 +3646,14 @@ async function fbCreateMember(un,pw,role,active){
   if(alt)await DB.doc('logins/'+key).set({email,uid:id,at:new Date().toISOString()});
   return id;
 }
-async function fbSyncMember(u){if(u.uid)await DB.doc('members/'+u.uid).set({username:u.username.toLowerCase(),role:u.role,active:u.active!==false})}
+/* what each account may write in Firestore (checked by the security rules): only the data its job needs */
+function memberW(u){if(u.role==='admin')return ['*'];const w=new Set(['audit']);const pm=u.perms||[],q=u.pp||{};
+  if(u.role==='partner'){if(q.spend>=2||q.boxes>=2)w.add('spend');if(q.recv>=2)w.add('days')}
+  else if(u.role==='wh'){w.add('spend')}
+  else{w.add('days');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
+  return [...w].sort()}
+const memberDoc=u=>({username:u.username.toLowerCase(),role:u.role,active:u.active!==false,w:memberW(u)});
+async function fbSyncMember(u){if(u.uid)await DB.doc('members/'+u.uid).set(memberDoc(u))}
 async function fbChangePass(oldP,newP){
   const cu=AUTHN.currentUser;await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email,oldP));await cu.updatePassword(newP);
 }
@@ -3701,8 +3708,8 @@ async function fbCreateMemberAlt(un,pw,role,active){const sec=firebase.apps.find
   await DB.doc('members/'+id).set({username:key,role,active});await DB.doc('logins/'+key).set({email,uid:id,at:new Date().toISOString()});return id}
 /* admin: make sure every user in the list has a working member record (fixes "account not activated") */
 async function fbRepairMembers(){if(!FB_ON||!isAdmin())return;let n=0;
-  for(const u of USERS){if(!u.uid)continue;try{const d=await DB.doc('members/'+u.uid).get();const v=d.exists?d.data():null;const want={username:u.username.toLowerCase(),role:u.role,active:u.active!==false};
-    if(!v||v.role!==want.role||v.active!==want.active||v.username!==want.username){await DB.doc('members/'+u.uid).set(want);n++}}catch(e){}}
+  for(const u of USERS){if(!u.uid)continue;try{const d=await DB.doc('members/'+u.uid).get();const v=d.exists?d.data():null;const want=memberDoc(u);
+    if(!v||v.role!==want.role||v.active!==want.active||v.username!==want.username||JSON.stringify(v.w||null)!==JSON.stringify(want.w)){await DB.doc('members/'+u.uid).set(want);n++}}catch(e){}}
   if(n)console.log('repaired members',n);
   if(USERS.some(u=>u.hash||u.salt))try{await saveUsers()}catch(e){}}
 /* ===== one device per account: warn when the same user signs in elsewhere ===== */
