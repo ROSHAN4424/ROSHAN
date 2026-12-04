@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="259215a422"><meta name="roshan-ver" content="1.0.23"><meta name="roshan-built" content="2026-12-04 13:29"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="a1539a96e3"><meta name="roshan-ver" content="1.0.24"><meta name="roshan-built" content="2026-12-04 14:47"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -549,6 +549,12 @@ body{background:var(--soft2)}
 #fsRange::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--p);border:3px solid var(--card);box-shadow:0 2px 6px #0003}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden}
 .scard>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.scard h3{margin:0;font-size:17px}.scard header small{color:var(--mute);font-size:12.5px}
+.sdet{border-bottom:1px solid var(--line)}.sdet:last-child{border-bottom:0}.sdet.off{opacity:.55}.sdet>summary{list-style:none;border-bottom:0!important}.sdet>summary::-webkit-details-marker{display:none}
+.sch{color:var(--mute);font-size:20px;transition:transform .2s;flex:none}.sdet[open] .sch{transform:rotate(-90deg)}.sdet[open]>summary{background:var(--soft)}
+.sinfo{padding:4px 16px 14px;background:var(--soft)}.sinfo dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.sinfo dl>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.sinfo dt{font-size:11.5px;color:var(--mute)}.sinfo dd{margin:2px 0 0;font-weight:700;font-size:14px;overflow-wrap:anywhere}.sinfo dd a{color:var(--p)}
+.sinfo .dst{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;display:inline-block;margin-top:2px}.dst.ok{background:#e6f6ee;color:#127a4a}.dst.soon{background:#fff4dc;color:#9a6200}.dst.urg,.dst.exp{background:#fde8e8;color:#c0262d}
+.sacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sacts .btn{flex:1}
 .srows{display:grid}.srow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
 .srow:last-child{border-bottom:0}.srow.off{opacity:.55}.srow .oav{width:40px;height:40px}.sm1{flex:1;display:grid;gap:3px;min-width:0}.sm1 b{font-size:15px}.sm1 small{color:var(--mute);font-size:12.5px}
 .stags{display:flex;flex-wrap:wrap;gap:4px}.stags .tag{font-size:11px;padding:1px 8px}.sm2{font-size:17px;color:var(--p);white-space:nowrap}.sm2 small{font-size:11px;color:var(--mute)}
@@ -645,15 +651,15 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .srbar{display:flex;gap:2px;height:8px;width:100%;border-radius:99px;overflow:hidden;background:#fff}.srbar i{display:block}
 #srN{font-size:12px;color:var(--ink);opacity:.8}
 .srlist{display:grid;gap:8px;margin-bottom:12px}
-.srtot,.srlist{grid-column:1/-1}.srow.over{--c:#e5484d!important}.srow.over small{color:var(--bad)!important;font-weight:700}.srpay label small{color:var(--p);font-weight:700}.srpay .srlist{margin:4px 0 0}.sric.sm{width:32px;height:32px;font-size:15px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff)}.n.bad{color:var(--bad)}.srow{display:grid!important;grid-template-columns:1fr!important;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
-.srow.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}
+.srtot,.srlist{grid-column:1/-1}.srlist .srow.over{--c:#e5484d!important}.srlist .srow.over small{color:var(--bad)!important;font-weight:700}.srpay label small{color:var(--p);font-weight:700}.srpay .srlist{margin:4px 0 0}.sric.sm{width:32px;height:32px;font-size:15px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff)}.n.bad{color:var(--bad)}.srlist .srow{display:grid!important;grid-template-columns:1fr!important;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.srlist .srow.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}
 .srhit{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:none;font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer}
 .sric{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c) 14%,#fff);flex:none}
 .srl{display:grid;gap:1px;flex:1}.srl b{font-size:14.5px}.srl small{font-size:11.5px;color:var(--mute)}
 .srck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;font-size:13px;font-weight:800;flex:none}
-.srow.on .srck{background:var(--c);border-color:var(--c);color:#fff}
-.srow input{display:none;width:auto!important;margin:0 12px 12px;font-size:20px;font-weight:700;text-align:center;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-family:var(--ff)}
-.srow.on input{display:block}
+.srlist .srow.on .srck{background:var(--c);border-color:var(--c);color:#fff}
+.srlist .srow input{display:none;width:auto!important;margin:0 12px 12px;font-size:20px;font-weight:700;text-align:center;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-family:var(--ff)}
+.srlist .srow.on input{display:block}
 .smhd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 0 12px}.smhd h2{margin:2px 0 0;font-size:24px}.smhd small{color:var(--mute);font-size:12.5px}
 .smctl{display:grid;gap:10px;margin-bottom:14px}
 .smseg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
@@ -2232,6 +2238,12 @@ function expSettings(){
    ${itemRows('warehouseItems',wAmt,wCnt,'مورد أو محل جديد…','🏪')}</div>
   <div class="ccgrid">${chipCard('otherNotes')}</div>`;
 }
+const sdi=(k,v,c)=>v==null||v===''?'':`<div><dt>${esc(k)}</dt><dd class="${c||''}">${v}</dd></div>`;
+function staffInfo(s){const st={active:'على رأس العمل',leave:'إجازة',inactive:'غير نشط'}[stStatus(s)];const dd=d=>{if(!d)return '';const x=docStatus(d);return esc(d)+` <em class="dst ${x.lvl}">${x.st}${x.days!=null&&x.days>=0?' · '+x.days+' يوم':''}</em>`};
+  const docs=[['انتهاء الإقامة','iqamaEnd'],['رخصة العمل','workPermitEnd'],['الشهادة الصحية','healthEnd'],['التأمين الطبي','insuranceEnd'],['الجواز','passportEnd'],['العقد','contractEnd']];
+  return `<div class="sinfo"><dl>${sdi('الحالة',esc(st))}${sdi('الراتب الأساسي',fm(s.basic)+' ر.س')}${sdi('يوم الاستحقاق',s.payDay?'يوم '+esc(s.payDay):'')}${sdi('المسمى الوظيفي',esc(s.title||''))}${sdi('الفرع',esc(s.branch||''))}${sdi('الجنسية',esc(s.nationality||''))}${sdi('الجوال',s.phone?`<a href="tel:${esc(s.phone)}" dir="ltr">${esc(s.phone)}</a>`:'')}${sdi('تاريخ التعيين',esc(s.start||''))}${sdi('رقم الإقامة / الهوية',s.iqamaNo?`<span dir="ltr">${esc(s.iqamaNo)}</span>`:'')}
+   ${stStatus(s)==='leave'?sdi('الإجازة',esc([s.leaveStart,s.leaveEnd].filter(Boolean).join(' ← '))+(s.returnDate?' · المباشرة '+esc(s.returnDate):'')):''}${docs.map(([l,k])=>sdi(l,dd(s[k]))).join('')}${sdi('ملاحظة',esc(s.note||''))}</dl>
+   <div class="sacts"><button type="button" class="btn sm pri" data-staff="${esc(s.id)}">✎ تعديل</button></div></div>`}
 function empSettings(){
   const st=(A.staff||[]).slice().sort((a,b)=>(stStatus(a)==='inactive')-(stStatus(b)==='inactive')||String(a.name).localeCompare(b.name,'ar'));
   const docOf=n=>(A.empDocs||[]).find(e=>String(e.name).trim()===String(n).trim());
@@ -2239,10 +2251,12 @@ function empSettings(){
   const owed=partnerOwed();const owners={};{const yms=new Set([...Object.keys(ARCH.months||{}),...(A.owners||[]).map(x=>x.ym)]);yms.forEach(ym=>{const o=monthOwner(ym);if(o)owners[o]=(owners[o]||0)+1})}
   const P=L('partners');const tot=st.filter(isWorking).reduce((a,s)=>a+(Number(s.basic)||0),0);
   return `<div class="scard"><header><div><h3>الموظفين</h3><small>${st.filter(s=>stStatus(s)==='active').length} على رأس العمل${st.filter(s=>stStatus(s)==='leave').length?' · '+st.filter(s=>stStatus(s)==='leave').length+' إجازة':''} · رواتب ${fm(tot)} ر.س شهرياً</small></div><button class="btn sm pri" data-act="addStaff"><svg class="i"><use href="#i-plus"/></svg>موظف</button></header>
-   ${st.length?`<div class="srows">${st.map(s=>`<button type="button" class="srow ${stStatus(s)==='inactive'?'off':''}" data-staff="${esc(s.id)}"><span class="oav">${esc(String(s.name).trim().slice(0,2))}</span><span class="sm1"><b>${esc(s.name)}</b><small>${esc([s.title,s.branch,s.nationality].filter(Boolean).join(' · ')||'—')}</small><span class="stags">${tag('يوم '+(s.payDay||'—'),'p')}${staffTag(s)}${docSt(s.name)}</span></span><b class="n sm2">${fm(s.basic)}<small> ر.س</small></b></button>`).join('')}</div>`:'<div class="empty">ما فيه موظفين — اضغط «موظف» لإضافة أول واحد</div>'}
+   ${st.length?`<div class="srows">${st.map(s=>`<details class="sdet ${stStatus(s)==='inactive'?'off':''}"><summary class="srow"><span class="oav">${esc(String(s.name).trim().slice(0,2))}</span><span class="sm1"><b>${esc(s.name)}</b><small>${esc([s.title,s.branch].filter(Boolean).join(' · ')||'—')}</small><span class="stags">${staffTag(s)}${docSt(s.name)}</span></span><b class="n sm2">${fm(s.basic)}<small> ر.س</small></b><span class="sch">‹</span></summary>${staffInfo(s)}</details>`).join('')}</div>`:'<div class="empty">ما فيه موظفين — اضغط «موظف» لإضافة أول واحد</div>'}
   </div>
   <div class="scard"><header><div><h3>الشركاء</h3><small>يظهرون في ديون الشركاء والمسؤول عن الشهر</small></div></header>
-   <div class="srows">${P.map((n,i)=>`<div class="srow"><span class="oav">${esc(n.trim().slice(0,2))}</span><span class="sm1"><b>${esc(n)}</b><span class="stags">${owed[n]?tag('عليه '+fm(owed[n])+' ر.س','bad'):tag('ما عليه شي','ok')}${owners[n]?tag('مسؤول عن '+owners[n]+' شهر','p'):''}</span></span><span class="la"><button type="button" data-lrn="partners|${i}" aria-label="تعديل">✎</button><button type="button" class="ldel" data-ldl="partners|${i}" aria-label="حذف">✕</button></span></div>`).join('')||'<div class="empty">ما فيه شركاء</div>'}</div>
+   <div class="srows">${P.map((n,i)=>`<details class="sdet"><summary class="srow"><span class="oav">${esc(n.trim().slice(0,2))}</span><span class="sm1"><b>${esc(n)}</b><span class="stags">${owed[n]?tag('عليه '+fm(owed[n])+' ر.س','bad'):tag('ما عليه شي','ok')}</span></span><span class="sch">‹</span></summary>
+     <div class="sinfo"><dl>${sdi('المديونية الحالية',owed[n]?fm(owed[n])+' ر.س':'ما عليه شي')}${sdi('مسؤول عن',owners[n]?owners[n]+' شهر':'—')}${sdi('الأشهر',Object.keys(Object.fromEntries([...new Set([...Object.keys(ARCH.months||{}),...(A.owners||[]).map(x=>x.ym)])].filter(ym=>monthOwner(ym)===n).map(ym=>[ymName(ym),1]))).join('، ')||'—')}</dl>
+     <div class="sacts">${owed[n]?'<a class="btn sm" href="#pdebts">ديون الشركاء</a>':''}<button type="button" class="btn sm" data-lrn="partners|${i}">✎ تعديل الاسم</button><button type="button" class="btn sm del" data-ldl="partners|${i}">✕ حذف</button></div></div></details>`).join('')||'<div class="empty">ما فيه شركاء</div>'}</div>
    <form class="ladd mini pad" data-ladd="partners"><input placeholder="اسم شريك جديد…" aria-label="إضافة شريك"><button class="btn sm pri" type="submit"><svg class="i"><use href="#i-plus"/></svg>إضافة</button></form>
   </div>
 `;
@@ -3104,7 +3118,7 @@ function coForm(id){if(!canCo())return;const r=id?coOf(id):null;
    onDel:r&&canDel()?()=>{A.companies=A.companies.filter(x=>x.id!==id);audit('حذف','الشركات',r.name);commit('تم الحذف','companies')}:null})}
 V.companies=()=>{const L0=(A.companies||[]).slice().sort((a,b)=>String(a.name).localeCompare(b.name,'ar'));
   return `<div class="ph"><div><h2>الشركات</h2><p>معلومات الشركات والموردين — تظهر كقائمة في بطاقات المصروفات. ما تدخل في أي حسبة.</p></div><div><button class="btn pri" data-co=""><svg class="i"><use href="#i-plus"/></svg>شركة جديدة</button></div></div>
-  ${SUPPLY.map(s=>{const g=L0.filter(c=>(c.supply||'أخرى')===s);return g.length?`<div class="mgrp"><h4>${esc(s)} <small>${g.length}</small></h4>${g.map(c=>`<button type="button" class="mrow" data-co="${esc(c.id)}"><span class="mi">🏭</span><span class="mt"><b>${esc(c.name)}</b><small>${[c.vatNo?'ض '+c.vatNo:'بدون رقم ضريبي',c.crNo?'س.ت '+c.crNo:'',c.phone||''].filter(Boolean).map(esc).join(' · ')}</small></span><span class="mch">‹</span></button>`).join('')}</div>`:''}).join('')||'<div class="empty card">ما فيه شركات بعد — أضف أول شركة</div>'}`};
+  ${SUPPLY.map(s=>{const g=L0.filter(c=>(SUPPLY.includes(c.supply)?c.supply:'أخرى')===s);return g.length?`<div class="mgrp"><h4>${esc(s)} <small>${g.length}</small></h4>${g.map(c=>`<button type="button" class="mrow" data-co="${esc(c.id)}"><span class="mi">🏭</span><span class="mt"><b>${esc(c.name)}</b><small>${[c.vatNo?'ض '+c.vatNo:'بدون رقم ضريبي',c.crNo?'س.ت '+c.crNo:'',c.phone||''].filter(Boolean).map(esc).join(' · ')}</small></span><span class="mch">‹</span></button>`).join('')}</div>`:''}).join('')||'<div class="empty card">ما فيه شركات بعد — أضف أول شركة</div>'}`};
 /* ---- المزيد: المصروفات الثابتة ---- */
 function fxForm(id){if(!isAdmin())return;const r=id?fxOf(id):null;const tx=o=>!!o.taxable;
   openForm({title:r?'تعديل مصروف ثابت':'مصروف ثابت جديد',row:r?{...r}:{taxable:false},fields:[{k:'name',l:'اسم المصروف',t:'text',req:1,w:1,list:()=>['إيجار','كهرباء','ماء','إنترنت','اشتراك','تأمين']},{k:'amount',l:'المبلغ الشهري',t:'num',req:1},{k:'payDay',l:'يوم السداد في الشهر',t:'num',min:1,max:31},
