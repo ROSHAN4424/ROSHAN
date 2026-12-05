@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="e7717a71a0"><meta name="roshan-ver" content="1.0.43"><meta name="roshan-built" content="2026-12-05 14:06"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="2373c7eee4"><meta name="roshan-ver" content="1.0.44"><meta name="roshan-built" content="2026-12-05 14:20"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -294,6 +294,9 @@ a.btn{text-decoration:none}
 .lg{width:min(430px,100%);text-align:center}
 .lg>img{width:190px;height:190px;border-radius:32px;box-shadow:0 18px 44px #0006;border:1px solid #ffffff2e}
 .lg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lg .lsub{margin-top:14px!important}.lg .lsub{color:#c9c3f2;margin:0 0 22px;font-size:14.5px}
+.pshare{display:grid;gap:10px;padding:12px}.psr{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}.psh{display:flex;align-items:center;gap:10px}.psh em{margin-inline-start:auto;font-style:normal;font-weight:800;color:var(--p);background:var(--soft);padding:2px 10px;border-radius:999px}
+.psg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.psg span{display:grid;gap:2px;font-size:12px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px}.psg b{font-size:15px;color:var(--ink)}.psg .good{color:var(--ok)}.psg .bad{color:var(--bad)}.psg .tt{background:#e9f8f0}
+.pshr{display:grid;grid-template-columns:1fr 110px auto;align-items:center;gap:8px}.pshr span{font-weight:700}
 .bkc{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;background:var(--card);display:grid;gap:10px}.bkh{display:flex;justify-content:space-between;align-items:center;font-weight:700}.bkh .n{color:var(--p);font-size:18px}.bkrs{display:grid;gap:10px}
 .bkr{display:grid;gap:8px;padding:10px;border-radius:12px;background:var(--soft)}.bkr.dep{background:#fff6e0;border:1px solid #f3cf6b}.bkr1{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}.bkr input{width:100%;min-width:0}
 .bkk{display:flex;gap:4px}.bkk button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.bkk button.on{background:var(--p);color:#fff;border-color:var(--p)}.bkr.dep .bkk button.on{background:#c98a00;border-color:#c98a00}
@@ -1984,7 +1987,7 @@ V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>b
     return `<div class="depc ${days===0?'today':days===1?'soon':days<0?'done':''}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'انتهت'}</em><b class="n">${fm(x.a)}<small> ر.س</small></b></div>
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
      <small>استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small></div></div>`};
-  return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>العرابين اللي وصلت بالتحويل البنكي — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div></div>
+  return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>العرابين اللي وصلت بالتحويل البنكي — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>
    <div class="kpis">${kpi('مناسبات قادمة',sum(up),up.length+' عربون','main')}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),Object.entries(byBank).map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · ')||'—')}</div>
    <div class="card"><header><h3>القادمة</h3><small>${up.length}</small></header><div class="deps">${up.map(card).join('')||'<div class="empty">ما فيه مناسبات قادمة</div>'}</div></div>
    ${past.length?`<div class="card"><header><h3>السابقة</h3><small>${past.length}</small></header><div class="deps">${past.slice(0,60).map(card).join('')}</div></div>`:''}`};
@@ -2650,7 +2653,7 @@ PDF.staff=()=>{const st={active:'على رأس العمل',leave:'إجازة',in
    ptable([{h:'الموظف',v:r=>r.name},{h:'المسمى',v:r=>r.title||''},{h:'الجنسية',v:r=>r.nationality||''},{h:'الفرع',v:r=>r.branch||''},{h:'الراتب',v:r=>Number(r.basic)||0,n:1},{h:'يوم الاستحقاق',v:r=>r.payDay||''},{h:'الحالة',v:r=>st[stStatus(r)]||''},{h:'الجوال',v:r=>r.phone||''}],rows)+pfoot()}};
 
 /* ================= export sheet: choose format → progress → preview + share/save ================= */
-const XP_NAME={profit:'صافي الأرباح',invoices:'فواتير الشركات',tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
+const XP_NAME={deposits:'عرابين المناسبات',profit:'صافي الأرباح',invoices:'فواتير الشركات',tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
 function exportSheet(kind){const rgT=kind==='summary'?'sm':['wallet','spend','boxes'].includes(kind)?'g':'';
   const nm=(kind==='debts'&&tabState.cred)?'كشف حساب '+tabState.cred:kind==='wallet'?(tabState.wBr==='__all'?'التقرير الشامل لكل الفروع':tabState.wBr?'محفظة فرع '+tabState.wBr:'محافظ الفروع مجمّعة'):kind==='spend'?(tabState.sp?(POTS.find(p=>p[0]===tabState.sp)||[])[1]:'المصروفات'):kind==='boxes'?(tabState.bx&&bxOf(tabState.bx)?bxOf(tabState.bx)[1]:'الصناديق'):(XP_NAME[kind]||'التقرير');const xl=kind==='tax'?'tax':kind==='vat'?'vat':kind==='wallet'?'wallet':kind==='spend'?'spend':'all';
   const opt=(f,ic,t,d)=>`<button type="button" class="xpo" data-xpf="${f}"><span class="xpi ${f}">${ic}</span><span><b>${t}</b><small>${d}</small></span><em>‹</em></button>`;
@@ -3630,6 +3633,25 @@ function pnl(R){const N=x=>Number(x)||0,inR=d=>String(d)>=R.from&&String(d)<=R.t
   o.vatDue=o.outVat-o.inVat;o.afterDraw=o.net-o.pd.draw;
   o.unpaid=(A.companies||[]).reduce((s,c)=>s+(coLedger(c.id).due||0),0);
   return o}
+/* profit split between the partners: share by percentage, minus what each still owes (debts / withdrawals not yet settled) */
+const pnlPartners=()=>{const L0=(A.lists&&A.lists.partners)||[];return L0.length?L0:[]};
+function pnlShares(){const P=pnlPartners(),sh=(A.biz&&A.biz.shares)||{};const set=P.filter(p=>Number(sh[p])>0);
+  if(!set.length)return Object.fromEntries(P.map(p=>[p,P.length?100/P.length:0]));return Object.fromEntries(P.map(p=>[p,Number(sh[p])||0]))}
+function pnlSplit(o,R){const sh=pnlShares(),bal=typeof pdBal==='function'?pdBal(null,R.to):{};
+  const off=p=>(A.spend||[]).filter(x=>x.pot==='pdpay'&&x.src==='offset'&&x.p===p&&String(x.date)>=R.from&&String(x.date)<=R.to).reduce((t,x)=>t+(Number(x.amt)||0),0);
+  return Object.entries(sh).map(([p,pct])=>{const share=o.net*pct/100,open=Math.max(0,(bal[p]||{}).rem||0),done=off(p),owe=open+done;return {p,pct,share,owe,open,done,due:share-owe}})}
+function pnlShareForm(){if(!isAdmin())return;const P=pnlPartners();if(!P.length){toast('أضف أسماء الشركاء أول من الإعدادات ← الموظفون والشركاء');return}const sh=pnlShares();
+  $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog"><div class="grab"></div><h3 style="margin:0 0 4px">نسب الشركاء في الأرباح</h3><small style="color:var(--mute)">لازم مجموعها 100%</small>
+   <div style="display:grid;gap:10px;margin-top:12px">${P.map(p=>`<label class="pshr"><span>${esc(p)}</span><input type="number" inputmode="decimal" min="0" max="100" step="any" data-sh="${esc(p)}" value="${Math.round(sh[p]*100)/100}"><i>%</i></label>`).join('')}</div>
+   <div class="err" id="shE"></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn pri" id="shOk" style="flex:1">حفظ</button><button class="btn" id="shEq">بالتساوي</button><button class="btn" id="shX">إلغاء</button></div></div></div>`;
+  $('#shX').onclick=()=>$('#ovl').innerHTML='';$('#shEq').onclick=()=>document.querySelectorAll('[data-sh]').forEach(i=>i.value=Math.round(10000/P.length)/100);
+  $('#shOk').onclick=()=>{const v={};let t=0;document.querySelectorAll('[data-sh]').forEach(i=>{v[i.dataset.sh]=Number(i.value)||0;t+=v[i.dataset.sh]});if(Math.abs(t-100)>0.05){$('#shE').textContent='المجموع '+fm(t,2)+'% — لازم يكون 100%';return}
+    A.biz={...(A.biz||{}),shares:v};audit('تعديل','نسب الشركاء',Object.entries(v).map(([k,x])=>k+' '+x+'%').join('، '));$('#ovl').innerHTML='';commit('تم حفظ النسب','meta')}}
+function pnlSettle(){if(!isAdmin())return;const R=RG(),o=pnl(R);const rows=pnlSplit(o,R).filter(x=>x.open>0.009&&x.share>0);if(!rows.length){toast('ما فيه ديون على الشركاء تنخصم');return}
+  if(!confirm('خصم ديون الشركاء من أرباحهم لهذي الفترة؟\n'+rows.map(x=>`${x.p}: ${fm(Math.min(x.open,x.share-x.done))} ر.س`).join('\n')))return;
+  A.spend=A.spend||[];rows.forEach(x=>A.spend.push({id:uid('pp'),pot:'pdpay',dir:'pdpay',p:x.p,amt:r2s(Math.min(x.open,x.share-x.done)),src:'offset',date:R.to>todayIso()?todayIso():R.to,note:'خصم من أرباح '+R.label,by:ME.username,at:new Date().toISOString()}));
+  audit('تسوية','ديون الشركاء من الأرباح',R.label);commit('تم خصم الديون من الأرباح','spend')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-shares]')){e.preventDefault();pnlShareForm()}else if(e.target.closest('[data-settle]')){e.preventDefault();pnlSettle()}},true);
 const PNL_LINES=o=>[['مصروفات الفروع اليومية (غاز، بنزين، أخرى، مستودع)',o.brExpT],['رسوم الشبكة (مدى والبطاقات)',o.fees],
   ...POTS.filter(p=>p[0]!=='br'&&o.pots[p[0]]).map(p=>[p[1],o.pots[p[0]]]),...(o.boxes?[['الصرف من الصناديق',o.boxes]]:[])];
 V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...L.map(x=>x[1]));const ms=Object.entries(o.months).sort();
@@ -3652,12 +3674,27 @@ V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...
    <div class="pr"><span>صافي الربح بعد سحبيات الشركاء</span><b class="n">${fm(o.afterDraw)}</b></div>
    <div class="pr"><span>الضريبة المستحقة للهيئة (تقريبي)</span><b class="n">${fm(o.vatDue)}</b></div>
    ${o.unpaid?`<div class="pr warn"><span>فواتير شركات ما انسددت للحين (تزيد المصروف لما تنسدد)</span><b class="n">${fm(o.unpaid)}</b></div>`:''}</div></div>
+  ${(()=>{const sp=pnlSplit(o,R);if(!sp.length)return `<div class="card"><header><h3>توزيع الأرباح على الشركاء</h3></header><div class="bd"><p class="hint">أضف أسماء الشركاء من الإعدادات ← الموظفون والشركاء، وبعدها يتوزع الربح عليهم هنا.</p></div></div>`;
+   return `<div class="card"><header><h3>توزيع الأرباح على الشركاء</h3>${isAdmin()?'<button type="button" class="btn sm" data-shares>النسب</button>':''}</header><div class="pshare">${sp.map(x=>`<div class="psr"><div class="psh"><span class="oav">${esc(x.p.trim().slice(0,2))}</span><b>${esc(x.p)}</b><em>${fm(x.pct,2)}%</em></div>
+     <div class="psg"><span>حصته من الربح<b class="n ${x.share>=0?'good':'bad'}">${fm(x.share)}</b></span><span>عليه ديون/سحبيات<b class="n ${x.owe?'bad':''}">${x.owe?'− '+fm(x.owe):'0'}</b></span><span class="tt">المستحق له<b class="n ${x.due>=0?'good':'bad'}">${fm(x.due)}</b></span></div></div>`).join('')}</div>
+     <p class="hint" style="margin:0 16px 12px">«عليه» = ديونه وسحبياته اللي ما انسددت لين نهاية الفترة + اللي انخصم من أرباح هالفترة. ${isAdmin()&&sp.some(x=>x.open>0.009&&x.share>0)?'<button type="button" class="linkb" data-settle>خصم الديون من الأرباح الحين</button>':''}</p></div>`})()}
   ${ms.length>1?`<div class="card"><header><h3>شهر بشهر</h3></header><div class="pnl">${ms.map(([m,x])=>{const ns=x.sales*100/115;const c=x.cost;const n=ns-c;return `<div class="pr"><span>${esc(ymName(m))}<small> — مبيعات ${fm(x.sales)} · مصروف ${fm(c)}</small></span><b class="n ${n>=0?'good':'bad'}">${fm(n)}</b></div>`}).join('')}<p class="hint" style="margin:8px 0 0">الشهري تقريبي (بدون ضريبة المشتريات).</p></div></div>`:''}
   <div class="card"><header><h3>المبيعات حسب الفرع</h3></header><div class="pnl">${Object.entries(o.byBr).map(([b,x])=>`<div class="pr"><span>فرع ${esc(b)}<small> — مصروفاته اليومية ${fm(x.exp)}</small></span><b class="n">${fm(x.sales)}</b></div>`).join('')||'<div class="empty">ما فيه يوميات</div>'}</div></div>`};
 PDF.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);
   return {name:'صافي-الأرباح-'+R.from,html:pdfHead('صافي الأرباح — '+R.label,null,[o.net>=0?'صافي الربح':'صافي الخسارة',fm(o.net)+' ر.س'])+pk([['إجمالي المبيعات',o.sales],['صافي المبيعات',o.netSales],['إجمالي المصروفات',o.costsNet],['صافي الربح',o.net]])+
    '<h2 data-b>الحساب</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['إجمالي المبيعات (شامل الضريبة)',o.sales],['ضريبة المبيعات 15%',-o.outVat],['صافي المبيعات',o.netSales],...L.map(([l,v])=>[l,-v]),['ضريبة المشتريات المستردة',o.inVat],['صافي الربح',o.net]])+
+   (pnlSplit(o,R).length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'عليه ديون/سحبيات',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],pnlSplit(o,R),['الإجمالي','100%',o.net,pnlSplit(o,R).reduce((a,x)=>a+x.owe,0),pnlSplit(o,R).reduce((a,x)=>a+x.due,0)]):'')+
    '<h2 data-b>للعلم</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['تحويلات للصناديق (ادخار)',o.boxIn],['سحبيات الشركاء',o.pd.draw],['مشتريات الشركاء من المحل',o.pd.buy],['صافي الربح بعد السحبيات',o.afterDraw],['الضريبة المستحقة (تقريبي)',o.vatDue],['فواتير شركات غير مسددة',o.unpaid]])+pfoot()}};
+
+PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows);
+  const up=all.filter(x=>x.ed>=td).sort((a,b)=>a.ed.localeCompare(b.ed)),past=all.filter(x=>x.ed<td).sort((a,b)=>b.ed.localeCompare(a.ed));
+  const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]};const sum=a=>a.reduce((s,x)=>s+(Number(x.a)||0),0);
+  const cols=[{h:'تاريخ المناسبة',v:r=>r.ed},{h:'اليوم',v:r=>wd(r.ed)},{h:'المكان',v:r=>r.pl||''},{h:'رقم الزبون',v:r=>r.ph||''},{h:'تاريخ الاستلام',v:r=>r.date},{h:'الفرع',v:r=>r.branch},{h:'الحساب',v:r=>diffLabel('bank:'+r.bank)},{h:'ملاحظة',v:r=>r.n||''},{h:'العربون',v:r=>Number(r.a)||0,n:1}];
+  const byBank={};all.forEach(x=>byBank[x.bank]=(byBank[x.bank]||0)+(Number(x.a)||0));
+  return {name:'عرابين-المناسبات-'+td,html:pdfHead('عرابين المناسبات',null,['القادمة',fm(sum(up))+' ر.س'])+pk([['مناسبات قادمة',sum(up)],['عددها',up.length],['كل العرابين',sum(all)],['عددها',all.length]])+
+   '<h2 data-b>المناسبات القادمة</h2>'+ptable(cols,up,['الإجمالي','','','','','','','',sum(up)])+
+   (past.length?'<h2 data-b>المناسبات السابقة</h2>'+ptable(cols,past,['الإجمالي','','','','','','','',sum(past)]):'')+
+   '<h2 data-b>حسب الحساب البنكي</h2>'+ptable([{h:'الحساب',v:r=>diffLabel('bank:'+r[0])},{h:'العرابين',v:r=>r[1],n:1}],Object.entries(byBank),['الإجمالي',sum(all)])+pfoot()}};
 
 /* ================= Language (Arabic / English) ================= */
 const LANG=(()=>{try{return localStorage.getItem('roshan-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
