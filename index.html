@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2373c7eee4"><meta name="roshan-ver" content="1.0.44"><meta name="roshan-built" content="2026-12-05 14:20"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="6029ee4fdb"><meta name="roshan-ver" content="1.0.45"><meta name="roshan-built" content="2026-12-05 14:49"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2085,6 +2085,8 @@ const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b));re
    ['mywallet','i-wallet','محفظتي','المبالغ اللي عندك ووين راحت','mywallet','mywallet',()=>{}],
    ['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','wallet','recv',()=>{}],
    ['match','i-ex','مطابقة فودكس','المطابق وغير المطابق والعجز والفايض','wallet','match',()=>{}]]],
+ ['المناسبات',[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ وحسب الحساب','deposits','deposits',()=>{}]]],
+ ['الأرباح',[['profit','i-chart','صافي الأرباح وتوزيعها على الشركاء','المبيعات ناقص المصروفات بدون الضريبة','profit','profit',()=>{}]]],
  ['المصروفات',[['sp_all','i-spend','المصروفات — كل البطاقات','الإيرادات والمصروف والمتبقي لكل بطاقة','spend','spend',()=>{tabState.sp=null}],
    ...POTS.map(p=>['sp_'+p[0],'i-spend',p[1],'الإيرادات ومصادرها وكل الحركات','spend','spend',()=>{tabState.sp=p[0]}]).filter(x=>canSpendAll()||x[0]==='sp_wh')]],
  ['الصناديق',[['bx_all','i-fund','الصناديق — كلها','الإيراد والمصروف والرصيد لكل صندوق','boxes','boxes',()=>{tabState.bx=null}],
