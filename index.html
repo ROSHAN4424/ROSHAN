@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="fa342f8e46"><meta name="roshan-ver" content="1.0.51"><meta name="roshan-built" content="2026-12-05 21:14"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="c08f61dd27"><meta name="roshan-ver" content="1.0.52"><meta name="roshan-built" content="2026-12-05 23:41"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -844,6 +844,7 @@ body.has-slipbar #view{padding-bottom:170px}@media(min-width:900px){.slipbar{lef
 .recvb.req{border-color:#d98a00;background:#fff6e5}.hovb{display:flex;gap:8px;margin-top:8px}.hovb .btn{flex:1}.hovr{align-items:center}.hovr .hovb{margin:0;flex:none}
 .wcard.wme{background:linear-gradient(135deg,#7a1f5c,#b23a7f 60%,#d86aa8);text-decoration:none;margin-bottom:14px}
 .slipbar{display:none!important}body.has-slipbar #view{padding-bottom:90px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:right}input[type=date]::-webkit-date-and-time-value{text-align:right}
 </style>
 </head>
 <body>
@@ -3187,6 +3188,8 @@ function spDetail(k,opt={}){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
 /* all-time balance of a pot (not limited to the viewed range) — the real money left in it */
 function spBalAll(pot,skip){const L0=(A.spend||[]).filter(r=>r.pot===pot&&(r.dir==='in'||r.dir==='out')&&!(skip&&skip.has(r.id)));const bal={};let rem=0;
   L0.forEach(r=>{const v=SPN(r.amt);if(r.dir==='in'){rem+=v;bal[r.src]=(bal[r.src]||0)+v}else{rem-=v;Object.entries(r.paySrc||{}).forEach(([k,x])=>bal[k]=(bal[k]||0)-SPN(x))}});
+  /* the warehouse also receives cash straight from the branch slips */
+  if(pot==='wh')(A.days||[]).forEach(d=>{const w=SPN(d.wh);if(!w)return;rem+=w;const k='daily:'+d.branch;bal[k]=(bal[k]||0)+w});
   Object.keys(bal).forEach(k=>bal[k]=r2s(bal[k]));return {rem:r2s(rem),bal}}
 /* where money can come from when a card is short */
 function spWhere(pot){const P=POTS.find(p=>p[0]===pot)||[];if(!canEd('spend'))return pot==='wh'?'اطلب من المدير يضيف إيراد لعهدة المستودع.':'اطلب من المدير يضيف إيراد لـ'+(P[1]||'البطاقة')+'.';
