@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="45def2ca1d"><meta name="roshan-ver" content="1.0.42"><meta name="roshan-built" content="2026-12-05 13:55"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="e7717a71a0"><meta name="roshan-ver" content="1.0.43"><meta name="roshan-built" content="2026-12-05 14:06"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -294,6 +294,12 @@ a.btn{text-decoration:none}
 .lg{width:min(430px,100%);text-align:center}
 .lg>img{width:190px;height:190px;border-radius:32px;box-shadow:0 18px 44px #0006;border:1px solid #ffffff2e}
 .lg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lg .lsub{margin-top:14px!important}.lg .lsub{color:#c9c3f2;margin:0 0 22px;font-size:14.5px}
+.bkc{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;background:var(--card);display:grid;gap:10px}.bkh{display:flex;justify-content:space-between;align-items:center;font-weight:700}.bkh .n{color:var(--p);font-size:18px}.bkrs{display:grid;gap:10px}
+.bkr{display:grid;gap:8px;padding:10px;border-radius:12px;background:var(--soft)}.bkr.dep{background:#fff6e0;border:1px solid #f3cf6b}.bkr1{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}.bkr input{width:100%;min-width:0}
+.bkk{display:flex;gap:4px}.bkk button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.bkk button.on{background:var(--p);color:#fff;border-color:var(--p)}.bkr.dep .bkk button.on{background:#c98a00;border-color:#c98a00}
+.bkdep{display:none;grid-template-columns:1fr 1fr;gap:8px}.bkr.dep .bkdep{display:grid}.bkdep label{display:grid;gap:3px;font-size:12px;color:var(--mute)}.bkdep label.w{grid-column:1/-1}.bkdep em{font-style:normal;color:#b26b00;font-weight:700}
+.deps{display:grid;gap:10px;padding:12px}.depc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}.depc.today{border-color:#e0a100;background:#fff8e6}.depc.soon{border-color:#f3cf6b}.depc.done{opacity:.6}
+.deph{display:flex;align-items:center;gap:8px}.deph em{font-style:normal;font-size:12px;font-weight:700;background:var(--soft);padding:2px 8px;border-radius:999px}.depc.today .deph em{background:#e0a100;color:#fff}.deph .n{margin-inline-start:auto}.depb{display:grid;gap:3px;font-size:13.5px}.depb small{color:var(--mute)}
 .pnlh{padding:20px;display:grid;gap:4px;text-align:center;background:linear-gradient(135deg,#127a4a,#1fb57a);color:#fff;border:0}.pnlh.bad{background:linear-gradient(135deg,#9b1c2a,#d9485a)}.pnlh,.pnlh *{color:#fff!important}.pnlh small{opacity:.85}.pnlh>b{font-size:40px}.pnlh>b small{font-size:16px}.pnlh span{opacity:.9;font-size:13.5px}
 .pnl{display:grid}.pnl .pr{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.pnl .pr:last-child{border-bottom:0}.pnl .pr>span{display:grid;gap:2px}.pnl .pr small{color:var(--mute);font-size:12px}
 .pnl .pr.hd b{font-size:17px}.pnl .pr.sub{padding-top:0;color:var(--mute);font-size:12px}.pnl .pr.neg b{color:var(--bad)}.pnl .pr.pos b{color:var(--ok)}.pnl .pr.tot{background:var(--soft);font-weight:700}.pnl .pr.fin{font-weight:800;font-size:16px}.pnl .pr.fin.ok b{color:var(--ok)}.pnl .pr.fin.bad b{color:var(--bad)}.pnl .pr.warn b{color:#b26b00}
@@ -1135,7 +1141,7 @@ const PERM_ALIAS={vat:'expenses',whin:'warehouse',brexp:'branches',pdebts:'branc
 const ALLF=(()=>{try{return localStorage.getItem('roshan-allf')==='1'}catch(e){return false}})();
 const OFF=new Set(ALLF?[]:['branches','warehouse','whin','expenses','debts','payroll','staff','funds','pdebts','vat','docs','archive','report','brexp','recv_off']);
 const OFF_SET=new Set(ALLF?[]:['exp','debt']);
-const can=sec=>OFF.has(sec)?false:isPartner()?(sec==='more'||sec==='reports'?true:sec==='home'?pp('summary')>0:P_SECS.some(x=>x[0]===sec)?pp(sec)>0:false):sec==='help'?!!ME:sec==='summary'?!!ME&&typeof fullHome==='function'&&fullHome():sec==='spend'?!!ME&&(isAdmin()||(ME.perms||[]).some(p=>p==='spend'||p==='warehouse')):sec==='companies'?(isAdmin()||(!!ME&&ME.role==='wh')):sec==='fixedexp'||sec==='salaries'||sec==='boxes'||sec==='cars'||sec==='tax'||sec==='profit'?isAdmin():sec==='invoices'?can('spend'):sec==='mywallet'?(!!ME&&!(typeof fullHome==='function'&&fullHome())&&!(can('spend')&&!can('daily'))):sec==='wallet'?(typeof fullHome==='function'&&fullHome()):sec==='home'&&typeof fullHome==='function'&&fullHome()&&!ALLF?false:sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
+const can=sec=>OFF.has(sec)?false:isPartner()?(sec==='more'||sec==='reports'?true:sec==='home'?pp('summary')>0:P_SECS.some(x=>x[0]===sec)?pp(sec)>0:false):sec==='help'?!!ME:sec==='deposits'?!!ME&&(isAdmin()||can('daily')||(typeof fullHome==='function'&&fullHome())):sec==='summary'?!!ME&&typeof fullHome==='function'&&fullHome():sec==='spend'?!!ME&&(isAdmin()||(ME.perms||[]).some(p=>p==='spend'||p==='warehouse')):sec==='companies'?(isAdmin()||(!!ME&&ME.role==='wh')):sec==='fixedexp'||sec==='salaries'||sec==='boxes'||sec==='cars'||sec==='tax'||sec==='profit'?isAdmin():sec==='invoices'?can('spend'):sec==='mywallet'?(!!ME&&!(typeof fullHome==='function'&&fullHome())&&!(can('spend')&&!can('daily'))):sec==='wallet'?(typeof fullHome==='function'&&fullHome()):sec==='home'&&typeof fullHome==='function'&&fullHome()&&!ALLF?false:sec==='more'||sec==='home'||sec==='reports'?!!ME:(sec=PERM_ALIAS[sec]||sec,true)&&!!ME&&(isAdmin()||(sec!=='setup'&&((ME.perms||[]).includes(sec)||(sec==='daily'&&(ME.perms||[]).includes('branches')))));
 const canDel=()=>isAdmin()||!!(ME&&ME.canDelete);
 const myBranches=()=>{const all=A.lists.salesBranches||[];return !ME||isAdmin()||!ME.branch||ME.branch==='all'?all:all.filter(b=>b===ME.branch)};
 const isClosed=ym=>!!(ARCH.months[ym||VM]&&ARCH.months[ym||VM].closed);
@@ -1729,6 +1735,7 @@ function slipRead(){
    const man=f.querySelector('[data-fmode]')&&f.querySelector('[data-fmode]').value==='manual';o.cards=!man&&Object.keys(c).length?c:null;o.feesManual=man?num((f.querySelector('[data-fman]')||{}).value):null}
   f.querySelectorAll('[data-t]').forEach(i=>o[i.dataset.t]=i.type==='checkbox'?i.checked:(i.value.trim()||null));
   try{o.exps=JSON.parse(o.expsJ||'[]')}catch(e){o.exps=[]}delete o.expsJ;
+  try{const t=JSON.parse(o.bankJ||'{}');Object.keys(t).forEach(k=>{t[k]=(t[k]||[]).filter(x=>Number(x.a));if(!t[k].length)delete t[k]});o.bankT=Object.keys(t).length?t:null}catch(e){o.bankT=null}delete o.bankJ;
   if(!isAdmin()){const r0=A.days.find(d=>d.branch===tabState.dBr&&d.date===dateFromDay(tabState.dDay));['match','diffType','diffAmt','diffSrc','diffNote'].forEach(k=>o[k]=r0?r0[k]:null)}
   o.handed=!!o.handed;delete o.received;if(o.match!=='diff'){o.diffType=o.diffSrc=o.diffNote=null;o.diffAmt=null}
   return o;
@@ -1754,7 +1761,7 @@ function slipCalc(){
   {const rm=document.querySelector('#slip [data-o=rem]');if(rm)rm.classList.toggle('neg',cash-exp<0)}
   set('vMada',N0(oa.mada));set('vDrv',N0(oa.madaDriver));set('tCash',N0(oa.cash));set('tBank',banks);set('tCard',N0(oa.mada)+N0(oa.madaDriver));
   {const q=k=>document.querySelector('#slip [data-o='+k+']');const ex=expRowsOf(o);if(q('sCash'))q('sCash').textContent=exp?`مصروفات ${fm(exp)} · ${ex.length} بند · المتبقي ${fm(cash-exp)}`:'النقد والمصروف اليومي';
-   const bk=Object.entries(oa.bank).filter(([,v])=>v);if(q('sBank'))q('sBank').textContent=bk.length?bk.map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · '):'اختر البنك';
+   const bk=Object.entries(oa.bank).filter(([,v])=>v);if(q('sBank'))q('sBank').textContent=bk.length?bk.map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · ')+(depSum(o)?' · منها عربون '+fm(depSum(o)):''):'اختر البنك';
    const fee=cardFees({cardFees:A.cardFees||DEF_FEES},o,N0(o.mada)+N0(o.madaDriver));const cr=cardRowsOf(o);if(q('sCard'))q('sCard').textContent=cr.length?cr.map(x=>cardName(x.k)+' '+fm(x.a)).join(' · ')+(fee?' · رسوم '+fm(fee):''):'نوع البطاقة ومبلغها ورسومها'}
   return {o,cash,total,banks,exp};
 }
@@ -1762,7 +1769,7 @@ function slipText(){
   const c=slipCalc();if(!c)return '';const o=c.o,line='——————————-',f=x=>fm(Number(x)||0);
   return [`التاريخ : ${tabState.dDay} ${MONTHS[monthInfo(S).m-1]}`,`الفرع : ${tabState.dBr}`,line,
    `الكاش : ${f(o.foodicsCash)}`,`المدى : ${f(o.mada)}`,`مدى سايق : ${f(o.madaDriver)}`,`الإجمالي : ${f(c.total)}`,...(o.match==='ok'?['المطابقة : ✓ مطابق فودكس']:o.match==='diff'?[`المطابقة : ✕ غير مطابق — ${o.diffType==='over'?'فايض':'عجز'} ${f(o.diffAmt)} (${o.diffSrc||'—'})${o.diffNote?' — '+o.diffNote:''}`]:[]),line,
-   `النقد : ${f(c.cash)}`,...Object.entries(o.bank).map(([a,x])=>`${short(a)} : ${f(x)}`),line,
+   `النقد : ${f(c.cash)}`,...Object.entries(o.bank).map(([a,x])=>`${short(a)} : ${f(x)}`),...(depSum(o)?[`منها عربون مناسبات : ${f(depSum(o))}`,...depRows(o).map(x=>`  🎉 ${f(x.a)} — ${x.ph} — مناسبة ${x.ed}${x.pl?' — '+x.pl:''}`)]:[]),line,
    'مصروفات :',...expRowsOf(o).map(x=>{const cc=EXC.find(e=>e[0]===x.c)||EXC[3];return `${cc[2]}${x.n?' ('+x.n+')':''} : ${f(x.a)}`}),`الإجمالي : ${f(c.exp)}`,line,
    `المتبقي : ${f(c.cash-c.exp)}`].join('\n');
 }
@@ -1904,10 +1911,13 @@ const cardName=k=>k==='madaDriver'?'مدى سايق':((A.cardFees||DEF_FEES).fin
 function cardRowsOf(r){if(Array.isArray(r.cardRows)&&r.cardRows.length)return r.cardRows;const out=[];const c=r.cards||{};const N=x=>Number(x)||0;
   const cardSum=Object.values(c).reduce((a,v)=>a+N(v.a),0);Object.entries(c).forEach(([k,v])=>{if(N(v.a)||N(v.n))out.push({k,a:N(v.a),n:N(v.n)})});
   if(N(r.mada)>cardSum+0.009)out.unshift({k:'mada',a:Math.round((N(r.mada)-cardSum)*100)/100,n:''});if(N(r.madaDriver))out.push({k:'madaDriver',a:N(r.madaDriver),n:''});return out}
+/* event deposits (عربون مناسبة) received by bank transfer */
+const depRows=r=>Object.entries((r&&r.bankT)||{}).flatMap(([b,rs])=>(rs||[]).filter(x=>x.k==='dep').map(x=>({...x,bank:b,branch:r.branch,date:r.date,by:r.by})));
+const depSum=r=>depRows(r).reduce((a,x)=>a+(Number(x.a)||0),0);
 function slipStore(r){const banks=bankList(r);const v=k=>r[k]==null?'':r[k];
   return `<div class="sstore" hidden><input type="hidden" data-k="cash" value="${esc(v('cash'))}"><input type="hidden" data-k="mada" value="${esc(v('mada'))}"><input type="hidden" data-k="madaDriver" value="${esc(v('madaDriver'))}">
    ${banks.map(a=>`<input type="hidden" data-bank="${esc(a)}" value="${esc((r.bank||{})[a]??'')}">`).join('')}
-   <input type="hidden" data-t="cardJ" value='${esc(JSON.stringify(cardRowsOf(r)))}'><input type="hidden" data-t="feesManual" value="${esc(r.feesManual??'')}">
+   <input type="hidden" data-t="bankJ" value='${esc(JSON.stringify(r.bankT||{}))}'><input type="hidden" data-t="cardJ" value='${esc(JSON.stringify(cardRowsOf(r)))}'><input type="hidden" data-t="feesManual" value="${esc(r.feesManual??'')}">
    <input type="hidden" data-t="expsJ" value='${esc(JSON.stringify(expRowsOf(r)))}'>${EXC.map(([k])=>`<input type="hidden" data-k="${k}" value="${esc(r[k]??'')}">`).join('')}<input type="hidden" data-t="otherNote" value="${esc(r.otherNote||'')}"></div>`}
 const SV=(sel,v)=>{const e=document.querySelector('#slip '+sel);if(e)e.value=v};const SG=sel=>{const e=document.querySelector('#slip '+sel);return e?e.value:''};
 function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))return;const N=x=>Number(String(x).replace(/[^\d.]/g,''))||0;
@@ -1929,12 +1939,24 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
       {const bad=rs.find(x=>x.c==='pd'&&(!x.p||!x.t||!x.a));if(bad){toast(!bad.p?'اختر اسم الشريك في دين الشريك':!bad.t?'حدد نوع دين الشريك: فاتورة مشتريات أو سحبيات':'اكتب مبلغ دين الشريك');return}}
       const sum={wh:0,gas:0,fuel:0,other:0,pd:0};rs.forEach(x=>sum[x.c]+=x.a);for(const k in sum)SV(`.sstore [data-k=${k}]`,sum[k]?Math.round(sum[k]*100)/100:'');SV('[data-t=expsJ]',JSON.stringify(rs));SV('.sstore [data-t=otherNote]',rs.filter(x=>x.c==='other'&&x.n).map(x=>x.n).join(' + '));
       $('#ovl').innerHTML='';slipCalc()};return}
-  if(kind==='bank'){const banks=[...f.querySelectorAll('.sstore [data-bank]')].map(i=>[i.dataset.bank,i.value]);
-    shell('إيرادات التحويل البنكي','🏦',`<p class="fnote">اضغط على البنك اللي وصله التحويل واكتب المبلغ.</p><div class="bkchips">${banks.map(([b,v])=>`<button type="button" data-bk="${esc(b)}" aria-pressed="${!!Number(v)}"><span>🏦</span>${esc('البنك '+diffLabel('bank:'+b))}</button>`).join('')}</div>
-      <div id="rvBk">${banks.map(([b,v])=>`<label class="rvbig bk" data-bkrow="${esc(b)}" ${Number(v)?'':'hidden'}><span>${esc('البنك '+diffLabel('bank:'+b))}</span><input inputmode="decimal" placeholder="0" value="${esc(v)}"><i>ر.س</i></label>`).join('')}</div><div class="rvcalc" id="rvCalc"></div>`);
-    const calc=()=>{const t=[...document.querySelectorAll('#rvBk label:not([hidden]) input')].reduce((a,i)=>a+N(i.value),0);$('#rvCalc').innerHTML=`<span class="tt">إجمالي التحويلات<b class="n">${fm(t)}</b></span>`};calc();$('#ov').addEventListener('input',calc);
-    $('#ov').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const rw=document.querySelector(`#rvBk [data-bkrow="${CSS.escape(b.dataset.bk)}"]`);rw.hidden=!on;if(on)rw.querySelector('input').focus();else rw.querySelector('input').value='';calc()});
-    $('#rvOk').onclick=()=>{document.querySelectorAll('#rvBk [data-bkrow]').forEach(l=>SV(`.sstore [data-bank="${CSS.escape(l.dataset.bkrow)}"]`,l.hidden?'':l.querySelector('input').value.trim()));$('#ovl').innerHTML='';slipCalc()};return}
+  if(kind==='bank'){const banks=[...f.querySelectorAll('.sstore [data-bank]')].map(i=>[i.dataset.bank,i.value]);let BT={};try{BT=JSON.parse(SG('[data-t=bankJ]')||'{}')||{}}catch(e){}
+    const WDN=d=>{if(!d)return '';const t=new Date(d+'T00:00');return isNaN(t)?'':WD[t.getDay()]};
+    const row=x=>`<div class="bkr ${x.k==='dep'?'dep':''}"><div class="bkr1"><input data-ba inputmode="decimal" placeholder="مبلغ التحويل" value="${esc(x.a??'')}"><div class="bkk"><button type="button" data-bk2="sale" class="${x.k!=='dep'?'on':''}">بيع</button><button type="button" data-bk2="dep" class="${x.k==='dep'?'on':''}">🎉 عربون مناسبة</button></div><button type="button" class="pwx" data-bx aria-label="حذف">✕</button></div>
+      <div class="bkdep"><label><span>رقم الزبون</span><input data-bph type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(x.ph||'')}"></label><label><span>تاريخ المناسبة <em data-bwd>${WDN(x.ed)}</em></span><input data-bed type="date" value="${esc(x.ed||'')}"></label><label class="w"><span>مكان المناسبة</span><input data-bpl placeholder="مثلاً: قاعة ... / حي ..." value="${esc(x.pl||'')}"></label></div>
+      <input data-bn placeholder="ملاحظة (اختياري)" value="${esc(x.n||'')}"></div>`;
+    shell('إيرادات التحويل البنكي','🏦',`<p class="fnote">لكل حساب بطاقة: سجّل كل تحويل وصله لحاله. لو التحويل عربون مناسبة اختر «عربون» واكتب بيانات الزبون.</p>
+      <div id="rvBk">${banks.map(([b,v])=>{const rs=(BT[b]&&BT[b].length)?BT[b]:(Number(v)?[{a:v,k:'sale'}]:[]);return `<div class="bkc" data-bkrow="${esc(b)}"><div class="bkh"><span>🏦 ${esc('البنك '+diffLabel('bank:'+b))}</span><b class="n" data-bkt>0</b></div><div class="bkrs">${rs.map(row).join('')}</div><button type="button" class="btn sm" data-bkadd>+ تحويل</button></div>`}).join('')}</div>
+      <div class="rvcalc" id="rvCalc"></div>`);
+    const rowsOf=c=>[...c.querySelectorAll('.bkr')].map(r=>{const o={a:N(r.querySelector('[data-ba]').value),k:r.classList.contains('dep')?'dep':'sale',n:r.querySelector('[data-bn]').value.trim()};if(o.k==='dep'){o.ph=r.querySelector('[data-bph]').value.trim();o.ed=r.querySelector('[data-bed]').value;o.pl=r.querySelector('[data-bpl]').value.trim()}return o});
+    const calc=()=>{let t=0,d=0;document.querySelectorAll('#rvBk .bkc').forEach(c=>{const rs=rowsOf(c);const s=rs.reduce((a,x)=>a+x.a,0);t+=s;d+=rs.filter(x=>x.k==='dep').reduce((a,x)=>a+x.a,0);c.querySelector('[data-bkt]').textContent=fm(s)});
+      $('#rvCalc').innerHTML=`<span class="tt">دخل الحسابات اليوم<b class="n">${fm(t)}</b></span><span>منها عربون<b class="n">${fm(d)}</b></span><span>مبيعات<b class="n">${fm(t-d)}</b></span>`};calc();
+    $('#ov').addEventListener('input',e=>{if(e.target.matches('[data-bed]')){const w=e.target.closest('label').querySelector('[data-bwd]');if(w)w.textContent=WDN(e.target.value)}calc()});
+    $('#ov').addEventListener('click',e=>{const ad=e.target.closest('[data-bkadd]');if(ad){const c=ad.closest('.bkc');const t=document.createElement('div');t.innerHTML=row({k:'sale'});c.querySelector('.bkrs').appendChild(t.firstChild);c.querySelector('.bkrs').lastChild.querySelector('[data-ba]').focus();calc();return}
+      const k=e.target.closest('[data-bk2]');if(k){const r=k.closest('.bkr');r.classList.toggle('dep',k.dataset.bk2==='dep');r.querySelectorAll('[data-bk2]').forEach(b=>b.classList.toggle('on',b===k));if(k.dataset.bk2==='dep')r.querySelector('[data-bph]').focus();calc();return}
+      const x=e.target.closest('[data-bx]');if(x){x.closest('.bkr').remove();calc()}});
+    $('#rvOk').onclick=()=>{const out={};let bad=null;document.querySelectorAll('#rvBk .bkc').forEach(c=>{const b=c.dataset.bkrow;const rs=rowsOf(c).filter(x=>x.a);rs.filter(x=>x.k==='dep').forEach(x=>{if(!bad&&(!x.ph||!x.ed))bad=!x.ph?'اكتب رقم الزبون للعربون':'حدد تاريخ المناسبة للعربون'});if(rs.length)out[b]=rs;
+        SV(`.sstore [data-bank="${CSS.escape(b)}"]`,rs.length?Math.round(rs.reduce((a,x)=>a+x.a,0)*100)/100:'')});
+      if(bad){toast(bad,3500);return}SV('[data-t=bankJ]',JSON.stringify(out));$('#ovl').innerHTML='';slipCalc()};return}
   if(kind==='card'){let rows=[];try{rows=JSON.parse(SG('[data-t=cardJ]')||'[]')}catch(e){}const cfg=A.cardFees||DEF_FEES;const types=[...cfg.map(x=>[x.k,x.n]),['madaDriver','مدى سايق']];
     const fcfg=k=>cfg.find(x=>x.k===(k==='madaDriver'?'mada':k))||{pct:0,fix:0};
     const row=x=>`<div class="crow"><select data-ct>${types.map(([k,n])=>`<option value="${k}" ${k===x.k?'selected':''}>${esc(n)}</option>`).join('')}</select><input data-ca inputmode="decimal" placeholder="المبلغ" value="${esc(x.a??'')}"><input data-cn inputmode="numeric" placeholder="عمليات" value="${esc(x.n??'')}"><b class="n" data-cf>0</b><button type="button" class="pwx" data-crx aria-label="حذف">✕</button></div>`;
@@ -1952,6 +1974,20 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
       SV('[data-t=cardJ]',JSON.stringify(rs));SV('.sstore [data-k=mada]',rs.filter(x=>x.k!=='madaDriver').reduce((a,x)=>a+x.a,0)||'');SV('.sstore [data-k=madaDriver]',rs.filter(x=>x.k==='madaDriver').reduce((a,x)=>a+x.a,0)||'');
       SV('[data-t=feesManual]',manual?$('#rvMan input').value.trim():'');$('#ovl').innerHTML='';slipCalc()}}}
 document.addEventListener('click',e=>{const b=e.target.closest('#slip [data-rv]');if(b){e.preventDefault();rvSheet(b.dataset.rv)}});
+
+/* ===== عرابين المناسبات: every event deposit received by transfer, upcoming first ===== */
+V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows);
+  const up=all.filter(x=>x.ed>=td).sort((a,b)=>a.ed.localeCompare(b.ed)||a.date.localeCompare(b.date)),past=all.filter(x=>x.ed<td).sort((a,b)=>b.ed.localeCompare(a.ed));
+  const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};const sum=a=>a.reduce((s,x)=>s+(Number(x.a)||0),0);
+  const byBank={};all.filter(x=>String(x.date).startsWith(VM)).forEach(x=>byBank[x.bank]=(byBank[x.bank]||0)+(Number(x.a)||0));
+  const card=x=>{const days=Math.round((new Date(x.ed+'T00:00')-new Date(td+'T00:00'))/864e5);const ph=String(x.ph||'').replace(/\D/g,'');const wa=ph?'966'+ph.replace(/^0/,''):'';
+    return `<div class="depc ${days===0?'today':days===1?'soon':days<0?'done':''}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'انتهت'}</em><b class="n">${fm(x.a)}<small> ر.س</small></b></div>
+     <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
+     <small>استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small></div></div>`};
+  return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>العرابين اللي وصلت بالتحويل البنكي — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div></div>
+   <div class="kpis">${kpi('مناسبات قادمة',sum(up),up.length+' عربون','main')}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),Object.entries(byBank).map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · ')||'—')}</div>
+   <div class="card"><header><h3>القادمة</h3><small>${up.length}</small></header><div class="deps">${up.map(card).join('')||'<div class="empty">ما فيه مناسبات قادمة</div>'}</div></div>
+   ${past.length?`<div class="card"><header><h3>السابقة</h3><small>${past.length}</small></header><div class="deps">${past.slice(0,60).map(card).join('')}</div></div>`:''}`};
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
@@ -4153,6 +4189,7 @@ V.more=()=>{
   return `<div class="mprof"><span class="aav">${esc((ME.name||'?').trim().slice(0,2))}</span><div><b>${esc(ME.name)}</b><small>@${esc(ME.username)} · ${isAdmin()?'شريك / مدير':isPartner()?'شريك':'موظف'}${!isAdmin()&&ME.branch&&ME.branch!=='all'?' · فرع '+esc(ME.branch):''}</small></div></div>
   ${ownerChip()?`<div class="mown">${ownerChip()}</div>`:''}
 
+  ${can('deposits')?`<div class="mgrp"><h4>المناسبات</h4>${row('#deposits','i-files','عرابين المناسبات','العرابين المحولة للحسابات — ومواعيد المناسبات القادمة')}</div>`:''}
   ${can('profit')?`<div class="mgrp"><h4>الأرباح</h4>${row('#profit','i-chart','صافي الأرباح','المبيعات ناقص كل المصروفات — بدون الضريبة، لأي فترة')}</div>`:''}
   <div class="mgrp"><h4>التقارير</h4>${RPT().some(g=>g[1].some(x=>can(x[4])))?row('#reports','i-files','كل التقارير','PDF وصورة وExcel لكل أقسام البرنامج'):''}${can('summary')?row('#reports','i-chart','ملخص الشهر','المبيعات والفروع وطرق الدفع','data-rpt="sm_m"'):''}${can('wallet')&&myBranches().filter(b=>salesBranches(S).includes(b)).length>1?row('#reports','i-wallet','التقرير الشامل لكل الفروع','كل طريقة دفع ووين صُرف مبلغها','data-rpt="w_all"'):''}${can('spend')?row('#reports','i-spend','تقرير المصروفات','كل البطاقات','data-rpt="sp_all"'):''}${can('report')?row('#report','i-rp','التقرير المالي','الإيرادات والمدفوعات والصافي'):''}${can('vat')?row('#vat','i-tax','الضريبة','الإقرار والمشتريات الخاضعة'):''}${can('archive')?row('#archive','i-arch','أرشيف الشهور','إقفال الشهر وتقاريره'):''}</div>
   ${fullHome()&&!ALLF&&can('daily')?`<div class="mgrp"><h4>الإيرادات</h4>${row('#daily','i-ex','اليومية','إدخال ومراجعة يوميات الفروع')}</div>`:''}
@@ -4341,6 +4378,9 @@ function alertsList(){
   if(typeof CARF!=='undefined'&&isAdmin())(A.cars||[]).forEach(c=>carDocs(c).filter(d=>d.days<=60).forEach(d=>out.push({bad:d.days<0,t:d.l+' — سيارة '+c.plate,s:d.days<0?'منتهية منذ '+(-d.days)+' يوم':'تنتهي خلال '+d.days+' يوم',h:'cars'})));
   if(typeof DOCF!=='undefined')(A.staff||[]).filter(isWorking).forEach(st=>stDocs(st).filter(d=>d.days<=60).forEach(d=>out.push({bad:d.days<0,t:d.l+' — '+st.name,s:d.days<0?'منتهية منذ '+(-d.days)+' يوم':'تنتهي خلال '+d.days+' يوم',h:'salaries'})));
   {const td=todayIso();(A.staff||[]).filter(s=>stStatus(s)==='leave'&&s.returnDate&&s.returnDate<td).forEach(s=>out.push({bad:true,t:'تجاوز تاريخ المباشرة — '+s.name,s:'كان المفروض يباشر '+s.returnDate+' — حدّث حالته',h:'staff'}));(A.staff||[]).filter(s=>stStatus(s)==='leave'&&s.returnDate===td).forEach(s=>out.push({bad:false,t:'يباشر اليوم — '+s.name,s:'بعد إجازة من '+s.leaveStart,h:'staff'}))}
+  /* event-deposit reminders: today's and tomorrow's events */
+  {const td=todayIso(),tm=(()=>{const d=new Date(td+'T00:00');d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),bs=myBranches();
+   A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows).filter(x=>x.ed===td||x.ed===tm).sort((a,b)=>a.ed.localeCompare(b.ed)).forEach(x=>out.unshift({bad:x.ed===td,t:(x.ed===td?'🎉 اليوم مناسبة — ':'🎉 بكرة مناسبة — ')+'عربون '+fm(x.a)+' ر.س',s:`مستلم بتاريخ ${x.date} · فرع ${x.branch} · الزبون ${x.ph}${x.pl?' · '+x.pl:''}${x.n?' · '+x.n:''}`,h:'deposits'}))}
   {const rt=A.days.filter(r=>r.returnedAt&&myBranches().includes(r.branch)&&!isAdmin()&&!canConfirmRecv(String(r.date).slice(0,7)));if(rt.length)out.push({bad:true,t:'يوميات مرجعة للتعديل',s:rt.map(r=>`${r.branch} ${String(r.date).slice(8)}${r.returnNote?' ('+r.returnNote+')':''}`).join('، '),h:'daily'})}
   {const rq=A.days.filter(r=>r.recvReq&&ME&&r.by===ME.username&&!r.received);if(rq.length)out.push({bad:true,t:'طلبات استلام تنتظر موافقتك',s:rq.map(r=>`${r.branch} ${String(r.date).slice(8)}: ${fm(r.recvReq.amt)} لـ ${nameOf(r.recvReq.by)}`).join('، '),h:'mywallet'})}
   {const ls=lateSalaries();if(ls.length)out.push({bad:true,t:'رواتب متأخرة',s:`${ls.length} موظف تجاوز يوم استحقاقه · ${fm(ls.reduce((a,p)=>a+p.left,0))} ر.س`,h:'payroll'});const ms=missingStaffPay();if(ms.length&&VM<=thisMonth()&&S.payroll.length===0)out.push({bad:false,t:'رواتب '+mName()+' ما انضافت',s:`${ms.length} موظف في قاعدة الموظفين`,h:'payroll'})}
