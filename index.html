@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="9ee2379920"><meta name="roshan-ver" content="1.0.35"><meta name="roshan-built" content="2026-12-05 01:32"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="ff964dac96"><meta name="roshan-ver" content="1.0.36"><meta name="roshan-built" content="2026-12-05 09:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2426,11 +2426,17 @@ function importMerge(d){if(d.biz&&typeof d.biz==='object'){A.biz={...(A.biz||{})
     addL('jobTitles',x.title);addL('nationalities',x.nationality);addL('branches',x.branch)});
   (d.permits||[]).forEach(x=>{if(!x||!x.type)return;const k=p=>[nmKey(p.type),nmKey(p.entity),String(p.number||'').trim()].join('|');
     if(A.permits.some(p=>k(p)===k(x))){ps++;return}A.permits.push({id:uid('pm'),type:x.type,entity:x.entity||'',number:x.number||'',start:x.start||'',end:x.end||''});pa++;addL('branches',x.entity);addL('permitTypes',x.type)});
+  let ca=0,cu=0,fa=0,fu=0;A.companies=A.companies||[];A.fixedExp=A.fixedExp||[];
+  (d.companies||[]).forEach(x=>{if(!x||!x.name)return;const e=A.companies.find(c=>nmKey(c.name)===nmKey(x.name));const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null));
+    if(e){Object.assign(e,clean);cu++}else{A.companies.push({id:uid('co'),supply:'أخرى',...clean});ca++}});
+  (d.fixedExp||[]).forEach(x=>{if(!x||!x.name)return;const e=A.fixedExp.find(f=>nmKey(f.name)===nmKey(x.name));const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null));
+    if(e){Object.assign(e,clean);fu++}else{A.fixedExp.push({id:uid('fx'),taxable:false,...clean});fa++}});
+  if(ca+cu+fa+fu)audit('استيراد','الشركات والمصروفات الثابتة',`شركات +${ca} / تحديث ${cu} · ثابتة +${fa} / تحديث ${fu}`);
   audit('استيراد','الموظفين والتصاريح',`موظفين +${sa} / تحديث ${su} · تصاريح +${pa} / مكرر ${ps}`);
-  commit(sa+su+pa+ps?`تم الاستيراد: ${sa} موظف جديد، ${su} تحديث، ${pa} تصريح${ps?' ('+ps+' مكرر تجاهلته)':''}`:'تم حفظ بيانات المنشأة','staff','permits','meta');return {sa,su,pa,ps}}
+  commit([sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:''].filter(Boolean).join('، ')?'تم الاستيراد: '+[sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:''].filter(Boolean).join('، '):'تم حفظ بيانات المنشأة','staff','permits','companies','fixedExp','meta');return {sa,su,pa,ps}}
 document.addEventListener('change',e=>{if(e.target.id!=='impMerge')return;if(!isAdmin())return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=()=>{let d;try{d=JSON.parse(String(rd.result||'').replace(/^\uFEFF/,'').trim())}catch(x){toast('الملف ما ينقرأ — تأكد إنك اخترت ملف روشان (.json) نفسه',5000);e.target.value='';return}try{if(!d||(!d.staff&&!d.permits&&!d.biz))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length;
-    if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast(x&&x.message?'تعذّر الاستيراد: '+x.message:'الملف ما فيه موظفين ولا تصاريح ولا بيانات منشأة',5000)}e.target.value=''};rd.readAsText(f,'utf-8')},true);
+  rd.onload=()=>{let d;try{d=JSON.parse(String(rd.result||'').replace(/^\uFEFF/,'').trim())}catch(x){toast('الملف ما ينقرأ — تأكد إنك اخترت ملف روشان (.json) نفسه',5000);e.target.value='';return}try{if(!d||(!d.staff&&!d.permits&&!d.biz&&!d.companies&&!d.fixedExp))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length,nc=(d.companies||[]).length,nf=(d.fixedExp||[]).length;
+    if(nc+nf){if(!confirm(`الملف فيه ${nc} شركة و${nf} مصروف ثابت${n||m?` و${n} موظف و${m} تصريح`:''}. أضيفها؟ (ما ينمسح شي)`))return}else if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast(x&&x.message?'تعذّر الاستيراد: '+x.message:'الملف ما فيه موظفين ولا تصاريح ولا بيانات منشأة',5000)}e.target.value=''};rd.readAsText(f,'utf-8')},true);
 
 /* ---------- export ---------- */
 let dlNS=null;
