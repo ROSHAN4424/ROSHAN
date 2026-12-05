@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2471de3815"><meta name="roshan-ver" content="1.0.37"><meta name="roshan-built" content="2026-12-05 09:37"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="6c3a8cc4f5"><meta name="roshan-ver" content="1.0.38"><meta name="roshan-built" content="2026-12-05 09:39"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3834,7 +3834,7 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fIn'&&!QL_BUS
 const _qlEnter=enterApp;
 enterApp=function(u){_qlEnter(u);const pend=QL_PEND;QL_PEND=null;if(!pend||!u||!qlOK())return;const ql=qlGet();
   if(ql&&sameU(ql.un,u.username)){qlRefresh(ql,pend.p);return}
-  try{if(localStorage.getItem('roshan-ql-no-'+String(u.username).toLowerCase()))return}catch(e){}
+  try{if(localStorage.getItem('roshan-ql-off')||localStorage.getItem('roshan-ql-no-'+String(u.username).toLowerCase()))return}catch(e){}
   setTimeout(()=>{if(ME&&!document.getElementById('ov'))qlSetup(u,pend.p)},1600)};
 /* password changed since quick sign-in was set: keep both locks in step with the new one */
 async function qlRefresh(ql,pw){try{if(ql.fid){const k=await qlDevKey(false);if(k){const old=await qlDec(k,ql.fid.box).catch(()=>null);if(old!==pw){ql.fid.box=await qlEnc(k,pw);qlSet(ql)}}}}catch(e){}}
