@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="600bcbf8aa"><meta name="roshan-ver" content="1.0.47"><meta name="roshan-built" content="2026-12-05 15:04"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="739ecf85e9"><meta name="roshan-ver" content="1.0.48"><meta name="roshan-built" content="2026-12-05 15:07"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2881,7 +2881,7 @@ function walletSpendForm(){const w=myWalletData();if(w.tot<=0){toast('ما عن�
   openForm({title:'صرف من العهدة',row:{k:'wh'},hint:`النقد اللي عندك: <b class="n">${fm(w.tot)}</b> ر.س — المبلغ ينخصم منه وينسجل مصروف على يومياتك.`,
     fields:[{k:'k',l:'نوع الصرف',t:'seg',w:1,req:1,o:()=>[['wh','📦 للمستودع'],['fix','🛠 إصلاح طارئ'],['other','🧾 أخرى']]},
       {k:'a',l:'المبلغ',t:'num',req:1,valid:v=>{const a=Number(v)||0;return a<=0?'اكتب المبلغ':a>w.tot+0.009?`عندك ${fm(w.tot)} ر.س بس`:''}},
-      {k:'n',l:'البيان (وش اشتريت / وش انصلح)',t:'text',w:1,req:1}],
+      {k:'n',l:'بيان الصرف',t:'text',w:1,req:1}],
     onSave:o=>{let left=Math.round((Number(o.a)||0)*100)/100;const c=o.k==='wh'?'wh':'other',now=new Date().toISOString();
       const held=w.held.slice().sort((a,b)=>String(b.date).localeCompare(a.date));
       for(const r of held){if(left<=0.009)break;const take=Math.min(left,dayRem(r));if(take<=0)continue;
