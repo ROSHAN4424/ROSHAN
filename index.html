@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="10775827e9"><meta name="roshan-ver" content="1.0.39"><meta name="roshan-built" content="2026-12-05 09:49"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="e1c89d3a10"><meta name="roshan-ver" content="1.0.40"><meta name="roshan-built" content="2026-12-05 13:38"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -294,6 +294,7 @@ a.btn{text-decoration:none}
 .lg{width:min(430px,100%);text-align:center}
 .lg>img{width:190px;height:190px;border-radius:32px;box-shadow:0 18px 44px #0006;border:1px solid #ffffff2e}
 .lg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lg .lsub{margin-top:14px!important}.lg .lsub{color:#c9c3f2;margin:0 0 22px;font-size:14.5px}
+.pdpr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:start;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}
 .qlcard{text-align:center;justify-items:center;gap:10px;min-width:min(360px,92vw)}.qlav{width:72px;height:72px;border-radius:22px;background:var(--soft);color:var(--p);display:grid;place-items:center;font-size:32px;font-weight:800}
 .qlg{color:var(--mute);font-size:15px}.qln{margin:0;font-size:26px}.qldots{display:flex;gap:14px;justify-content:center;margin:8px 0}.qldots i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .15s,transform .15s}.qldots i.on{background:var(--p);transform:scale(1.1)}
 .qlshake{animation:qlsh .4s}@keyframes qlsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}.qlmsg{min-height:20px;color:var(--bad);font-size:13.5px;font-weight:600}
@@ -2785,19 +2786,42 @@ function custodyWallet(){return `<div class="ph"><div><h2>محفظتي</h2><p>${
 /* ===== ديون الشركاء: taken from the branch cash in the daily slip (shop purchases / withdrawals) ===== */
 function pdData(brs){const rows=[];(A.days||[]).filter(d=>brs.includes(d.branch)&&inRG(d.date)).forEach(d=>expRowsOf(d).filter(e=>e.c==='pd').forEach(e=>rows.push({date:d.date,b:d.branch,p:e.p||'—',t:e.t||'',a:Number(e.a)||0,n:e.n||'',by:d.by})));
   rows.sort((a,b)=>String(b.date).localeCompare(a.date));const by={};rows.forEach(r=>{const x=by[r.p]=by[r.p]||{buy:0,draw:0,tot:0,n:0};x[r.t==='draw'?'draw':'buy']+=r.a;x.tot+=r.a;x.n++});
-  return {rows,by,tot:rows.reduce((a,r)=>a+r.a,0),buy:rows.filter(r=>r.t!=='draw').reduce((a,r)=>a+r.a,0),draw:rows.filter(r=>r.t==='draw').reduce((a,r)=>a+r.a,0)}}
+  const pays=(A.spend||[]).filter(x=>x.pot==='pdpay'&&inRG(x.date)).sort((a,b)=>String(b.date).localeCompare(a.date));
+  const bal=pdBal(brs,RG().to);Object.keys(bal).forEach(p=>{if(!by[p]&&bal[p].rem>0.009)by[p]={buy:0,draw:0,tot:0,n:0}});Object.keys(by).forEach(p=>{const z=bal[p]||{owed:0,paid:0,rem:0};by[p].paidAll=z.paid;by[p].rem=z.rem;by[p].paid=pays.filter(x=>x.p===p).reduce((s,x)=>s+SPN(x.amt),0)});
+  return {rows,by,pays,paid:pays.reduce((s,x)=>s+SPN(x.amt),0),rem:Object.values(bal).reduce((s,z)=>s+Math.max(0,z.rem),0),tot:rows.reduce((a,r)=>a+r.a,0),buy:rows.filter(r=>r.t!=='draw').reduce((a,r)=>a+r.a,0),draw:rows.filter(r=>r.t==='draw').reduce((a,r)=>a+r.a,0)}}
+/* what each partner still owes, all time up to a date: debts from the slips − repayments */
+function pdBal(brs,end){const o={};const g=p=>o[p]=o[p]||{owed:0,paid:0,rem:0};
+  (A.days||[]).filter(d=>(!brs||brs.includes(d.branch))&&(!end||String(d.date)<=end)).forEach(d=>expRowsOf(d).filter(e=>e.c==='pd').forEach(e=>{g(e.p||'—').owed+=Number(e.a)||0}));
+  (A.spend||[]).filter(x=>x.pot==='pdpay'&&(!end||String(x.date)<=end)).forEach(x=>{g(x.p||'—').paid+=SPN(x.amt)});
+  Object.values(o).forEach(z=>{z.owed=r2s(z.owed);z.paid=r2s(z.paid);z.rem=r2s(z.owed-z.paid)});return o}
+const PD_SRC=()=>[...spSplitSrcs().map(([k,l])=>[k,l]),['offset','خصم من أرباحه (بدون مبلغ)']];
+const canPdPay=()=>isAdmin()||canEd('spend');
+function pdPayForm(p,id){if(!canPdPay())return;const r=id?(A.spend||[]).find(x=>x.id===id):null;const bal=pdBal(null,null);
+  const names=[...new Set([...(A.lists&&A.lists.partners||[]),...Object.keys(bal).filter(k=>k!=='—')])];
+  const remOf=n=>r2s(((bal[n]||{}).rem||0)+(r&&r.p===n?SPN(r.amt):0));
+  openForm({title:r?'تعديل سداد دين شريك':'سداد دين شريك',row:r?{...r}:{p:p||names.find(n=>remOf(n)>0)||'',date:todayIso(),src:'cash'},
+    hint:'المبلغ يرجع للمصدر اللي تختاره ويصير متاح للصرف. «خصم من أرباحه» يقفل الدين بدون ما يدخل مبلغ.',
+    fields:[{k:'p',l:'الشريك',t:'sel',req:1,w:1,o:()=>names.map(n=>[n,n+(remOf(n)>0?' — عليه '+fm(remOf(n)):'')])},
+      {k:'amt',l:'المبلغ',t:'num',req:1,valid:(v,o)=>{const m=remOf(o.p);return SPN(v)<=0?'اكتب المبلغ':SPN(v)>m+0.009?`المتبقي على ${o.p} ${fm(m)} ر.س بس`:''}},
+      {k:'src',l:'طريقة السداد',t:'seg',w:1,req:1,o:()=>PD_SRC()},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
+    onSave:o=>{A.spend=A.spend||[];o.amt=SPN(o.amt);if(r){Object.assign(r,o);audit('تعديل','سداد دين شريك',`${o.p} ${fm(o.amt)}`)}else{A.spend.push({...o,id:uid('pp'),pot:'pdpay',dir:'pdpay',by:ME.username,at:new Date().toISOString()});audit('إضافة','سداد دين شريك',`${o.p} ${fm(o.amt)}`)}commit('تم تسجيل السداد','spend')},
+    onDel:r&&(isAdmin()||canDel())?()=>{A.spend=A.spend.filter(x=>x.id!==id);audit('حذف','سداد دين شريك',`${r.p} ${fm(r.amt)}`);commit('تم الحذف','spend')}:null})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdpay]');if(!b)return;e.preventDefault();e.stopPropagation();pdPayForm(b.dataset.pdpay||'',b.dataset.pid||null)},true);
+const pdSrcL=k=>k==='offset'?'خصم من الأرباح':spSrcL(k);
 function pdCard(brs){const d=pdData(brs);return `<button type="button" class="wcard wpd" data-wbr="__pd"><div class="wtop"><span>ديون الشركاء — من النقد</span><span class="wic2">🤝</span></div>
-  <div class="wbal"><small>إجمالي ديون الشركاء · ${esc(RG().label)}</small>${typeof cur$==='function'?cur$(d.tot):'<b class="n">'+fm(d.tot)+'</b>'}<small>${Object.keys(d.by).length?Object.entries(d.by).map(([p,x])=>esc(p)+' '+fm(x.tot)).join(' · '):'ما فيه ديون مسجلة'}</small></div>
-  <div class="wmini"><span>مشتريات من المحل<b class="n">${fm(d.buy)}</b></span><span>سحبيات<b class="n">${fm(d.draw)}</b></span><span>عدد<b class="n">${d.rows.length}</b></span></div></button>`}
-function pdDetail(brs){const d=pdData(brs);const dl=x=>{const t=new Date(x+'T00:00');return WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};
+  <div class="wbal"><small>المتبقي على الشركاء</small>${typeof cur$==='function'?cur$(d.rem):'<b class="n">'+fm(d.rem)+'</b>'}<small>${Object.entries(d.by).filter(([,x])=>x.rem>0.009).map(([p,x])=>esc(p)+' '+fm(x.rem)).join(' · ')||'كل الديون مسددة ✓'}</small></div>
+  <div class="wmini"><span>ديون ${esc(RG().label)}<b class="n">${fm(d.tot)}</b></span><span>مسدد<b class="n">${fm(d.paid)}</b></span><span>سحبيات<b class="n">${fm(d.draw)}</b></span></div></button>`}
+function pdDetail(brs){const d=pdData(brs);const dl=x=>{const t=new Date(x+'T00:00');return WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};const can=canPdPay();
   return `<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-wbr="__cash">‹ النقد المستلم</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div>${rgChip()}
-   <div class="wcard wpd big"><div class="wtop"><span>ديون الشركاء — من النقد</span><span class="wic2">🤝</span></div><div class="wbal"><small>الإجمالي</small>${cur$(d.tot)}<small>تنخصم من نقد اليومية ويحددها مدخل البيانات</small></div>
-    <div class="wmini"><span>مشتريات من المحل<b class="n">${fm(d.buy)}</b></span><span>سحبيات<b class="n">${fm(d.draw)}</b></span><span>عدد<b class="n">${d.rows.length}</b></span></div></div>
-   <div class="wvsrcs">${Object.entries(d.by).sort((a,b)=>b[1].tot-a[1].tot).map(([p,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">👤</span><span class="wst"><b>${esc(p)}</b><small>${x.n} عملية · مشتريات ${fm(x.buy)} · سحبيات ${fm(x.draw)}</small></span><span class="wcol"><b class="n warn">${fm(x.tot)}</b><small>عليه</small></span></div></div>`).join('')||'<div class="empty card">ما فيه ديون شركاء في هالفترة</div>'}</div>
-   <div class="card"><header><h3>السجل</h3><small>${d.rows.length} عملية</small></header><div class="wdays">${d.rows.map(r=>`<div><span>${esc(r.p)} · ${esc(pdT(r.t)||'—')}<small> — فرع ${esc(r.b)} · ${esc(dl(r.date))}${r.n?' · '+esc(r.n):''}${r.by?' · '+esc(nameOf(r.by)):''}</small></span><b class="n">${fm(r.a)}</b></div>`).join('')||'<div class="empty">—</div>'}</div></div>`}
+   <div class="wcard wpd big"><div class="wtop"><span>ديون الشركاء — من النقد</span><span class="wic2">🤝</span></div><div class="wbal"><small>المتبقي على الشركاء (كل الفترات)</small>${cur$(d.rem)}<small>الديون تنخصم من نقد اليومية ويحددها مدخل البيانات — والسداد يرجع المبلغ للمصدر</small></div>
+    <div class="wmini"><span>ديون الفترة<b class="n">${fm(d.tot)}</b></span><span>مسدد في الفترة<b class="n">${fm(d.paid)}</b></span><span>مشتريات / سحبيات<b class="n">${fm(d.buy)} / ${fm(d.draw)}</b></span></div></div>
+   ${can?`<button type="button" class="btn pri" data-pdpay="" style="width:100%">✓ تسجيل سداد دين شريك</button>`:''}
+   <div class="wvsrcs">${Object.entries(d.by).sort((a,b)=>b[1].rem-a[1].rem).map(([p,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">👤</span><span class="wst"><b>${esc(p)}</b><small>ديون الفترة ${fm(x.tot)} · مشتريات ${fm(x.buy)} · سحبيات ${fm(x.draw)} · مسدد ${fm(x.paid)}</small></span><span class="wcol"><b class="n ${x.rem>0.009?'warn':'ok'}">${x.rem>0.009?fm(x.rem):'✓'}</b><small>${x.rem>0.009?'باقي عليه':'مسدد'}</small></span></div>${can&&x.rem>0.009?`<button type="button" class="btn sm" data-pdpay="${esc(p)}" style="margin:0 12px 12px">سداد ${esc(p)}</button>`:''}</div>`).join('')||'<div class="empty card">ما فيه ديون شركاء</div>'}</div>
+   ${d.pays.length?`<div class="card"><header><h3>السداد</h3><small>${d.pays.length} عملية · ${fm(d.paid)} ر.س</small></header><div class="wdays">${d.pays.map(x=>`<${can?'button type="button" data-pdpay="'+esc(x.p)+'" data-pid="'+esc(x.id)+'"':'div'} class="pdpr"><span>${esc(x.p)} · ${esc(pdSrcL(x.src))}<small> — ${esc(dl(x.date))}${x.note?' · '+esc(x.note):''}</small></span><b class="n ok">${fm(x.amt)}</b></${can?'button':'div'}>`).join('')}</div></div>`:''}
+   <div class="card"><header><h3>سجل الديون</h3><small>${d.rows.length} عملية</small></header><div class="wdays">${d.rows.map(r=>`<div><span>${esc(r.p)} · ${esc(pdT(r.t)||'—')}<small> — فرع ${esc(r.b)} · ${esc(dl(r.date))}${r.n?' · '+esc(r.n):''}${r.by?' · '+esc(nameOf(r.by)):''}</small></span><b class="n">${fm(r.a)}</b></div>`).join('')||'<div class="empty">—</div>'}</div></div>`}
 {const _pw=PDF.wallet;PDF.wallet=()=>{if(tabState.wBr!=='__pd')return _pw();const brs=myBranches().filter(b=>salesBranches(S).includes(b)||(A.days||[]).some(d=>d.branch===b));const d=pdData(brs);
-  return {name:'ديون-الشركاء-'+RG().from,html:pdfHead('ديون الشركاء من النقد — '+RG().label,null,['الإجمالي',fm(d.tot)+' ر.س'])+pk([['الإجمالي',d.tot],['مشتريات من المحل',d.buy],['سحبيات',d.draw]])+
-   '<h2 data-b>حسب الشريك</h2>'+ptable([{h:'الشريك',v:r=>r[0]},{h:'عدد',v:r=>r[1].n,n:1},{h:'مشتريات من المحل',v:r=>r[1].buy,n:1},{h:'سحبيات',v:r=>r[1].draw,n:1},{h:'الإجمالي',v:r=>r[1].tot,n:1}],Object.entries(d.by),['الإجمالي',d.rows.length,d.buy,d.draw,d.tot])+
+  return {name:'ديون-الشركاء-'+RG().from,html:pdfHead('ديون الشركاء من النقد — '+RG().label,null,['المتبقي على الشركاء',fm(d.rem)+' ر.س'])+pk([['ديون الفترة',d.tot],['مشتريات من المحل',d.buy],['سحبيات',d.draw],['مسدد في الفترة',d.paid],['المتبقي (كل الفترات)',d.rem]])+
+   '<h2 data-b>حسب الشريك</h2>'+ptable([{h:'الشريك',v:r=>r[0]},{h:'عدد',v:r=>r[1].n,n:1},{h:'مشتريات من المحل',v:r=>r[1].buy,n:1},{h:'سحبيات',v:r=>r[1].draw,n:1},{h:'ديون الفترة',v:r=>r[1].tot,n:1},{h:'مسدد في الفترة',v:r=>r[1].paid,n:1},{h:'المتبقي عليه',v:r=>Math.max(0,r[1].rem),n:1}],Object.entries(d.by),['الإجمالي',d.rows.length,d.buy,d.draw,d.tot,d.paid,d.rem])+(d.pays.length?'<h2 data-b>السداد</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'الشريك',v:r=>r.p},{h:'طريقة السداد',v:r=>pdSrcL(r.src)},{h:'ملاحظة',v:r=>r.note||''},{h:'المبلغ',v:r=>r.amt,n:1}],d.pays.slice().reverse(),['الإجمالي','','','',d.paid]):'')+
    '<h2 data-b>السجل</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'الفرع',v:r=>r.b},{h:'الشريك',v:r=>r.p},{h:'النوع',v:r=>pdT(r.t)},{h:'ملاحظة',v:r=>r.n},{h:'المدخل',v:r=>r.by?nameOf(r.by):''},{h:'المبلغ',v:r=>r.a,n:1}],d.rows.slice().reverse(),['الإجمالي','','','','','',d.tot])+pfoot()}}}
 
 /* ================= VAT: purchase invoices register + VAT return ================= */
@@ -3084,6 +3108,8 @@ function srcAvail(skip){const end=RG().to,brs=myBranches();const av={};spSplitSr
     Object.entries(r.bank||{}).forEach(([b,v])=>add('bank:'+b,SPN(v)));
     const m=SPN(r.mada),md=SPN(r.madaDriver),f=m+md?cardFees({cardFees:A.cardFees||[]},d,m+md):0;add('mada',m+md-f)});
   (A.spend||[]).filter(x=>x.dir==='in'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(x.src,-SPN(x.amt)));
+  /* partner repaid a debt in cash or by transfer: the money is back in that source */
+  (A.spend||[]).filter(x=>x.pot==='pdpay'&&x.src&&x.src!=='offset'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(x.src,SPN(x.amt)));
   Object.keys(av).forEach(k=>av[k]=r2s(av[k]));return av}
 /* source picker shared by income + spend forms */
 function srcRowsHtml(list,pre,avail){return `<div class="srlist">${list.map(([k,l])=>`<div class="srow ${pre[k]!=null&&pre[k]!==0?'on':''}" data-s="${esc(k)}" ${avail?`data-avn="${SPN(avail[k])}"`:''} style="--c:${SRC_C(k)}"><button type="button" class="srhit" aria-pressed="${!!pre[k]}"><span class="sric">${SRC_I(k)}</span><span class="srl"><b>${esc(l)}</b><small>${avail?'المتاح '+fm(avail[k]||0):''}</small></span><span class="srck">✓</span></button><input type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" value="${pre[k]||''}" aria-label="مبلغ ${esc(l)}"></div>`).join('')}</div>`}
@@ -4113,7 +4139,7 @@ function cashPending(){
     const o=out[r.branch]||(out[r.branch]={n:0,sum:0,months:new Set()});o.n++;o.sum+=rem;o.months.add(String(r.date).slice(0,7))}
   return out;
 }
-function partnerOwed(){const by={};(A.partnerDebts||[]).filter(p=>myBranches().includes(p.branch)).forEach(p=>{by[p.name]=(by[p.name]||0)+pdRem(p)});for(const k in by)if(by[k]<=0.009)delete by[k];return by}
+function partnerOwed(){const by={};(A.partnerDebts||[]).filter(p=>myBranches().includes(p.branch)).forEach(p=>{by[p.name]=(by[p.name]||0)+pdRem(p)});if(typeof pdBal==='function'){const b=pdBal(myBranches(),null);Object.entries(b).forEach(([k,z])=>{by[k]=(by[k]||0)+z.rem})}for(const k in by)if(by[k]<=0.009)delete by[k];return by}
 function walletBadge(){const a=Object.values(cashPending()).reduce((s,o)=>s+o.n,0),b=Object.keys(partnerOwed()).length;const e=$('#walletN'),r=$('#recvN');if(e){e.hidden=!b;e.textContent=b}if(r){r.hidden=!a;r.textContent=a>99?'99+':a}}
 const dayRem=r0=>{const r=adjRow(r0);return (Number(r.cash)||0)-((Number(r.wh)||0)+(Number(r.gas)||0)+(Number(r.fuel)||0)+(Number(r.other)||0)+(Number(r.pd)||0));}
 function recvSheet(){
