@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="506280da5f"><meta name="roshan-ver" content="1.0.50"><meta name="roshan-built" content="2026-12-05 15:44"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="fa342f8e46"><meta name="roshan-ver" content="1.0.51"><meta name="roshan-built" content="2026-12-05 21:14"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2703,7 +2703,18 @@ async function exportCardXlsx(kind,nm){let d=null;try{d=PDF[kind]()}catch(e){}if
   const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});saveFile(`روشان-${String(nm||XP_NAME[kind]||kind).replace(/\s+/g,'-')}-${VM}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 
 /* ===== copy any report as plain text (for WhatsApp / notes): built from the same report the PDF uses ===== */
-function reportText(kind){let d=null;try{d=PDF[kind]()}catch(e){}if(!d||!d.html)return '';const box=document.createElement('div');box.innerHTML=d.html;
+function spendText(){const sel=tabState.sp;const L=[];const SEP='━━━━━━━━━━━━━━';const R2=x=>fm(x)+' ر.س';
+  const dn=d=>{const t=new Date(d+'T12:00:00');return t.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long'})+' '+d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4)};
+  const title=sel?POTS.find(x=>x[0]===sel)[1]:'المصروفات';L.push('🧾 *'+title+' — '+RG().label+'*');
+  if(!sel){let tot=0;L.push(SEP);spPots().forEach(([k,l])=>{const o=spPot(k).out;tot+=o;if(o)L.push('• '+l+': *'+R2(o)+'*')});L.push(SEP,'🔸 *إجمالي المصروفات: '+R2(tot)+'*');return L.join('\n')}
+  const p=spPot(sel);let items;
+  if(sel==='br'){const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;items=spDaysR().filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh'&&e.c!=='pd').map(e=>({d:d.date,t:[cl(e.c),e.n,d.branch].filter(Boolean).join(' · '),a:SPN(e.a)})))}
+  else items=p.moves.filter(r=>r.dir==='out').map(r=>{const co=r.pot==='wh'&&r.coId?(coOf(r.coId)||{}).name:'';return {d:r.date,t:[spWho(r),co].filter(Boolean).join(' · '),a:SPN(r.amt)}});
+  items=items.filter(x=>x.a).sort((x,y)=>String(x.d).localeCompare(y.d));
+  if(!items.length){L.push(SEP,'لا يوجد صرف');return L.join('\n')}
+  let cur='';items.forEach(x=>{if(x.d!==cur){cur=x.d;L.push('','📅 *'+dn(x.d)+'*')}L.push('• '+(x.t||'صرف')+' — *'+R2(x.a)+'*')});
+  L.push('',SEP,'🔸 *إجمالي المصروفات: '+R2(items.reduce((s,x)=>s+x.a,0))+'*');return L.join('\n')}
+function reportText(kind){if(kind==='spend')return spendText();let d=null;try{d=PDF[kind]()}catch(e){}if(!d||!d.html)return '';const box=document.createElement('div');box.innerHTML=d.html;
   const T=e=>(e&&e.textContent||'').replace(/\s+/g,' ').trim();const out=[];const SEP='━━━━━━━━━━━━━━';
   const isN=x=>/^-?[\d,]+(\.\d+)?%?$/.test(x);const dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)?x.slice(8)+'/'+x.slice(5,7):x;
   out.push('🧾 *'+(T(box.querySelector('.ittl .ar'))||String(d.name||'').replace(/-/g,' '))+'*');
