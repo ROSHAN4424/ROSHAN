@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="ff964dac96"><meta name="roshan-ver" content="1.0.36"><meta name="roshan-built" content="2026-12-05 09:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="2471de3815"><meta name="roshan-ver" content="1.0.37"><meta name="roshan-built" content="2026-12-05 09:37"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -294,6 +294,12 @@ a.btn{text-decoration:none}
 .lg{width:min(430px,100%);text-align:center}
 .lg>img{width:190px;height:190px;border-radius:32px;box-shadow:0 18px 44px #0006;border:1px solid #ffffff2e}
 .lg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.lg .lsub{margin-top:14px!important}.lg .lsub{color:#c9c3f2;margin:0 0 22px;font-size:14.5px}
+.qlcard{text-align:center;justify-items:center;gap:10px;min-width:min(360px,92vw)}.qlav{width:72px;height:72px;border-radius:22px;background:var(--soft);color:var(--p);display:grid;place-items:center;font-size:32px;font-weight:800}
+.qlg{color:var(--mute);font-size:15px}.qln{margin:0;font-size:26px}.qldots{display:flex;gap:14px;justify-content:center;margin:8px 0}.qldots i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .15s,transform .15s}.qldots i.on{background:var(--p);transform:scale(1.1)}
+.qlshake{animation:qlsh .4s}@keyframes qlsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}.qlmsg{min-height:20px;color:var(--bad);font-size:13.5px;font-weight:600}
+.qlpad{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:300px}.qlpad button{height:62px;border:0;border-radius:20px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:28px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.qlpad button:active{transform:scale(.95);background:var(--line)}
+.qlpad .qlfx{background:transparent;font-size:24px;display:grid;place-items:center;color:var(--p)}.qllinks{display:flex;justify-content:space-between;width:100%;gap:10px;margin-top:4px}
+.qlsheet{text-align:center;display:grid;justify-items:center;gap:8px}.qlsheet h3{margin:4px 0 0}.qlsheet p{margin:0;color:var(--mute)}.qlic{font-size:34px}.linkb.mute{color:var(--mute);font-size:12.5px}
 .lcard{background:var(--card);border-radius:18px;padding:22px;text-align:start;display:grid;gap:14px;box-shadow:0 24px 60px #0006}
 .lcard h2{margin:0;font-size:20px}.lcard p{margin:-6px 0 0;color:var(--mute);font-size:13.5px}
 .pw{position:relative}.pw input{padding-left:50px!important;padding-right:14px!important}
@@ -3794,6 +3800,126 @@ function sessWarn(v,ref){if($('#sessW'))return;const t=v.at?new Date(v.at):null;
   document.body.appendChild(w);$('#sessOut').onclick=()=>{sessStop();logout()};
   $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});w.remove()}}
 
+/* ===== Quick sign-in (like banking apps): a 5-digit code or Face ID, on this device only =====
+   The password is kept on the device encrypted: with a key made from the code (PBKDF2 → AES-GCM),
+   and for Face ID with a device key that never leaves this browser (non-extractable, in IndexedDB),
+   unlocked only after the phone confirms the face (WebAuthn, platform authenticator). */
+const QL_KEY='roshan-ql',QL_LEN=5,QL_MAXBAD=5;let QL_PEND=null,QL_BUSY=false;
+const qlGet=()=>{try{return JSON.parse(localStorage.getItem(QL_KEY)||'null')}catch(e){return null}};
+const qlSet=v=>{try{v?localStorage.setItem(QL_KEY,JSON.stringify(v)):localStorage.removeItem(QL_KEY)}catch(e){}};
+const qb64=a=>{const u=new Uint8Array(a);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const qub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const qlOK=()=>!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
+async function qlPinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function qlEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt));return {iv:qb64(iv),ct:qb64(ct)}}
+async function qlDec(key,o){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:qub64(o.iv)},key,qub64(o.ct)))}
+function qlIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('roshan-ql',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function qlDevKey(create){const db=await qlIdb();const st=m=>db.transaction('k',m).objectStore('k');
+  let k=await new Promise(r=>{const q=st('readonly').get('dev');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)});
+  if(!k&&create){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await new Promise(r=>{const q=st('readwrite').put(k,'dev');q.onsuccess=r;q.onerror=r})}
+  return k}
+async function qlFaceAvail(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function qlFaceCreate(un,name){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Roshan'},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:un,displayName:name||un},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+  authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+  return qb64(c.rawId)}
+async function qlFaceCheck(id){const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:qub64(id)}],userVerification:'required',timeout:60000}});return !!a}
+const qlFaceLabel=()=>/iPhone|iPad|Mac/.test(navigator.userAgent)?'Face ID':'البصمة';
+
+/* --- remember what was typed on the normal sign-in form (read before the form clears the password) --- */
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fIn'&&!QL_BUSY){const u=$('#lUser'),p=$('#lPass');if(u&&p&&p.value)QL_PEND={un:u.value.trim().toLowerCase(),p:p.value}}},true);
+
+/* --- after a successful sign-in: offer to turn it on --- */
+const _qlEnter=enterApp;
+enterApp=function(u){_qlEnter(u);const pend=QL_PEND;QL_PEND=null;if(!pend||!u||!qlOK())return;const ql=qlGet();
+  if(ql&&sameU(ql.un,u.username)){qlRefresh(ql,pend.p);return}
+  try{if(localStorage.getItem('roshan-ql-no-'+String(u.username).toLowerCase()))return}catch(e){}
+  setTimeout(()=>{if(ME&&!document.getElementById('ov'))qlSetup(u,pend.p)},1600)};
+/* password changed since quick sign-in was set: keep both locks in step with the new one */
+async function qlRefresh(ql,pw){try{if(ql.fid){const k=await qlDevKey(false);if(k){const old=await qlDec(k,ql.fid.box).catch(()=>null);if(old!==pw){ql.fid.box=await qlEnc(k,pw);qlSet(ql)}}}}catch(e){}}
+
+/* --- setup sheet: choose the code (twice), then Face ID if the phone has it --- */
+function qlPad(id){return `<div class="qlpad" id="${id}">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`}
+const qlDots=n=>`<div class="qldots">${Array.from({length:QL_LEN},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+function qlSetup(u,pw){let step=1,first='',cur='';const name=u.name||u.username;
+  const draw=(msg)=>{$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet qlsheet" role="dialog" aria-label="الدخول السريع"><div class="grab"></div>
+    <div class="qlic">⚡</div><h3>${step===1?'تفعيل الدخول السريع':'أكّد الرمز'}</h3><p>${step===1?`اختر رمز من ${QL_LEN} أرقام تدخل فيه بدل كلمة المرور — على هذا الجوال فقط.`:'اكتب نفس الرمز مرة ثانية.'}</p>
+    ${qlDots(cur.length)}<div class="qlmsg">${msg||''}</div>${qlPad('qlsp')}
+    <button type="button" class="linkb" id="qlLater">لاحقاً</button><button type="button" class="linkb mute" id="qlNever">لا تسألني مرة ثانية</button></div></div>`;
+    $('#qlLater').onclick=()=>{$('#ovl').innerHTML=''};
+    $('#qlNever').onclick=()=>{try{localStorage.setItem('roshan-ql-no-'+u.username.toLowerCase(),'1')}catch(e){}$('#ovl').innerHTML='';toast('تقدر تفعّله لاحقاً من «م» ← الدخول السريع')};
+    $('#qlsp').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+      if(k==='⌫'){cur=cur.slice(0,-1);return draw()}if(cur.length>=QL_LEN)return;cur+=k;
+      if(cur.length<QL_LEN)return draw();
+      if(step===1){if(/^(\d)\1+$/.test(cur)||'0123456789'.includes(cur)||'9876543210'.includes(cur)){cur='';return draw('اختر رمز أصعب — لا تكرار ولا تسلسل')}first=cur;cur='';step=2;return draw()}
+      if(cur!==first){cur='';first='';step=1;return draw('الرمزين مختلفين — جرّب مرة ثانية')}
+      draw('جاري الحفظ…');try{await qlSave(u,pw,first);}catch(x){cur='';step=1;return draw('تعذّر الحفظ على هذا الجهاز')}
+      if(await qlFaceAvail())qlAskFace(u,pw);else{$('#ovl').innerHTML='';toast('تم تفعيل الدخول السريع ✓')}}};
+  draw()}
+async function qlSave(u,pw,pin){const salt=crypto.getRandomValues(new Uint8Array(16));const key=await qlPinKey(pin,salt);
+  qlSet({v:1,un:u.username.toLowerCase(),name:u.name||u.username,salt:qb64(salt),pin:await qlEnc(key,pw),bad:0,at:new Date().toISOString()})}
+function qlAskFace(u,pw){const L=qlFaceLabel();$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet qlsheet" role="dialog"><div class="grab"></div><div class="qlic">🙂</div>
+  <h3>الدخول بـ ${L}؟</h3><p>تدخل البرنامج بنظرة بدل ما تكتب الرمز. الرمز يبقى شغال احتياط.</p>
+  <button type="button" class="btn pri" id="qlFy" style="width:100%">تفعيل ${L}</button><button type="button" class="linkb" id="qlFn">لاحقاً — الرمز يكفي</button></div></div>`;
+  $('#qlFn').onclick=()=>{$('#ovl').innerHTML='';toast('تم تفعيل الدخول السريع ✓')};
+  $('#qlFy').onclick=async()=>{try{const id=await qlFaceCreate(u.username,u.name);const k=await qlDevKey(true);const ql=qlGet();ql.fid={id,box:await qlEnc(k,pw)};qlSet(ql);$('#ovl').innerHTML='';toast(`تم تفعيل الدخول السريع و${L} ✓`)}
+    catch(x){toast(`ما تفعّل ${L} — الرمز شغال`);$('#ovl').innerHTML=''}}}
+
+/* --- the quick sign-in screen --- */
+function qlScreen(){const ql=qlGet();if(!ql||!qlOK())return false;let el=$('#fQuick');
+  if(!el){el=document.createElement('div');el.className='lcard qlcard';el.id='fQuick';$('#fIn').parentNode.insertBefore(el,$('#fIn'))}
+  const h=new Date().getHours(),greet=h<12?'صباح الخير،':'مساء الخير،';let cur='';
+  const draw=(msg,shake)=>{el.innerHTML=`<div class="qlav">${esc(String(ql.name||ql.un).trim().slice(0,1))}</div><div class="qlg">${greet}</div><h2 class="qln">${esc(ql.name||ql.un)}</h2>
+    <div class="${shake?'qlshake':''}">${qlDots(cur.length)}</div><div class="qlmsg" role="alert">${msg||''}</div>
+    <div class="qlpad" id="qlkp">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}
+     ${ql.fid?`<button type="button" class="qlfx" data-k="face" aria-label="${qlFaceLabel()}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg></button>`:'<span></span>'}
+     <button type="button" data-k="0">0</button><button type="button" class="qlfx" data-k="del" aria-label="مسح">⌫</button></div>
+    <div class="qllinks"><button type="button" class="linkb" id="qlOther">تغيير المستخدم</button><button type="button" class="linkb" id="qlForgot">نسيت رمز الدخول؟</button></div>`;
+    $('#qlOther').onclick=()=>{el.hidden=true;showForm('fIn');$('#lUser').value='';setTimeout(()=>$('#lUser').focus(),50)};
+    $('#qlForgot').onclick=()=>{if(!confirm('بيتوقف الدخول السريع على هذا الجوال، وتدخل بكلمة المرور. تكمل؟'))return;qlSet(null);el.hidden=true;showForm('fIn');$('#lUser').value=ql.un;setTimeout(()=>$('#lPass').focus(),50)};
+    $('#qlkp').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||QL_BUSY)return;const k=b.dataset.k;
+      if(k==='face')return qlFaceGo(ql,draw);if(k==='del'){cur=cur.slice(0,-1);return draw()}
+      if(cur.length>=QL_LEN)return;cur+=k;draw();if(cur.length===QL_LEN)qlPinGo(ql,cur,m=>{cur='';draw(m,true)})}};
+  draw();['fIn','fSign','fRec','fKey'].forEach(id=>{const f=$('#'+id);if(f)f.hidden=true});el.hidden=false;
+  if(ql.fid&&!sessionStorage.getItem('ql-face-tried')){try{sessionStorage.setItem('ql-face-tried','1')}catch(e){}setTimeout(()=>qlFaceGo(ql,draw),400)}
+  return true}
+async function qlPinGo(ql,pin,fail){QL_BUSY=true;let pw=null;
+  try{pw=await qlDec(await qlPinKey(pin,qub64(ql.salt)),ql.pin)}catch(e){}
+  QL_BUSY=false;if(pw==null){ql.bad=(ql.bad||0)+1;
+    if(ql.bad>=QL_MAXBAD){qlSet(null);$('#fQuick').hidden=true;showForm('fIn');$('#lUser').value=ql.un;$('#lErr').textContent='توقف الدخول السريع بعد محاولات خاطئة — ادخل بكلمة المرور';return}
+    qlSet(ql);return fail(`الرمز غير صحيح — باقي ${QL_MAXBAD-ql.bad} محاولات`)}
+  ql.bad=0;qlSet(ql);qlSignIn(ql,pw,fail)}
+async function qlFaceGo(ql,draw){if(!ql.fid)return;try{QL_BUSY=true;const ok=await qlFaceCheck(ql.fid.id);const k=ok&&await qlDevKey(false);const pw=k&&await qlDec(k,ql.fid.box);QL_BUSY=false;
+  if(!pw)return draw(`استخدم الرمز`);qlSignIn(ql,pw,m=>draw(m,true))}catch(e){QL_BUSY=false;draw('')}}
+/* sign in through the normal form, so every check of the normal sign-in still applies */
+function qlSignIn(ql,pw,fail){const er=$('#lErr');er.textContent='';$('#lUser').value=ql.un;$('#lPass').value=pw;QL_BUSY=true;
+  const m=$('#fQuick .qlmsg');if(m)m.textContent='جاري الدخول…';
+  const f=$('#fIn');f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}));
+  const t0=Date.now();const iv=setInterval(()=>{if(ME){clearInterval(iv);QL_BUSY=false;return}
+    const t=er.textContent;if(t||Date.now()-t0>15000){clearInterval(iv);QL_BUSY=false;$('#lPass').value='';
+      if(/غير صحيحة|اتغيّرت|موقوف|غير مفعّل/.test(t)){qlSet(null);$('#fQuick').hidden=true;showForm('fIn');$('#lUser').value=ql.un;er.textContent='كلمة المرور تغيّرت — ادخل بكلمة المرور الجديدة، وبعدها فعّل الدخول السريع من جديد'}
+      else fail(t||'ما فيه اتصال — جرّب مرة ثانية')}},250)}
+/* show the quick screen instead of the form whenever the sign-in page opens */
+const _qlForm=showForm;showForm=function(id){_qlForm(id);const q=$('#fQuick');if(q)q.hidden=true};
+const _qlShow=showLogin;
+showLogin=function(){_qlShow();try{const f=$('#fIn');if(f&&!f.hidden&&qlScreen()){}}catch(e){}};
+
+/* --- from the «م» menu: turn on / off --- */
+function qlMenu(){const ql=qlGet();const on=ql&&ME&&sameU(ql.un,ME.username);
+  if(on){if(confirm('إيقاف الدخول السريع على هذا الجوال؟')){qlSet(null);toast('توقف الدخول السريع')}return}
+  if(!qlOK())return toast('جهازك ما يدعم الدخول السريع');
+  passAsk(pw=>qlSetup(ME,pw))}
+function passAsk(cb){$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog"><div class="grab"></div><h3 style="margin:0 0 6px">تفعيل الدخول السريع</h3><p style="color:var(--mute);margin:0 0 12px">اكتب كلمة المرور الحالية مرة وحدة للتأكيد.</p>
+  <div class="pw"><input id="qlPw" type="password" dir="ltr" autocomplete="current-password" style="width:100%"></div><div class="err" id="qlPe"></div>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn pri" id="qlPo" style="flex:1">متابعة</button><button class="btn" id="qlPc">إلغاء</button></div></div></div>`;
+  $('#qlPc').onclick=()=>$('#ovl').innerHTML='';
+  $('#qlPo').onclick=async()=>{const p=$('#qlPw').value;if(!p)return;const b=$('#qlPo');b.disabled=true;let ok=false;
+    try{if(FB_ON){const c=AUTHN.currentUser;await c.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(c.email,p));ok=true}
+      else{const u=findUser(ME.username);ok=!!u&&(await hash(p,u.salt))===u.hash}}catch(e){ok=false}
+    b.disabled=false;if(!ok){$('#qlPe').textContent='كلمة المرور غير صحيحة';return}cb(p)};
+  setTimeout(()=>$('#qlPw').focus(),50)}
+
 /* ================= support funds (صناديق الدعم) ================= */
 let ASSETS=null;
 async function uploadImg(file){
@@ -4213,12 +4339,13 @@ function pop(kind){
     <div class="thsw" role="group" aria-label="المظهر">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</div>
     <button type="button" data-pa="upd"><svg class="i"><use href="#i-refresh"/></svg>تحديث<small class="pv">${esc(verLabel())}</small></button>
     <button type="button" data-pa="pass"><svg class="i"><use href="#i-key"/></svg>تغيير كلمة المرور</button>
+    <button type="button" data-pa="ql"><svg class="i"><use href="#i-key"/></svg>الدخول السريع<small class="pv">${(()=>{const q=typeof qlGet==='function'&&qlGet();return q&&ME&&q.un===String(ME.username).toLowerCase()?(q.fid?'رمز + '+qlFaceLabel():'رمز'):'غير مفعّل'})()}</small></button>
     ${isAdmin()?'<a class="pi" href="#setup"><svg class="i"><use href="#i-set"/></svg>الإعدادات والمستخدمون</a>':''}
     <button type="button" data-pa="out" style="color:var(--bad)"><svg class="i"><use href="#i-out"/></svg>تسجيل الخروج</button></div>`}
 }
 $('#bVat').onclick=e=>{e.stopPropagation();location.hash='#vat'};$('#bBell').onclick=e=>{e.stopPropagation();$('#pop').innerHTML='';followSheet('al')};$('#bMe').onclick=e=>{e.stopPropagation();pop('me')};
 $('#pop').addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-th]');if(t){lsSet('roshan-theme',t.dataset.th);applyTheme();pop('me');pop('me');return}
-  const a=e.target.closest('[data-pa]');if(a){if(a.dataset.pa==='upd')return forceUpdate(a);$('#pop').innerHTML='';if(a.dataset.pa==='pass')passForm();else logout()}
+  const a=e.target.closest('[data-pa]');if(a){if(a.dataset.pa==='upd')return forceUpdate(a);$('#pop').innerHTML='';if(a.dataset.pa==='pass')passForm();else if(a.dataset.pa==='ql')qlMenu();else logout()}
   if(e.target.closest('a'))$('#pop').innerHTML=''});
 document.addEventListener('click',()=>{$('#pop').innerHTML='';$('#pop').dataset.k=''});
 
