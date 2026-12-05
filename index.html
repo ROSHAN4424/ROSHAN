@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="739ecf85e9"><meta name="roshan-ver" content="1.0.48"><meta name="roshan-built" content="2026-12-05 15:07"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="156c4da4f3"><meta name="roshan-ver" content="1.0.49"><meta name="roshan-built" content="2026-12-05 15:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -236,7 +236,7 @@ a.btn{text-decoration:none}
 .pwnums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.pwnums span{display:grid;font-size:12px;color:var(--mute)}.pwnums b{font-size:16px;color:var(--ink)}.pwnums .bad b{color:var(--bad)}.pwnums .ok b{color:#0f8a5f}
 .xps{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.xph{display:grid;margin-bottom:12px}.xph b{font-size:18px}.xph small{color:var(--mute)}
 .xpo{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:8px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-family:var(--ff);color:var(--ink);text-align:start;cursor:pointer}.xpo:active{transform:scale(.99)}.xpo span:nth-child(2){flex:1;display:grid}.xpo b{font-size:16px}.xpo small{color:var(--mute);font-size:12.5px}.xpo em{font-style:normal;color:var(--mute);font-size:20px}
-.xpi{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:800 12px var(--ff);color:#fff;flex:none}.xpi.pdf{background:#d93a3a}.xpi.img{background:#1f9d55}.xpi.xlsx{background:#1d6f42}
+.xpi{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:800 12px var(--ff);color:#fff;flex:none}.xpi.copy{background:#6b5bd6;font-size:22px}.xpi.pdf{background:#d93a3a}.xpi.img{background:#1f9d55}.xpi.xlsx{background:#1d6f42}
 .xpwait{display:grid;justify-items:center;gap:6px;padding:30px 0}.xpwait b{font-size:17px}.xpwait small{color:var(--mute)}.xpsp{width:44px;height:44px;border-radius:50%;border:4px solid var(--pl);border-top-color:var(--p);animation:spin .8s linear infinite;margin-bottom:6px}
 .xpok{text-align:center;font-weight:700;color:#0f8a5f;margin-bottom:10px}.xpprev{position:relative;margin:0 auto 10px;width:min(240px,70%);border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #0002;border:1px solid var(--line);background:#fff}.xpprev img{display:block;width:100%}.xpbadge{position:absolute;bottom:8px;inset-inline-start:8px;background:#000a;color:#fff;font-size:11.5px;padding:3px 8px;border-radius:8px}
 .xpmeta{display:grid;text-align:center;margin-bottom:12px}.xpmeta b{font-size:13.5px;word-break:break-all}.xpmeta small{color:var(--mute)}.xpbtns{display:grid;gap:8px}.xpbtns .btn{height:48px;font-size:15.5px}
@@ -2666,9 +2666,10 @@ function exportSheet(kind){const rgT=kind==='summary'?'sm':['wallet','spend','bo
    ${rgT?`<button type="button" class="xprg" data-xprg><svg class="i"><use href="#i-cal"/></svg><span><small>فترة التقرير</small><b>${esc((rgT==='sm'?smRange():RG()).label)}</b></span><em>تغيير</em></button>`:''}
    ${opt('pdf','PDF','ملف PDF','رسمي بشعار روشان — للطباعة والإرسال والأرشفة')}
    ${opt('img','IMG','صورة','للواتساب — صفحة وحدة طويلة')}
+   ${opt('copy','📋','نسخ نص','للواتساب أو الملاحظات — كل أرقام التقرير كنص')}
    ${opt('xlsx','XLS',xl==='vat'?'Excel الضريبة':'Excel','جداول قابلة للتعديل'+(xl==='vat'?' — الفواتير والإقرار':xl==='tax'?' — الإقرار والإيرادات والمشتريات':xl==='wallet'?' — الإيرادات يوم بيوم لكل مصدر':xl==='spend'?' — كل جداول البطاقة':' — كل بيانات الشهر'))}
   </div></div>`;
-  $('#ov').onclick=async e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}if(e.target.closest('[data-xprg]')){rgOpen(rgT,()=>exportSheet(kind));return}const b=e.target.closest('[data-xpf]');if(!b)return;const f=b.dataset.xpf;
+  $('#ov').onclick=async e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}if(e.target.closest('[data-xprg]')){rgOpen(rgT,()=>exportSheet(kind));return}const b=e.target.closest('[data-xpf]');if(!b)return;const f=b.dataset.xpf;if(f==='copy'){$('#ovl').innerHTML='';return copyReport(kind)}
     if(f==='xlsx'){$('#ovl').innerHTML='';return xl==='vat'?exportVatXlsx():xl==='tax'?exportTaxXlsx():xl==='wallet'?exportWalletXlsx():xl==='spend'?exportSpendXlsx():PDF[kind]&&kind!=='daily'?exportCardXlsx(kind,nm):exportXlsx()}
     xpProgress(nm,f);const r=await exportPdf(kind,f==='img',true);if(!r){$('#ovl').innerHTML='';return}xpResult(r,f)};
 }
@@ -2700,6 +2701,24 @@ async function exportCardXlsx(kind,nm){let d=null;try{d=PDF[kind]()}catch(e){}if
     const rows=[...t.rows].map(r=>[...r.cells].map(c=>num(c.textContent.trim())));const ws=XLSX.utils.aoa_to_sheet(rows);ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,n)});
   if(!wb.SheetNames.length)return exportXlsx();
   const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});saveFile(`روشان-${String(nm||XP_NAME[kind]||kind).replace(/\s+/g,'-')}-${VM}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+
+/* ===== copy any report as plain text (for WhatsApp / notes): built from the same report the PDF uses ===== */
+function reportText(kind){let d=null;try{d=PDF[kind]()}catch(e){}if(!d||!d.html)return '';const box=document.createElement('div');box.innerHTML=d.html;
+  const T=e=>(e&&e.textContent||'').replace(/\s+/g,' ').trim();const out=[];const line='——————————';
+  out.push('*'+(T(box.querySelector('.ittl .ar'))||String(d.name||'').replace(/-/g,' '))+'*');{const f=box.querySelector('.ifrom');if(f){const ds=[...f.querySelectorAll('div')].map(T).filter(x=>x&&!/برنامج حسابات/.test(x));out.push([T(f.querySelector('b')),...ds].filter(Boolean).join(' · '))}const bl=box.querySelector('.ibal');if(bl)out.push(T(bl.querySelector('small'))+' : '+T(bl.querySelector('b')))}
+  const kp=[...box.querySelectorAll('.kp > div')].map(e=>[...e.children].map(T)).filter(a=>a.length>=2);if(kp.length){out.push(line);kp.forEach(a=>out.push(a[0]+' : '+a[1]))}
+  box.querySelectorAll('table').forEach(t=>{let hh=t.previousElementSibling;while(hh&&!/^H[1-4]$/.test(hh.tagName))hh=hh.previousElementSibling;out.push(line);if(hh)out.push('▪ '+T(hh));
+    const rows=[...t.rows];const head=rows[0]&&rows[0].querySelector('th')?[...rows[0].cells].map(T):null;
+    const isN=x=>/^-?[\d,]+(\.\d+)?%?$/.test(x);
+    rows.slice(head?1:0,(head?1:0)+150).forEach(r=>{const c=[...r.cells].map(T);if(!c.some(Boolean))return;
+      if(c.length===2){out.push(c[0]+' : '+c[1]);return}
+      const parts=c.map((x,i)=>!x||x==='-'||x==='0'?'':isN(x)&&head&&head[i]?head[i]+' '+x:x).filter(Boolean);out.push(parts.join(' · '))});
+    if(rows.length>151)out.push('… والباقي في ملف PDF')});
+  out.push(line,'روشان · '+new Date().toLocaleDateString('ar-SA-u-nu-latn'));return out.join('\n')}
+function copyReport(kind){const t=reportText(kind);if(!t){toast('ما فيه شي ينسخ');return}const tt=typeof trStr==='function'?trStr(t):t;
+  const fb=()=>{const a=document.createElement('textarea');a.value=tt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'تم نسخ التقرير ✓':'تعذّر النسخ')};
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tt):Promise.reject()).then(()=>toast('تم نسخ التقرير ✓ — الصقه في الواتساب'),fb)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copyrep]');if(b){e.preventDefault();e.stopPropagation();copyReport(b.dataset.copyrep)}},true);
 
 /* ================= المحفظة المالية: one revenue wallet per sales branch ================= */
 const WSRC=()=>[['cash','النقد','💵'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'البنك '+diffLabel('bank:'+b),'🏦']),['mada','مدى','💳'],['madaDriver','مدى سايق','🛵']];
@@ -3135,7 +3154,7 @@ function spMoveRow(r){const out=r.dir==='out';const who=r.pot==='pay'?(stOf(r.st
   const ed=!r.auto&&(canEd('spend')||r.by===ME.username);
   return `<${ed?'button type="button"':'div'} class="spmv ${out?'out':'in'}" ${ed?`data-spe="${esc(r.id)}"`:''}><span class="spic">${out?'−':'+'}</span><span class="spt"><b>${esc(t)}</b><small>${esc(dl2(r.date))}${r.note&&!r.auto?' · '+esc(r.note):''}${r.by?' · '+esc(nameOf(r.by)):''}</small></span><b class="n">${fm(r.amt)}</b></${ed?'button':'div'}>`}
 function spDetail(k,opt={}){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
-  const head=(opt.my?'':`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير البطاقة</button></div>`)+`${rgChip()}
+  const head=(opt.my?'':`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-copyrep="spend" aria-label="نسخ">📋 نسخ</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير البطاقة</button></span></div>`)+`${rgChip()}
    <div class="wcard ${P[3]} big"><div class="wtop"><span>${P[1]}</span><span class="wic2">${P[2]}</span></div><div class="wbal"><small>المتبقي</small>${cur$(p.rem)}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}</div>`;
   if(k==='br'){const rows=spDaysR().filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh'&&e.c!=='pd').map(e=>({d,e}))).sort((a,b)=>String(b.d.date).localeCompare(a.d.date));const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;
     return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
