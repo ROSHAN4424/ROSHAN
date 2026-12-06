@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2f04e7e6f5"><meta name="roshan-ver" content="1.0.82"><meta name="roshan-built" content="2026-12-07 00:00"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="6ef0b0e918"><meta name="roshan-ver" content="1.0.83"><meta name="roshan-built" content="2026-12-07 00:03"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1302,7 +1302,7 @@ async function startDb(force){
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
     applySnapshot(snap);if(loaded)lvlHeal(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
-    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(privacyMigrate,1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
+    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(()=>{privacyMigrate();typeof fixPartnerDup==='function'&&setTimeout(fixPartnerDup,2500)},1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{/* a staff account asking for everything after the rules changed: ask again for the shared docs only */
     if(e.code==='permission-denied'&&!QFILT&&!force){try{UNSUB&&UNSUB()}catch(_){}clearTimeout(timer);startDb(true);return}
     clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
@@ -2462,10 +2462,20 @@ function listAdd(k,raw){
   commit(`أُضيف ${added.length}${dup.length?' · '+dup.length+' مكرر تُجوهل':''}`);
   setTimeout(()=>{const i=document.querySelector(`[data-ladd="${k}"] input`);i&&i.focus()},30);
 }
+/* merge one partner name into another: every record moves to the kept name, the extra name leaves the list */
+function partnerMerge(from,to){const keys=new Set();
+  (A.partnerDebts||[]).forEach(r=>{if(r.name===from){r.name=to;keys.add('partnerDebts')}});
+  (A.spend||[]).forEach(r=>{if(r.p===from){r.p=to;keys.add('spend')}});
+  (A.debtMoves||[]).forEach(r=>['name','p'].forEach(f=>{if(r[f]===from){r[f]=to;keys.add('debtMoves')}}));
+  (A.days||[]).forEach(d=>{let t=0;(Array.isArray(d.exps)?d.exps:[]).forEach(e=>{if(e.p===from){e.p=to;t=1}});if(t)keys.add('days')});
+  const sh=A.biz&&A.biz.shares;if(sh&&from in sh){if(!(to in sh))sh[to]=sh[from];delete sh[from]}
+  Object.values((typeof ARCH!=='undefined'&&ARCH.months)||{}).forEach(m=>{if(m&&m.owner===from)m.owner=to});
+  A.lists.partners=L('partners').filter(x=>x!==from);return [...keys]}
+function fixPartnerDup(){try{if(!isAdmin())return;const P=L('partners');if(P.includes('مهدي')&&P.includes('مهدي حمد')){const ks=partnerMerge('مهدي','مهدي حمد');audit('دمج','القوائم','الشركاء: مهدي ← مهدي حمد');commit('تم حذف «مهدي» ونقل سجلاته إلى «مهدي حمد»',...ks)}}catch(e){console.warn(e)}}
 function listRenameUI(k,i){
   const old=L(k)[i];const u=listUse(k,old);
   openForm({title:'تعديل عنصر',fields:[{k:'v',l:'الاسم',t:'text',req:1,w:1}],row:{v:old},hint:u?`مستخدم في ${u} سجل — التعديل يتحدث في كل السجلات تلقائياً.`:'',
-   onSave:o=>{const nv=o.v;if(!nv||nv===old)return;if(L(k).includes(nv)){toast('الاسم موجود مسبقاً');return}
+   onSave:o=>{const nv=o.v;if(!nv||nv===old)return;if(L(k).includes(nv)){if(k==='partners'){if(!confirm('«'+nv+'» موجود — ندمج «'+old+'» معه وننقل كل سجلاته؟'))return;const ks=partnerMerge(old,nv);audit('دمج','القوائم','الشركاء: '+old+' ← '+nv);return commit('تم الدمج',...ks)}toast('الاسم موجود مسبقاً');return}
      const arr=L(k).slice();arr[i]=nv;A.lists[k]=arr;const keys=listRename(k,old,nv);
      [LM[k].sync,...(LM[k].also||[])].filter(Boolean).forEach(a=>{const j=L(a).indexOf(old);if(j>=0){const b=L(a).slice();b[j]=nv;A.lists[a]=b}});
      audit('تعديل','القوائم',LM[k].n+': '+old+' ← '+nv);
@@ -4981,7 +4991,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({fixPartnerDup,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 
 }
 </script>
