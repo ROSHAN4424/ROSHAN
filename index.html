@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="93588fd7d0"><meta name="roshan-ver" content="1.0.74"><meta name="roshan-built" content="2026-12-06 19:27"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="555e157670"><meta name="roshan-ver" content="1.0.75"><meta name="roshan-built" content="2026-12-06 19:43"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1299,6 +1299,16 @@ function importBackup(o){
     let n=0;if(o.remove)for(const k in o.remove){if(!Array.isArray(A[k]))continue;const rm=new Set(o.remove[k]);const b=A[k].length;A[k]=A[k].filter(r=>!rm.has(r.id));n+=b-A[k].length}
     if(o.upsert)for(const k in o.data){if(!Array.isArray(A[k]))continue;for(const r of o.data[k]){const i=A[k].findIndex(x=>x.id===r.id);if(i>=0){A[k][i]=clone(r);n++}}}
     if(o.lists)for(const k in o.lists){if(k==='jobTitles'||k==='nationalities')continue;const cur=A.lists[k]||[];A.lists[k]=[...cur,...o.lists[k].filter(x=>!cur.includes(x))]}
+    /* rows may point at a company / fixed expense / employee by NAME (an import made outside the app): link to the one already here, or add it */
+    {const nk=x=>String(x||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ');
+     const find=(k,nm)=>(A[k]=A[k]||[]).find(x=>nk(x.name)===nk(nm));
+     (o.data.spend||[]).forEach(r=>{
+      if(r.coName){let c=find('companies',r.coName);if(!c&&!r.coSoft){c={id:uid('co'),name:String(r.coName).trim(),supply:r.coSupply||'أخرى'};A.companies.push(c);n++}if(c)r.coId=c.id}
+      if(r.fxName){let f=find('fixedExp',r.fxName);if(!f){f={id:uid('fx'),name:String(r.fxName).trim(),amount:Number(r.fxAmt)||Number(r.amt)||0,payDay:28,...(r.fxFund?{fund:r.fxFund}:{})};A.fixedExp.push(f);n++}r.fxId=f.id;if(f.fund)r.fund=f.fund}
+      if(r.stName){let st=find('staff',r.stName);if(!st){st={id:uid('st'),name:String(r.stName).trim(),basic:Number(r.stBasic)||0,status:'active',payDay:'28',m:{}};A.staff.push(st);n++}r.stId=st.id}
+      ['coName','coSoft','coSupply','fxName','fxAmt','fxFund','stName','stBasic'].forEach(k=>delete r[k])});
+     /* one slip per branch per day: a day already entered here is kept as it is */
+     if(Array.isArray(o.data.days)){const have=new Set((A.days||[]).map(d=>d.date+'|'+d.branch));o.data.days=o.data.days.filter(d=>!have.has(d.date+'|'+d.branch))}}
     DATA_KEYS.forEach(k=>{const rows=o.data[k];if(!Array.isArray(rows)||k==='audit')return;const ids=new Set((A[k]||[]).map(r=>r.id));
       const names=k==='creditors'||k==='funds'?new Set((A[k]||[]).map(r=>String(r.name||'').trim())):null;
       for(const r of rows){if(ids.has(r.id)||(names&&names.has(String(r.name||'').trim())))continue;A[k].push(clone(r));n++}});
