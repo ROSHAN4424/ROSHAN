@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="6ef0b0e918"><meta name="roshan-ver" content="1.0.83"><meta name="roshan-built" content="2026-12-07 00:03"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="dd944f0782"><meta name="roshan-ver" content="1.0.84"><meta name="roshan-built" content="2026-12-07 00:05"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2858,7 +2858,7 @@ V.wallet=()=>{
    <div class="wlist">${brs.map((b,i)=>{const w=walletData(b);return `<button type="button" class="wcard w${i%3}" data-wbr="${esc(b)}">
      <div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
      <div class="wbal"><small>إيرادات ${esc(RG().label)}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية</small></div>
-     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div><div class="card gfcard"><h3>المدفوعات حسب طريقة الدفع</h3>${gfTable(GF().b,GF().p)}</div>${WSRCF().some(x=>x[0]==='cash')?cashWallet(brs):''}`;
+     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div>${WSRCF().some(x=>x[0]==='cash')?cashWallet(brs):''}`;
 };
 function cashData(brs){const inM=r=>inRG(r.date);const ds=A.days.filter(r=>inM(r)&&brs.includes(r.branch));
   const by={};brs.forEach(b=>by[b]={got:0,pend:0,hand:0,n:0,diff:0});
