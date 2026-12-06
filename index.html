@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="9658edf681"><meta name="roshan-ver" content="1.0.60"><meta name="roshan-built" content="2026-12-06 01:45"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="43a532e267"><meta name="roshan-ver" content="1.0.61"><meta name="roshan-built" content="2026-12-06 06:35"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1321,7 +1321,13 @@ $('#fRec').onsubmit=async e=>{e.preventDefault();const er=$('#rErr');const k=$('
 };
 
 /* --- theme --- */
-function applyTheme(){const t=(lsGet('roshan-theme')||'auto');const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t}
+/* auto follows the device live; the theme is pinned on <html> so a host page (the artifact viewer sets its own color-scheme) can't override it */
+const THQ=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const t=(lsGet('roshan-theme')||'auto');const r=document.documentElement;const v=t==='dark'||t==='light'?t:(THQ.matches?'dark':'light');
+  if(r.dataset.theme!==v)r.dataset.theme=v;if(r.style.getPropertyValue('color-scheme')!==v||r.style.getPropertyPriority('color-scheme')!=='important')r.style.setProperty('color-scheme',v,'important');}
+try{THQ.addEventListener('change',applyTheme)}catch(e){try{THQ.addListener(applyTheme)}catch(_){}}
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','style']});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyTheme()});
 applyTheme();
 
 /* ---------- generic form ---------- */
