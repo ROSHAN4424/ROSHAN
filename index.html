@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5f0c85fbb0"><meta name="roshan-ver" content="1.0.63"><meta name="roshan-built" content="2026-12-06 07:19"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="bbf36ae959"><meta name="roshan-ver" content="1.0.64"><meta name="roshan-built" content="2026-12-06 16:37"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1104,7 +1104,7 @@ const DATA_KEYS=[...Object.keys(MONTHLY),...SINGLE];
 const SENS_POTS=['pay','pdpay'],SPLIT_BACK={spendS:'spend',auditS:'audit'};
 const SENS_IDS=['payroll','partnerDebts','debtMoves','staff','auth','secure','spendS','auditS'];
 const lvlOf=id=>SENS_IDS.includes(String(id).split('.')[0])?'s':'p';
-let MEM_ROLE=null;const fullRead=()=>!FB_ON||(ME?(ME.role==='admin'||ME.role==='partner'):(MEM_ROLE==='admin'||MEM_ROLE==='partner'));
+let MEM_ROLE=null;const LVL={};const fullRead=()=>!FB_ON||(ME?(ME.role==='admin'||ME.role==='partner'):(MEM_ROLE==='admin'||MEM_ROLE==='partner'));
 const ownerU=un=>{const u=(USERS||[]).find(x=>String(x.username).toLowerCase()===String(un||'').toLowerCase());return !!u&&(u.role==='admin'||u.role==='partner')};
 const KEYS=DATA_KEYS;
 const DEF_LISTS={salesBranches:['الغويلا','الشرفة'],branches:['الغويلا','الشرفة','المستودع','إدارة روشان'],paySources:['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],
@@ -1227,7 +1227,7 @@ function commit(msg,...keys){
 async function saveDoc(path,body){if(DB)return DB.doc(path).set(body);lsSet('roshan-local-'+path.replace('/','-'),body)}
 function applySnapshot(snap){
   const inc={},legacy={};let legacyYm=null;
-  snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};lastSent[id]=JSON.stringify(v);
+  snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};lastSent[id]=JSON.stringify(v);LVL[id]=v.lvl;
     if(id==='users')USERS=Array.isArray(v.list)?clone(v.list):[];
     else if(id==='auth')AUTH=Object.assign({},v);
     else if(id.startsWith('sess_')){EDITING[id]=v.edit||null}
@@ -1252,30 +1252,40 @@ async function finishLegacy(){
   audit('نقل','النظام','تحويل البيانات للنظام المستمر');commit('تم تحديث البيانات للنظام الجديد');
 }
 /* staff accounts read only the shared docs once the owner has moved the private ones (pub/lvl) */
-async function dbQuery(){if(!FB_ON||typeof AUTHN==='undefined'||!AUTHN||!AUTHN.currentUser)return DB.collection('kv');
-  try{const m=await DB.doc('members/'+AUTHN.currentUser.uid).get();MEM_ROLE=m.exists?(m.data()||{}).role:null}catch(e){}
-  if(MEM_ROLE==='admin'||MEM_ROLE==='partner'||!MEM_ROLE)return DB.collection('kv');
-  let done=false;try{const f=await DB.doc('pub/lvl').get();done=f.exists}catch(e){}
-  return done?DB.collection('kv').where('lvl','==','p'):DB.collection('kv')}
+/* never wait on the network here: use what this device learned last time, refresh it in the background (max 3 s on first run) */
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+let QFILT=false;
+async function dbQuery(force){QFILT=false;if(!FB_ON||typeof AUTHN==='undefined'||!AUTHN||!AUTHN.currentUser)return DB.collection('kv');
+  const uid=AUTHN.currentUser.uid,ck='roshan-q-'+uid,c=lsGet(ck);
+  const fresh=(async()=>{let role=null,done=false;try{const m=await DB.doc('members/'+uid).get();role=m.exists?(m.data()||{}).role:null}catch(e){}
+    try{const f=await DB.doc('pub/lvl').get();done=f.exists}catch(e){}const o={role,done};if(role)lsSet(ck,o);return o})();
+  const o=force?{role:'entry',done:true}:(c||await within(fresh,3000)||{});MEM_ROLE=o.role||null;
+  const filt=force||(!!o.done&&!!MEM_ROLE&&MEM_ROLE!=='admin'&&MEM_ROLE!=='partner');QFILT=filt;
+  return filt?DB.collection('kv').where('lvl','==','p'):DB.collection('kv')}
 async function privacyMigrate(snapDocs){if(!FB_ON||!DB||!isAdmin())return;
   try{let need=false;const fl=await DB.doc('pub/lvl').get().catch(()=>null);
     if(!fl||!fl.exists||(fl.data()||{}).v!==1){need=true}
     if(need){['spend','audit','meta'].forEach(k=>dirty.add(k));await flush()}
-    const snap=await DB.collection('kv').get();let n=0;
-    for(const d of snap.docs){const want=lvlOf(d.id);if((d.data()||{}).lvl!==want){await DB.doc('kv/'+d.id).set({lvl:want},{merge:true});n++}}
+    let n=0;const ids=need?(await DB.collection('kv').get()).docs.map(d=>[d.id,(d.data()||{}).lvl]):Object.entries(LVL);
+    for(const [id,lv] of ids){const want=lvlOf(id);if(lv!==want){await DB.doc('kv/'+id).set({lvl:want},{merge:true});LVL[id]=want;n++}}
     if(need){await DB.doc('pub/lvl').set({v:1,at:new Date().toISOString()});toast('🔒 تم تجهيز حماية البيانات الحساسة ✓',4000)}
     if(need||n)console.log('privacy: stamped',n)}catch(e){console.warn('privacy migrate',e)}}
-async function startDb(){
+/* an older copy of the app (any device) may rewrite a doc without its lvl mark — staff would stop seeing it. The owner's app puts it back at once. */
+let LVLQ=null;function lvlHeal(snap){if(!FB_ON||!isAdmin())return;const bad=snap.docChanges().map(c=>c.doc).filter(d=>c0(d));function c0(d){return d.exists!==false&&(d.data()||{}).lvl!==lvlOf(d.id)}
+  if(!bad.length)return;clearTimeout(LVLQ);LVLQ=setTimeout(()=>bad.forEach(d=>DB.doc('kv/'+d.id).set({lvl:lvlOf(d.id)},{merge:true}).catch(()=>{})),800)}
+async function startDb(force){
   /* a fresh account on this device starts from nothing — never keep the previous account's data in memory */
   if(FB_ON&&!dirty.size){DATA_KEYS.forEach(k=>A[k]=[]);if(A.biz)delete A.biz.shares;for(const k in lastSent)delete lastSent[k];MEM_ROLE=null}
-  const Q=await dbQuery();
   let timer=setTimeout(()=>{if(!loaded){setSync('تعذّر الوصول للبيانات حالياً — تحقق من الاتصال','err');boot()}},10000);
+  const Q=await dbQuery(force);
   UNSUB=Q.onSnapshot(snap=>{
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
-    applySnapshot(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
+    applySnapshot(snap);if(loaded)lvlHeal(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
     if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot();if(!snap.metadata.fromCache)setTimeout(privacyMigrate,1500)}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
-  },e=>{clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
+  },e=>{/* a staff account asking for everything after the rules changed: ask again for the shared docs only */
+    if(e.code==='permission-denied'&&!QFILT&&!force){try{UNSUB&&UNSUB()}catch(_){}clearTimeout(timer);startDb(true);return}
+    clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
 }
 function loadLocal(){
   const st=lsGet('roshan-local-v2');if(st&&st.A){A=Object.assign(A,st.A);DATA_KEYS.forEach(k=>A[k]=A[k]||[]);ARCH=st.ARCH||{months:{}}}
