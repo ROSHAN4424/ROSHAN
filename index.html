@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="620bb0f24b"><meta name="roshan-ver" content="1.0.80"><meta name="roshan-built" content="2026-12-06 23:03"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="0b5119dacc"><meta name="roshan-ver" content="1.0.81"><meta name="roshan-built" content="2026-12-06 23:54"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -717,6 +717,11 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .smpots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .smpots a{display:grid;gap:2px;padding:10px;border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink)}.smpots a>span{font-size:18px}.smpots small{color:var(--mute);font-size:11.5px}.smpots b{font-size:16px}.smpots i{font-style:normal;font-size:10.5px;color:var(--mute)}
 .smfu{display:grid;gap:6px}.smfu a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--bg);text-decoration:none;color:var(--ink);font-size:13.5px}.smfu a b:nth-child(2){flex:1;font-weight:600}
+.rgflt{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 13.5px var(--ff);color:var(--ink);cursor:pointer}.rgflt .i{fill:currentColor;stroke:none;width:16px;height:16px;color:var(--p)}.rgflt b{min-width:20px;height:20px;border-radius:10px;background:var(--p);color:#fff;font-size:11.5px;display:grid;place-items:center;padding:0 5px}.rgflt.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 8%,var(--card))}
+.gfbar{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.gfbar span{font:600 12px var(--ff);padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,var(--card));color:var(--p)}.gfbar button{font:600 12px var(--ff);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.gft{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:6px}.gft th{font-weight:700;color:var(--mute);font-size:12px;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}.gft td{padding:9px 6px;border-bottom:1px solid var(--line)}.gft th,.gft td{text-align:center}.gft th:first-child,.gft td:first-child{text-align:start}.gft tfoot td{font-weight:800;border-bottom:0}
+.gfm .bfl{grid-template-columns:1fr 1fr}.gfm .bfo{padding:9px 10px;min-height:44px;font-size:13.5px}.gfm .bfo input{min-height:0!important;height:18px!important;width:18px!important;padding:0!important;margin:0;flex:none}
+.pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
 .rgs{padding-bottom:14px}.rgsel{display:grid;gap:2px;text-align:center;margin:4px 0 10px}.rgsel b{font-size:17px;color:var(--p)}.rgsel small{color:var(--mute);font-size:12px}
@@ -2270,7 +2275,7 @@ function bdAgg(R,brs){const rows=(A.days||[]).filter(r=>r.date>=R.from&&r.date<=
   return {tot,by,perDay,rows}}
 V.brdash=()=>{
   const all=myBranches(),mode=tabState.bdM||'d',anchor=tabState.bdD||(VM===thisMonth()?todayIso():ymEnd(VM));const cmp=!!tabState.bdC;
-  const sel=(tabState.bdB||[]).filter(b=>all.includes(b));const brs=sel.length?sel:all;
+  const sel=GF().b.filter(b=>all.includes(b));const brs=sel.length?sel:all;
   const R=bdRange(mode,anchor),P=bdRange(mode,anchor,1),C=bdAgg(R,brs),Q=cmp?bdAgg(P,brs):null;
   const dl=(a,b,inv)=>{if(!cmp)return '';if(!b)return a?'<span class="dlt up">جديد</span>':'';const p=(a-b)/Math.abs(b)*100,up=p>=0;return `<span class="dlt ${(up!==!!inv)?'up':'dn'}">${up?'▲':'▼'} ${fm(Math.abs(p),1)}%</span>`};
   const card=(k,l,inv,cls='',sub='')=>`<div class="bdk ${cls}"><span>${l}</span><b class="n">${fm(C.tot[k])}</b><small>${dl(C.tot[k],Q&&Q.tot[k],inv)}${cmp?` <i>السابق ${fm(Q.tot[k])}</i>`:sub}</small></div>`;
@@ -2301,7 +2306,7 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('[data-bdm]');if(m){tabState.bdM=m.dataset.bdm;render();return}
   const nv=e.target.closest('[data-bdnav]');if(nv){const mode=tabState.bdM||'d',a=new Date((tabState.bdD||(VM===thisMonth()?todayIso():ymEnd(VM)))+'T00:00'),s=Number(nv.dataset.bdnav);
     if(mode==='d')a.setDate(a.getDate()+s);else if(mode==='w')a.setDate(a.getDate()+7*s);else a.setMonth(a.getMonth()+s);tabState.bdD=isoD(a);render();return}
-  const b=e.target.closest('[data-bdb]');if(b){const v=b.dataset.bdb;let s=tabState.bdB||[];s=!v?[]:s.includes(v)?s.filter(x=>x!==v):[...s,v];tabState.bdB=s;render();return}
+  const b=e.target.closest('[data-bdb]');if(b){const v=b.dataset.bdb;let s=GF().b;s=!v?[]:s.includes(v)?s.filter(x=>x!==v):[...s,v];GF().b=s;render();return}
   const ht=e.target.closest('[data-htab]');if(ht){tabState.homeTab=ht.dataset.htab;render();return}});
 document.addEventListener('change',e=>{if(e.target.id==='bdDate'&&e.target.value){tabState.bdD=e.target.value;render()}if(e.target.id==='bdCmp'){tabState.bdC=e.target.checked;render()}});
 
@@ -2815,14 +2820,15 @@ function copyReport(kind){const t=reportText(kind);if(!t){toast('ما فيه ش�
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copyrep]');if(b){e.preventDefault();e.stopPropagation();copyReport(b.dataset.copyrep)}},true);
 
 /* ================= المحفظة المالية: one revenue wallet per sales branch ================= */
+const WSRCF=()=>{const a=WSRC(),ks=gfP(a.map(x=>x[0]));return a.filter(x=>ks.includes(x[0]))};
 const WSRC=()=>[['cash','النقد','💵'],...(L('bankAccounts').length?L('bankAccounts'):BANK_SRC).map(b=>['bank:'+b,'البنك '+diffLabel('bank:'+b),'🏦']),['mada','مدى','💳'],['madaDriver','مدى سايق','🛵']];
-function walletData(br){const days=(A.days||[]).filter(d=>d.branch===br&&inRG(d.date)).map(d=>({d,r:adjRow(d)}));const src=WSRC();const tot={};src.forEach(([k])=>tot[k]=0);
+function walletData(br,raw){const days=(A.days||[]).filter(d=>d.branch===br&&inRG(d.date)).map(d=>({d,r:adjRow(d)}));const src=raw?WSRC():WSRCF();const tot={};src.forEach(([k])=>tot[k]=0);
   const N=x=>Number(x)||0;const val=(r,k)=>k==='cash'?N(r.cash):k==='mada'?N(r.mada):k==='madaDriver'?N(r.madaDriver):N((r.bank||{})[k.slice(5)]);
   days.forEach(({r})=>src.forEach(([k])=>tot[k]+=val(r,k)));const all=Object.values(tot).reduce((a,b)=>a+b,0);
   const fees=days.reduce((a,{d})=>a+cardFees({cardFees:A.cardFees||[]},d,N(d.mada)+N(d.madaDriver)),0);
   return {src,tot,all,days,val,fees,n:days.length}}
 V.wallet=()=>{
-  const brs=myBranches().filter(b=>salesBranches(S).includes(b));const sel=tabState.wBr;
+  const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));const sel=tabState.wBr;
   if(sel==='__cash')return cashDetail(brs);
   if(sel==='__pd')return pdDetail(brs);
   if(sel==='__all'&&brs.length>1)return allDetail(brs);
@@ -2832,7 +2838,7 @@ V.wallet=()=>{
    <div class="wlist">${brs.map((b,i)=>{const w=walletData(b);return `<button type="button" class="wcard w${i%3}" data-wbr="${esc(b)}">
      <div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
      <div class="wbal"><small>إيرادات ${esc(RG().label)}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية</small></div>
-     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div>${cashWallet(brs)}`;
+     <div class="wmini">${w.src.map(([k,l])=>`<span>${esc(l.replace('البنك ',''))}<b class="n">${fm(w.tot[k])}</b></span>`).join('')}</div></button>`}).join('')||'<div class="empty card">ما فيه فروع مبيعات</div>'}</div>${WSRCF().some(x=>x[0]==='cash')?cashWallet(brs):''}`;
 };
 function cashData(brs){const inM=r=>inRG(r.date);const ds=A.days.filter(r=>inM(r)&&brs.includes(r.branch));
   const by={};brs.forEach(b=>by[b]={got:0,pend:0,hand:0,n:0,diff:0});
@@ -2866,8 +2872,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-wbr]');if(
 
 /* ===== wallet report: one branch, or all branches combined ===== */
 function walletRows(brs){const out=[];brs.forEach(b=>{const w=walletData(b);w.days.forEach(({d,r})=>{const o={date:d.date,branch:b,diff:diffSigned(d)};let t=0;w.src.forEach(([k])=>{o[k]=w.val(r,k);t+=o[k]});o.total=t;o.fees=cardFees({cardFees:A.cardFees||[]},d,(+d.mada||0)+(+d.madaDriver||0));out.push(o)})});return out.sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.branch).localeCompare(b.branch))}
-PDF.wallet=()=>{const all=myBranches().filter(b=>salesBranches(S).includes(b));if(tabState.wBr==='__all'&&all.length>1)return allPdf(all);const one=tabState.wBr&&all.includes(tabState.wBr);const brs=one?[tabState.wBr]:all;
-  const src=WSRC(),rows=walletRows(brs),T=k=>rows.reduce((a,r)=>a+(r[k]||0),0),fees=T('fees'),dif=T('diff');
+PDF.wallet=()=>{const all=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));if(tabState.wBr==='__all'&&all.length>1)return allPdf(all);const one=tabState.wBr&&all.includes(tabState.wBr);const brs=one?[tabState.wBr]:all;
+  const src=WSRCF(),rows=walletRows(brs),T=k=>rows.reduce((a,r)=>a+(r[k]||0),0),fees=T('fees'),dif=T('diff');
   const cols=[{h:'التاريخ',v:r=>r.date},...(one?[]:[{h:'الفرع',v:r=>r.branch}]),...src.map(([k,l])=>({h:l.replace('البنك ',''),v:r=>r[k]||'',n:1})),{h:'الإجمالي',v:r=>r.total,n:1}];
   const per=one?'':'<h2 data-b>المحافظ حسب الفرع</h2>'+ptable([{h:'الفرع',v:r=>r.b},...src.map(([k,l])=>({h:l.replace('البنك ',''),v:r=>r[k],n:1})),{h:'الإجمالي',v:r=>r.t,n:1},{h:'رسوم الشبكة',v:r=>r.f,n:1}],brs.map(b=>{const x={b,t:0,f:0};src.forEach(([k])=>{x[k]=rows.filter(r=>r.branch===b).reduce((a,r)=>a+(r[k]||0),0);x.t+=x[k]});x.f=rows.filter(r=>r.branch===b).reduce((a,r)=>a+r.fees,0);return x}),['الإجمالي',...src.map(([k])=>T(k)),T('total'),fees]);
   return {name:one?'محفظة-'+tabState.wBr:'محافظ-الفروع',html:pdfHead((one?'المحفظة المالية — فرع '+tabState.wBr:'المحفظة المالية — الفروع مجمّعة')+' — '+RG().label,one?null:'الفروع: '+brs.join('، '),['الإيرادات',fm(T('total'))+' ر.س'])+
@@ -2907,7 +2913,7 @@ PDF.mywallet=()=>{const w=myWalletData();const rows=[...w.held.map(r=>({d:r.date
    ptable([{h:'التاريخ',v:r=>r.d},{h:'الفرع',v:r=>r.b},{h:'الحالة',v:r=>r.s},{h:'المستلِم',v:r=>r.who},{h:'المبلغ',v:r=>r.a,n:1}],rows)+'<div class="sg" data-b><div>الموظف: '+esc(ME.name||'')+'</div><div>المسؤول</div></div>'+pfoot()}};
 
 /* ===== إجمالي كل الفروع: كل طريقة دفع — إيرادها من كل فرع ووين صُرف ===== */
-function allData(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRC();const N=x=>Number(x)||0;const all=W.reduce((a,[,w])=>a+w.all,0);
+function allData(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRCF();const N=x=>Number(x)||0;const all=W.reduce((a,[,w])=>a+w.all,0);
   const inM=r=>inRG(r.date);const SP=(A.spend||[]).filter(r=>r.dir==='in'&&inM(r));const potL=k=>((typeof POTS!=='undefined'?POTS:[]).find(p=>p[0]===k)||[])[1]||k;
   const M=src.map(([k,l,ic])=>{const per=W.map(([b,w])=>({b,v:w.tot[k]||0}));const t=per.reduce((a,x)=>a+x.v,0);const uses=[];
     if(k==='cash'){const g={gas:0,fuel:0,other:0,wh:0,whl:0,pd:0};W.forEach(([,w])=>w.days.forEach(({d,r})=>{Object.keys(g).forEach(c=>c!=='whl'&&(g[c]+=N(r[c])));const l=whLate(d);g.wh-=l;g.whl+=l}));
@@ -2933,7 +2939,7 @@ function allDetail(brs){const D=allData(brs);const open=tabState.wSrc;
       <div class="wal tot"><span>الإجمالي</span><i></i><b class="n">${fm(m.t)}</b></div>
       <h5>وين صُرف</h5>${m.uses.map(u=>`<div class="wal out"><span>${esc(u.l)}</span><i><u style="width:${m.t?Math.min(100,u.v/m.t*100):0}%"></u></i><b class="n">− ${fm(u.v)}</b></div>`).join('')||'<div class="wal"><span>ما صُرف منه شي هالشهر</span></div>'}
       <div class="wal tot ${m.rem<0?'neg':''}"><span>المتبقي</span><i></i><b class="n">${fm(m.rem)}</b></div></div>`:''}</div>`).join('')}</div>`}
-function allPdf(brs){const D=allData(brs);const src=WSRC(),rows=walletRows(brs);const T=k=>rows.reduce((a,r)=>a+(r[k]||0),0);
+function allPdf(brs){const D=allData(brs);const src=WSRCF(),rows=walletRows(brs);const T=k=>rows.reduce((a,r)=>a+(r[k]||0),0);
   const uses=D.M.flatMap(m=>m.uses.map(u=>({m:m.l,l:u.l,v:u.v})));
   return {name:'إجمالي-كل-الفروع-'+RG().from,html:pdfHead('تقرير شامل — إجمالي كل الفروع — '+RG().label,null,['الإجمالي',fm(D.all)+' ر.س'])+pk([['الإيرادات',D.all],['المصروف منها',D.used],['المتبقي',D.rem],['رسوم الشبكة',D.fees]])+
    '<h2 data-b>ملخص طرق الدفع</h2>'+ptable([{h:'طريقة الدفع',v:m=>m.l},...D.W.map(([b],i)=>({h:b,v:m=>m.per[i].v,n:1})),{h:'الإجمالي',v:m=>m.t,n:1},{h:'النسبة',v:m=>fm(D.all?m.t/D.all*100:0,1)+'%'},{h:'المصروف منه',v:m=>m.used,n:1},{h:'المتبقي',v:m=>m.rem,n:1}],D.M,['الإجمالي',...D.W.map(([,w])=>w.all),D.all,'100%',D.used,D.rem])+
@@ -3149,7 +3155,7 @@ function prevRange(R){const a=rgD(R.from),b=rgD(R.to);
 /* the page period: a picked range (kept while the header month stays the same) or the header month */
 function RG(){const r=tabState.rng;if(r&&r.vm===VM)return {...mkRange(r.from,r.to),custom:1};return {...mkRange(VM+'-01',ymEnd(VM)),month:1}}
 const inRG=d=>{const R=RG(),s=String(d||'').slice(0,10);return s>=R.from&&s<=R.to};
-const rgChip=(tgt='g')=>{const R=tgt==='sm'?smRange():RG();return `<div class="rgbar"><button type="button" class="rgchip" data-rgopen="${tgt}"><svg class="i"><use href="#i-cal"/></svg><span>${esc(R.label)}</span><em>▾</em></button>${tgt==='g'&&R.custom?'<button type="button" class="rgclr" data-rgclr aria-label="رجوع للشهر">✕</button>':''}</div>`};
+const rgChip=(tgt='g')=>{const R=tgt==='sm'?smRange():RG();return `<div class="rgbar"><button type="button" class="rgchip" data-rgopen="${tgt}"><svg class="i"><use href="#i-cal"/></svg><span>${esc(R.label)}</span><em>▾</em></button>${tgt==='g'&&R.custom?'<button type="button" class="rgclr" data-rgclr aria-label="رجوع للشهر">✕</button>':''}${tgt==='g'?(n=>`<button type="button" class="rgflt ${n?'on':''}" data-gfopen aria-label="تصفية">${GF_IC}<span>تصفية</span>${n?`<b>${n}</b>`:''}</button>`)(gfN()):''}</div>${tgt==='g'?gfBar():''}`};
 function rgPresets(){const t=todayIso(),d=rgD(t);const y=new Date(d);y.setDate(y.getDate()-1);
   const wkS=new Date(d);wkS.setDate(d.getDate()-((d.getDay()+1)%7));/* week starts Saturday */const wkE=new Date(wkS);wkE.setDate(wkS.getDate()+6);
   const pwS=new Date(wkS);pwS.setDate(pwS.getDate()-7);const pwE=new Date(wkS);pwE.setDate(pwE.getDate()-1);
@@ -3195,6 +3201,36 @@ function brFilter(key,all){const sel=new Set(tabState[key]||[]);
   const close=()=>$('#ovl').innerHTML='';$('#mx').onclick=$('#mc').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
   $('#bfc').onclick=()=>document.querySelectorAll('#mf .bfo input').forEach(i=>i.checked=false);
   $('#mf').onsubmit=e=>{e.preventDefault();tabState[key]=[...document.querySelectorAll('#mf .bfo input:checked')].map(i=>i.value);close();render()}}
+/* ===== global «تصفية» (like Foodics): branches + payment methods — every page with the period chip follows it ===== */
+function GF(){return tabState.gf||(tabState.gf={b:[],p:[]})}
+const gfAllB=()=>myBranches().filter(b=>salesBranches(S).includes(b));
+const gfB=list=>{const s=GF().b.filter(b=>list.includes(b));return s.length?s:list};
+const gfP=keys=>{const s=GF().p.filter(k=>keys.includes(k));return s.length?s:keys};
+const gfN=()=>GF().b.filter(b=>gfAllB().includes(b)).length+GF().p.length;
+const GF_IC='<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>';
+function gfBar(){const g=GF(),bs=g.b.filter(b=>gfAllB().includes(b)),ps=g.p.map(k=>(WSRC().find(x=>x[0]===k)||[])[1]).filter(Boolean);if(!bs.length&&!ps.length)return '';
+  return `<div class="gfbar">${bs.map(b=>`<span>🏪 ${esc(b)}</span>`).join('')}${ps.map(l=>`<span>💳 ${esc(l)}</span>`).join('')}<button type="button" data-gfclr>✕ مسح التصفية</button></div>`}
+/* the Foodics table: payment method · value · days, for the period and the ticked branches */
+function gfTable(bs,ps){const R=RG(),src=WSRC().filter(x=>!ps.length||ps.includes(x[0])),brs=bs.length?bs:gfAllB();const N=x=>Number(x)||0;
+  const rows=src.map(([k,l])=>{let v=0,n=0;(A.days||[]).filter(d=>brs.includes(d.branch)&&String(d.date)>=R.from&&String(d.date)<=R.to).forEach(d=>{const r=adjRow(d);const x=k==='cash'?N(r.cash):k==='mada'?N(r.mada):k==='madaDriver'?N(r.madaDriver):N((r.bank||{})[k.slice(5)]);if(x){v+=x;n++}});return {l,v,n}}).filter(x=>x.v||!ps.length&&!x.l.startsWith('البنك'));
+  const T=rows.reduce((a,x)=>a+x.v,0);
+  return `<table class="gft"><thead><tr><th>طريقة الدفع</th><th>القيمة</th><th>الأيام</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.l)}</td><td class="n">${fm(x.v)}</td><td class="n">${x.n}</td></tr>`).join('')}</tbody><tfoot><tr><td>المجموع</td><td class="n">${fm(T)}</td><td></td></tr></tfoot></table><small class="hint">${esc(R.label)}${brs.length===gfAllB().length?' · كل الفروع':' · '+brs.map(esc).join('، ')}</small>`}
+function gfOpen(){const g=GF(),all=gfAllB(),src=WSRC();
+  const chk=(nm,v,l,on,i)=>`<label class="bfo"><input type="checkbox" name="${nm}" value="${esc(v)}" ${on?'checked':''}>${i!=null?`<u style="background:${SM_PAL[i%SM_PAL.length]}"></u>`:''}<span>${esc(l)}</span></label>`;
+  $('#ovl').innerHTML=`<div class="ov" id="ov"><form class="modal gfm" id="mf" novalidate><header><h3>تصفية</h3><button type="button" class="ib" style="display:grid" id="mx" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></header>
+   <div class="mb">${all.length>1?`<div class="fl w"><label>الفروع</label><div class="bfl">${all.map((b,i)=>chk('b',b,b,g.b.includes(b),i)).join('')}</div><small class="hint">بدون اختيار = كل الفروع</small></div>`:''}
+   <div class="fl w"><label>طريقة الدفع</label><div class="bfl">${src.map(([k,l,ic])=>chk('p',k,ic+' '+l,g.p.includes(k))).join('')}</div><small class="hint">بدون اختيار = كل الطرق</small></div>
+   <div class="fl w"><label>النتيجة</label><div id="gft">${gfTable(g.b,g.p)}</div></div></div>
+   <footer><button class="btn pri" type="submit">تطبيق</button><button class="btn" type="button" id="mc">إغلاق</button><button class="btn" type="button" id="bfc">مسح</button></footer></form></div>`;
+  const close=()=>$('#ovl').innerHTML='';$('#mx').onclick=$('#mc').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+  const vals=nm=>[...document.querySelectorAll(`#mf input[name="${nm}"]:checked`)].map(i=>i.value);
+  const upd=()=>{$('#gft').innerHTML=gfTable(vals('b'),vals('p'))};
+  $('#mf').onchange=upd;
+  $('#bfc').onclick=()=>{document.querySelectorAll('#mf .bfo input').forEach(i=>i.checked=false);upd()};
+  $('#mf').onsubmit=e=>{e.preventDefault();g.b=vals('b');g.p=vals('p');close();render()}}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-gfopen]')){gfOpen();return}
+  if(t.closest('[data-gfclr]')){tabState.gf={b:[],p:[]};render()}});
 
 /* ================= المصروفات: 5 pots — warehouse custody, branches, fixed, salaries, companies ================= */
 const POTS=[['wh','مصروفات المستودع','📦','w2'],['br','مصروفات الفروع','🏪','w1'],['dly','المصروفات اليومية','🧾','w5'],['fixed','مصروفات ثابتة شهرية','🗓','w0'],['pay','مصروفات الرواتب','👥','wcash'],['co','مصروفات الشركات','🏭','w3']];
@@ -3220,7 +3256,7 @@ function spMoves(pot,inMonth=true){const R=RG();const ok=x=>{const d=String(x).s
   if(pot==='wh')(A.days||[]).forEach(d=>{const w=whXfer(d);if(!w)return;if(ok(d.date))m.push({id:'d_'+d.id,date:d.date,pot:'wh',dir:'in',amt:w,src:'daily:'+d.branch,auto:1,note:'من اليومية'})});
   return m.sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''))}
 function spPot(pot){
-  if(pot==='br'){const brs=myBranches().filter(b=>salesBranches(S).includes(b));const by={};let inn=0,out=0,wh=0,rem=0;const src={};
+  if(pot==='br'){const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));const by={};let inn=0,out=0,wh=0,rem=0;const src={};
     brs.forEach(b=>by[b]={cash:0,gas:0,fuel:0,other:0,wh:0,rem:0,n:0});
     spDaysR().filter(d=>brs.includes(d.branch)).forEach(d=>{const r=adjRow(d),x=by[d.branch];x.n++;x.cash+=SPN(r.cash);['gas','fuel','other'].forEach(k=>x[k]+=SPN(r[k]));x.rem+=SPN(r.cash)-SPN(r.gas)-SPN(r.fuel)-SPN(r.other)-SPN(r.pd)});
     brs.forEach(b=>{const x=by[b];inn+=x.cash;out+=x.gas+x.fuel+x.other;wh+=x.wh;rem+=x.rem;src['daily:'+b]=x.cash});
@@ -3611,7 +3647,7 @@ function smRange(){const mode=tabState.smM||'d',anchor=tabState.smD||(VM===thisM
   if(mode==='m'){const ym=anchor.slice(0,7);return mkRange(ym+'-01',ymEnd(ym))}
   if(mode==='w'){const b=bdRange('w',anchor);return mkRange(b.from,b.to)}return mkRange(anchor,anchor)}
 function smData(){const all=smBrs(),mode=tabState.smM||'d',cmp=!!tabState.smC;
-  const sel=(tabState.smB||[]).filter(b=>all.includes(b));const brs=sel.length?sel:all;
+  const sel=GF().b.filter(b=>all.includes(b));const brs=sel.length?sel:all;
   const R=smRange(),P=prevRange(R);const T=R.days.length===1?(()=>{const e=rgD(R.to),s0=new Date(e);s0.setDate(s0.getDate()-6);return mkRange(rgIso(s0),R.to)})():R;/* a single day shows its last-7-days trend */
   const C=bdAgg(R,brs),Q=bdAgg(P,brs),TR=bdAgg(T,brs),TP=cmp?bdAgg(prevRange(T),brs):null;
   return {all,brs,sel,mode,anchor:R.to,cmp,R,P,T,C,Q,TR,TP}}
@@ -3647,9 +3683,9 @@ V.summary=()=>{const D=smData(),{C,Q,cmp}=D;const t=C.tot,q=Q.tot;const nm=Strin
   ${pend||box?`<div class="card smc"><header><h3>يحتاج متابعة</h3></header><div class="smfu">${box?`<a href="#wallet" data-wbr="__cash"><span>💵</span><b>نقد في صناديق الفروع</b><b class="n">${fm(box)}</b></a>`:''}${pend?`<a href="#wallet" data-wbr="__cash"><span>🤝</span><b>طلبات استلام بانتظار الموافقة</b><b class="n">${pend}</b></a>`:''}</div></div>`:''}`};
 document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-smm]')){tabState.smM=b.dataset.smm;tabState.smR=null;render();return}
-  if(t.closest('[data-smflt]')){brFilter('smB',smData().all);return}
+  if(t.closest('[data-smflt]')){gfOpen();return}
   if(t.closest('[data-smc]')){tabState.smC=!tabState.smC;render();return}
-  if(b=t.closest('[data-smb]')){const k=b.dataset.smb;let s=tabState.smB||[];s=!k?[]:s.includes(k)?s.filter(x=>x!==k):[...s,k];tabState.smB=s;render();return}});
+  if(b=t.closest('[data-smb]')){const k=b.dataset.smb;let s=GF().b;s=!k?[]:s.includes(k)?s.filter(x=>x!==k):[...s,k];GF().b=s;render();return}});
 document.addEventListener('change',e=>{if(e.target.id==='smDate'&&e.target.value){tabState.smD=e.target.value;render()}});
 PDF.summary=()=>{const D=smData(),t=D.C.tot,q=D.Q.tot;const cols=[['sales','صافي المبيعات'],['cash','النقد'],['cards','مدى والبطاقات'],['bank','التحويلات'],['exp','مصروفات الفروع'],['fees','رسوم الشبكة'],['rem','صافي النقد']];
   return {name:'ملخص-روشان-'+D.R.from,html:pdfHead('الملخص — '+D.R.label,null,['صافي المبيعات',fm(t.sales)+' ر.س'])+pk(cols.slice(0,4).map(([k,l])=>[l,t[k]]))+
@@ -3830,7 +3866,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b
    partner debts / withdrawals are not costs either (shown apart). */
 function pnl(R){const N=x=>Number(x)||0,inR=d=>String(d)>=R.from&&String(d)<=R.to,brs=salesBranches(S).length?salesBranches(S):[...new Set((A.days||[]).map(d=>d.branch))];
   const o={sales:0,cash:0,bank:0,cards:0,brExp:{wh:0,gas:0,fuel:0,other:0},fees:0,pd:{buy:0,draw:0},byBr:{},pots:{},boxes:0,boxIn:0,inVat:0,n:0,months:{}};
-  (A.days||[]).filter(d=>inR(d.date)).forEach(d0=>{const r=adjRow(d0),b=bdRow(d0);o.n++;o.sales+=b.sales;o.cash+=b.cash;o.bank+=b.bank;o.cards+=b.cards;o.fees+=b.fees;
+  const gb=GF().b.length?gfB(brs):null;o.gb=gb;
+  (A.days||[]).filter(d=>inR(d.date)&&(!gb||gb.includes(d.branch))).forEach(d0=>{const r=adjRow(d0),b=bdRow(d0);o.n++;o.sales+=b.sales;o.cash+=b.cash;o.bank+=b.bank;o.cards+=b.cards;o.fees+=b.fees;
     const xf=whXfer(d0);o.whXfer=(o.whXfer||0)+xf;['wh','gas','fuel','other'].forEach(k=>o.brExp[k]+=N(r[k])-(k==='wh'?xf:0));expRowsOf(d0).filter(e=>e.c==='pd').forEach(e=>o.pd[e.t==='draw'?'draw':'buy']+=N(e.a));
     const x=o.byBr[d0.branch]=o.byBr[d0.branch]||{sales:0,exp:0};x.sales+=b.sales;x.exp+=N(r.wh)-xf+N(r.gas)+N(r.fuel)+N(r.other);
     const m=String(d0.date).slice(0,7),mm=o.months[m]=o.months[m]||{sales:0,cost:0};mm.sales+=b.sales;mm.cost+=N(r.wh)-xf+N(r.gas)+N(r.fuel)+N(r.other)+b.fees});
@@ -3870,7 +3907,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-shares]')){e.pr
 const PNL_LINES=o=>[['مصروفات الفروع اليومية (غاز، بنزين، أخرى)',o.brExpT],['رسوم الشبكة (مدى والبطاقات)',o.fees],
   ...POTS.filter(p=>p[0]!=='br'&&o.pots[p[0]]).map(p=>[p[1],o.pots[p[0]]]),...(o.boxes?[['الصرف من الصناديق',o.boxes]]:[])];
 V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...L.map(x=>x[1]));const ms=Object.entries(o.months).sort();
-  return `<div class="ph"><div><h2>صافي الأرباح</h2><p>${esc(R.label)} — المبيعات ناقص كل اللي انصرف فعلياً، بدون حساب الضريبة.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
+  return `<div class="ph"><div><h2>صافي الأرباح</h2><p>${esc(R.label)} — المبيعات ناقص كل اللي انصرف فعلياً، بدون حساب الضريبة.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}${GF().b.length?`<div class="pfnote">🏪 مصفّى على: ${GF().b.map(esc).join('، ')} — المبيعات ومصروفات الفروع لهالفروع فقط، والمصروفات العامة (الرواتب والثابتة والشركات) محسوبة كاملة.</div>`:''}
   <div class="card pnlh ${o.net>=0?'ok':'bad'}"><small>${o.net>=0?'صافي الربح':'صافي الخسارة'}</small><b class="n">${fm(Math.abs(o.net))}<small> ر.س</small></b>
    <span>هامش الربح <b class="n">${fm(o.margin,1)}%</b> من صافي المبيعات</span></div>
   <div class="card"><header><h3>الحساب</h3></header><div class="pnl">
@@ -3914,10 +3951,10 @@ PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=
    One data builder each; the screen and the PDF render the same numbers. */
 const FN=x=>Number(x)||0,F2=x=>Math.round((Number(x)||0)*100)/100;
 const inRng=(d,R)=>String(d)>=R.from&&String(d)<=R.to;
-function frData(){const R=RG(),o=pnl(R),brs=[...new Set([...(salesBranches(S)||[]),...(A.days||[]).filter(d=>inRng(d.date,R)).map(d=>d.branch)])];
+function frData(){const R=RG(),o=pnl(R),brs=[...new Set([...(salesBranches(S)||[]),...(A.days||[]).filter(d=>inRng(d.date,R)).map(d=>d.branch)])].filter(b=>!GF().b.length||gfB(gfAllB()).includes(b));
   const SP=(A.spend||[]).filter(x=>inRng(x.dir==='out'&&x.paidOn?x.paidOn:x.date,R));const SPd=(A.spend||[]).filter(x=>inRng(x.date,R));
   /* branches */
-  const br=brs.map(b=>{const w=walletData(b);const bank=Object.keys(w.tot).filter(k=>k.startsWith('bank:')).reduce((a,k)=>a+w.tot[k],0);return {b,all:w.all,cash:w.tot.cash||0,bank,mada:(w.tot.mada||0)+(w.tot.madaDriver||0)}}).filter(x=>x.all);
+  const br=brs.map(b=>{const w=walletData(b,1);const bank=Object.keys(w.tot).filter(k=>k.startsWith('bank:')).reduce((a,k)=>a+w.tot[k],0);return {b,all:w.all,cash:w.tot.cash||0,bank,mada:(w.tot.mada||0)+(w.tot.madaDriver||0)}}).filter(x=>x.all);
   /* expenses & commitments */
   const wh=spPot('wh');const pend=(pot,f)=>SPd.filter(x=>x.pot===pot&&x.dir==='out'&&x.pend&&(!f||f(x))).reduce((a,x)=>a+FN(x.amt),0);
   const outs=(pot,f)=>SPd.filter(x=>x.pot===pot&&x.dir==='out'&&(!f||f(x))).reduce((a,x)=>a+FN(x.amt),0);
@@ -3978,7 +4015,7 @@ const frKpis=D=>[['💰 إجمالي الإيرادات',D.o.sales],['💸 إج�
 const frCell=(c,x)=>pcell(c,x);
 const frRowCard=(s,vals,foot)=>`<div class="rcd${foot?' rsum':''}"><b class="rcl">${esc(String(vals[0]??''))}</b><div class="rcg">${s.cols.slice(1).map((c,i)=>{const v=vals[i+1];if(foot&&(v===''||v==null))return '';return `<span><small>${esc(c.h)}</small><b class="${c.n?'n':''}">${frCell(c,v)}</b></span>`}).join('')}</div></div>`;
 const frTable=s=>`<div class="card rtab"><header><h3>${esc(s.t)}</h3></header>${s.note?`<p class="hint" style="margin:6px 14px 0">${esc(s.note)}</p>`:''}${s.cols.length>4?`<div class="rcds">${s.rows.map(r=>frRowCard(s,s.cols.map(c=>c.v(r)))).join('')}${s.foot?frRowCard(s,s.foot,1):''}</div>`:`<div class="rtw">${ptable(s.cols,s.rows,s.foot)}</div>`}</div>`;
-V.finrep=()=>{const D=frData();return `<div class="ph"><div><h2>التقرير المالي الشامل</h2><p>${esc(D.R.label)} — الإيرادات والمصروفات والسيولة والالتزامات في صفحة وحدة.</p></div><div style="display:flex;gap:6px"><button class="btn" data-copyrep="finrep">📋 نسخ</button><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
+V.finrep=()=>{const D=frData();return `<div class="ph"><div><h2>التقرير المالي الشامل</h2><p>${esc(D.R.label)} — الإيرادات والمصروفات والسيولة والالتزامات في صفحة وحدة.</p></div><div style="display:flex;gap:6px"><button class="btn" data-copyrep="finrep">📋 نسخ</button><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}${GF().b.length?`<div class="pfnote">🏪 مصفّى على: ${GF().b.map(esc).join('، ')} — المبيعات ومصروفات الفروع لهالفروع فقط، والمصروفات العامة (الرواتب والثابتة والشركات) محسوبة كاملة.</div>`:''}
   <div class="frk">${frKpis(D).map(([l,v],i)=>`<div class="${i===2?(v>=0?'good':'bad'):''}"><small>${esc(l)}</small><b class="n">${fm(v)}</b></div>`).join('')}</div>
   ${finSections(D).map(frTable).join('')}`};
 PDF.finrep=()=>{const D=frData();return {name:'التقرير-المالي-الشامل-'+D.R.from,html:pdfHead('التقرير المالي الشامل — '+D.R.label,null,[D.o.net>=0?'صافي الربح':'صافي الخسارة',fm(D.o.net)+' ر.س'])+pk(frKpis(D))+finSections(D).map(s=>`<h2 data-b>${esc(s.t)}</h2>`+ptable(s.cols,s.rows,s.foot)).join('')+pfoot()}};
