@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2339fa09fa"><meta name="roshan-ver" content="1.0.71"><meta name="roshan-built" content="2026-12-06 18:27"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="b1949d9200"><meta name="roshan-ver" content="1.0.72"><meta name="roshan-built" content="2026-12-06 18:36"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2142,7 +2142,7 @@ const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b));re
    ['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','recvR','recv',()=>{}],
    ['match','i-ex','مطابقة فودكس','المطابق وغير المطابق والعجز والفايض','wallet','match',()=>{}]]],
  ['المناسبات',[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ وحسب الحساب','deposits','deposits',()=>{}]]],
- ['الأرباح',[['profit','i-chart','صافي الأرباح وتوزيعها على الشركاء','المبيعات ناقص المصروفات بدون الضريبة','profit','profit',()=>{}]]],
+ ['الأرباح',[['profit','i-chart','صافي الأرباح وتوزيعها على الشركاء','المبيعات ناقص كل المصروفات','profit','profit',()=>{}]]],
  ['المصروفات',[['sp_all','i-spend','المصروفات — كل البطاقات','الإيرادات والمصروف والمتبقي لكل بطاقة','spend','spend',()=>{tabState.sp=null}],
    ...POTS.map(p=>['sp_'+p[0],'i-spend',p[1],'الإيرادات ومصادرها وكل الحركات','spend','spend',()=>{tabState.sp=p[0]}]).filter(x=>canSpendAll()||x[0]==='sp_wh')]],
  ['الصناديق',[['bx_all','i-fund','الصناديق — كلها','الإيراد والمصروف والرصيد لكل صندوق','boxes','boxes',()=>{tabState.bx=null}],
@@ -3807,8 +3807,9 @@ function pnl(R){const N=x=>Number(x)||0,inR=d=>String(d)>=R.from&&String(d)<=R.t
     if(String(x.pot).startsWith('box:'))o.boxes+=a;else o.pots[x.pot]=(o.pots[x.pot]||0)+a;
     const v=N(x.vat);if(v>0&&x.vatMode!=='excl')o.inVat+=v;mm.cost+=a});
   o.brExpT=Object.values(o.brExp).reduce((a,v)=>a+v,0);o.potsT=Object.values(o.pots).reduce((a,v)=>a+v,0);
-  o.outVat=o.sales*15/115;o.netSales=o.sales-o.outVat;
-  o.costs=o.brExpT+o.fees+o.potsT+o.boxes;o.costsNet=o.costs-o.inVat;
+  /* VAT is left out of the profit on purpose (owner's choice): sales and costs as paid */
+  o.outVat=o.sales*15/115;o.netSales=o.sales;
+  o.costs=o.brExpT+o.fees+o.potsT+o.boxes;o.costsNet=o.costs;
   o.net=o.netSales-o.costsNet;o.margin=o.netSales?o.net/o.netSales*100:0;
   o.vatDue=o.outVat-o.inVat;o.afterDraw=o.net-o.pd.draw;
   o.unpaid=(A.companies||[]).reduce((s,c)=>s+(coLedger(c.id).due||0),0);
@@ -3835,37 +3836,33 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-shares]')){e.pr
 const PNL_LINES=o=>[['مصروفات الفروع اليومية (غاز، بنزين، أخرى)',o.brExpT],['رسوم الشبكة (مدى والبطاقات)',o.fees],
   ...POTS.filter(p=>p[0]!=='br'&&o.pots[p[0]]).map(p=>[p[1],o.pots[p[0]]]),...(o.boxes?[['الصرف من الصناديق',o.boxes]]:[])];
 V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...L.map(x=>x[1]));const ms=Object.entries(o.months).sort();
-  return `<div class="ph"><div><h2>صافي الأرباح</h2><p>${esc(R.label)} — الإيرادات ناقص كل اللي انصرف فعلياً، بدون ضريبة القيمة المضافة.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
+  return `<div class="ph"><div><h2>صافي الأرباح</h2><p>${esc(R.label)} — المبيعات ناقص كل اللي انصرف فعلياً، بدون حساب الضريبة.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
   <div class="card pnlh ${o.net>=0?'ok':'bad'}"><small>${o.net>=0?'صافي الربح':'صافي الخسارة'}</small><b class="n">${fm(Math.abs(o.net))}<small> ر.س</small></b>
    <span>هامش الربح <b class="n">${fm(o.margin,1)}%</b> من صافي المبيعات</span></div>
   <div class="card"><header><h3>الحساب</h3></header><div class="pnl">
-   <div class="pr hd"><span>إجمالي المبيعات (شامل الضريبة)</span><b class="n">${fm(o.sales)}</b></div>
+   <div class="pr hd"><span>إجمالي المبيعات</span><b class="n">${fm(o.sales)}</b></div>
    <div class="pr sub"><span>نقد ${fm(o.cash)} · تحويلات ${fm(o.bank)} · مدى والبطاقات ${fm(o.cards)} · ${o.n} يومية</span></div>
-   <div class="pr neg"><span>− ضريبة المبيعات 15%</span><b class="n">${fm(o.outVat)}</b></div>
-   <div class="pr tot"><span>صافي المبيعات</span><b class="n">${fm(o.netSales)}</b></div>
    ${L.map(([l,v])=>`<div class="pr neg"><span>− ${esc(l)}</span><b class="n">${fm(v)}</b><i style="width:${(v/mx*100).toFixed(1)}%"></i></div>`).join('')}
-   ${o.inVat?`<div class="pr pos"><span>+ ضريبة المشتريات المستردة</span><b class="n">${fm(o.inVat)}</b></div>`:''}
-   <div class="pr tot"><span>إجمالي المصروفات (بدون الضريبة)</span><b class="n">${fm(o.costsNet)}</b></div>
+   <div class="pr tot"><span>إجمالي المصروفات</span><b class="n">${fm(o.costsNet)}</b></div>
    <div class="pr fin ${o.net>=0?'ok':'bad'}"><span>${o.net>=0?'صافي الربح':'صافي الخسارة'}</span><b class="n">${fm(o.net)}</b></div></div></div>
   <div class="card"><header><h3>للعلم — ما تدخل في الحساب</h3></header><div class="pnl">
    <div class="pr"><span>تحويلات للصناديق (ادخار)</span><b class="n">${fm(o.boxIn)}</b></div>
    <div class="pr"><span>سحبيات الشركاء</span><b class="n">${fm(o.pd.draw)}</b></div>
    <div class="pr"><span>مشتريات الشركاء من المحل (دين عليهم)</span><b class="n">${fm(o.pd.buy)}</b></div>
    <div class="pr"><span>صافي الربح بعد سحبيات الشركاء</span><b class="n">${fm(o.afterDraw)}</b></div>
-   <div class="pr"><span>الضريبة المستحقة للهيئة (تقريبي)</span><b class="n">${fm(o.vatDue)}</b></div>
    ${o.whXfer?`<div class="pr"><span>نقد اليوميات المسلّم لعهدة المستودع (تحويل — ينحسب مصروف لما يصرفه أمين المستودع)</span><b class="n">${fm(o.whXfer)}</b></div>`:''}
    ${o.unpaid?`<div class="pr warn"><span>فواتير شركات ما انسددت للحين (تزيد المصروف لما تنسدد)</span><b class="n">${fm(o.unpaid)}</b></div>`:''}</div></div>
   ${(()=>{const sp=pnlSplit(o,R);if(!sp.length)return `<div class="card"><header><h3>توزيع الأرباح على الشركاء</h3></header><div class="bd"><p class="hint">أضف أسماء الشركاء من الإعدادات ← الموظفون والشركاء، وبعدها يتوزع الربح عليهم هنا.</p></div></div>`;
    return `<div class="card"><header><h3>توزيع الأرباح على الشركاء</h3>${isAdmin()?'<button type="button" class="btn sm" data-shares>النسب</button>':''}</header><div class="pshare">${sp.map(x=>`<div class="psr"><div class="psh"><span class="oav">${esc(x.p.trim().slice(0,2))}</span><b>${esc(x.p)}</b><em>${fm(x.pct,2)}%</em></div>
      <div class="psg"><span>حصته من الربح<b class="n ${x.share>=0?'good':'bad'}">${fm(x.share)}</b></span><span>عليه ديون/سحبيات<b class="n ${x.owe?'bad':''}">${x.owe?'− '+fm(x.owe):'0'}</b></span><span class="tt">المستحق له<b class="n ${x.due>=0?'good':'bad'}">${fm(x.due)}</b></span></div></div>`).join('')}</div>
      <p class="hint" style="margin:0 16px 12px">«عليه» = ديونه وسحبياته اللي ما انسددت لين نهاية الفترة + اللي انخصم من أرباح هالفترة. ${isAdmin()&&sp.some(x=>x.open>0.009&&x.share>0)?'<button type="button" class="linkb" data-settle>خصم الديون من الأرباح الحين</button>':''}</p></div>`})()}
-  ${ms.length>1?`<div class="card"><header><h3>شهر بشهر</h3></header><div class="pnl">${ms.map(([m,x])=>{const ns=x.sales*100/115;const c=x.cost;const n=ns-c;return `<div class="pr"><span>${esc(ymName(m))}<small> — مبيعات ${fm(x.sales)} · مصروف ${fm(c)}</small></span><b class="n ${n>=0?'good':'bad'}">${fm(n)}</b></div>`}).join('')}<p class="hint" style="margin:8px 0 0">الشهري تقريبي (بدون ضريبة المشتريات).</p></div></div>`:''}
+  ${ms.length>1?`<div class="card"><header><h3>شهر بشهر</h3></header><div class="pnl">${ms.map(([m,x])=>{const ns=x.sales;const c=x.cost;const n=ns-c;return `<div class="pr"><span>${esc(ymName(m))}<small> — مبيعات ${fm(x.sales)} · مصروف ${fm(c)}</small></span><b class="n ${n>=0?'good':'bad'}">${fm(n)}</b></div>`}).join('')}</div></div>`:''}
   <div class="card"><header><h3>المبيعات حسب الفرع</h3></header><div class="pnl">${Object.entries(o.byBr).map(([b,x])=>`<div class="pr"><span>فرع ${esc(b)}<small> — مصروفاته اليومية ${fm(x.exp)}</small></span><b class="n">${fm(x.sales)}</b></div>`).join('')||'<div class="empty">ما فيه يوميات</div>'}</div></div>`};
 PDF.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);
-  return {name:'صافي-الأرباح-'+R.from,html:pdfHead('صافي الأرباح — '+R.label,null,[o.net>=0?'صافي الربح':'صافي الخسارة',fm(o.net)+' ر.س'])+pk([['إجمالي المبيعات',o.sales],['صافي المبيعات',o.netSales],['إجمالي المصروفات',o.costsNet],['صافي الربح',o.net]])+
-   '<h2 data-b>الحساب</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['إجمالي المبيعات (شامل الضريبة)',o.sales],['ضريبة المبيعات 15%',-o.outVat],['صافي المبيعات',o.netSales],...L.map(([l,v])=>[l,-v]),['ضريبة المشتريات المستردة',o.inVat],['صافي الربح',o.net]])+
+  return {name:'صافي-الأرباح-'+R.from,html:pdfHead('صافي الأرباح — '+R.label,null,[o.net>=0?'صافي الربح':'صافي الخسارة',fm(o.net)+' ر.س'])+pk([['إجمالي المبيعات',o.sales],['إجمالي المصروفات',o.costsNet],['صافي الربح',o.net]])+
+   '<h2 data-b>الحساب</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['إجمالي المبيعات',o.sales],...L.map(([l,v])=>[l,-v]),['صافي الربح',o.net]])+
    (pnlSplit(o,R).length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'عليه ديون/سحبيات',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],pnlSplit(o,R),['الإجمالي','100%',o.net,pnlSplit(o,R).reduce((a,x)=>a+x.owe,0),pnlSplit(o,R).reduce((a,x)=>a+x.due,0)]):'')+
-   '<h2 data-b>للعلم</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['تحويلات للصناديق (ادخار)',o.boxIn],['نقد مسلّم لعهدة المستودع (تحويل)',o.whXfer||0],['سحبيات الشركاء',o.pd.draw],['مشتريات الشركاء من المحل',o.pd.buy],['صافي الربح بعد السحبيات',o.afterDraw],['الضريبة المستحقة (تقريبي)',o.vatDue],['فواتير شركات غير مسددة',o.unpaid]])+pfoot()}};
+   '<h2 data-b>للعلم</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['تحويلات للصناديق (ادخار)',o.boxIn],['نقد مسلّم لعهدة المستودع (تحويل)',o.whXfer||0],['سحبيات الشركاء',o.pd.draw],['مشتريات الشركاء من المحل',o.pd.buy],['صافي الربح بعد السحبيات',o.afterDraw],['فواتير شركات غير مسددة',o.unpaid]])+pfoot()}};
 
 PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows);
   const up=all.filter(x=>x.ed>=td).sort((a,b)=>a.ed.localeCompare(b.ed)),past=all.filter(x=>x.ed<td).sort((a,b)=>b.ed.localeCompare(a.ed));
@@ -4429,7 +4426,7 @@ V.more=()=>{
   ${ownerChip()?`<div class="mown">${ownerChip()}</div>`:''}
 
   ${can('deposits')?`<div class="mgrp"><h4>المناسبات</h4>${row('#deposits','i-files','عرابين المناسبات','العرابين المحولة للحسابات — ومواعيد المناسبات القادمة')}</div>`:''}
-  ${can('profit')?`<div class="mgrp"><h4>الأرباح</h4>${row('#profit','i-chart','صافي الأرباح','المبيعات ناقص كل المصروفات — بدون الضريبة، لأي فترة')}</div>`:''}
+  ${can('profit')?`<div class="mgrp"><h4>الأرباح</h4>${row('#profit','i-chart','صافي الأرباح','المبيعات ناقص كل المصروفات — لأي فترة')}</div>`:''}
   <div class="mgrp"><h4>التقارير</h4>${RPT().some(g=>g[1].some(x=>can(x[4])))?row('#reports','i-files','كل التقارير','PDF وصورة وExcel لكل أقسام البرنامج'):''}${can('summary')?row('#reports','i-chart','ملخص الشهر','المبيعات والفروع وطرق الدفع','data-rpt="sm_m"'):''}${can('wallet')&&myBranches().filter(b=>salesBranches(S).includes(b)).length>1?row('#reports','i-wallet','التقرير الشامل لكل الفروع','كل طريقة دفع ووين صُرف مبلغها','data-rpt="w_all"'):''}${can('spend')?row('#reports','i-spend','تقرير المصروفات','كل البطاقات','data-rpt="sp_all"'):''}${can('report')?row('#report','i-rp','التقرير المالي','الإيرادات والمدفوعات والصافي'):''}${can('vat')?row('#vat','i-tax','الضريبة','الإقرار والمشتريات الخاضعة'):''}${can('archive')?row('#archive','i-arch','أرشيف الشهور','إقفال الشهر وتقاريره'):''}</div>
   ${fullHome()&&!ALLF&&can('daily')?`<div class="mgrp"><h4>الإيرادات</h4>${row('#daily','i-ex','اليومية','إدخال ومراجعة يوميات الفروع')}</div>`:''}
   ${!isAdmin()&&can('companies')?`<div class="mgrp"><h4>المستودع</h4>${row('#companies','i-db','الشركات','أضف الشركات ومعلوماتها: الرقم الضريبي ونوع التوريد')}${row('#invoices','i-files','فواتير الشركات','فواتيرك وحالتها')}</div>`:''}
