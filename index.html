@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="a476c53d7e"><meta name="roshan-ver" content="1.0.65"><meta name="roshan-built" content="2026-12-06 17:04"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="51856edb2d"><meta name="roshan-ver" content="1.0.66"><meta name="roshan-built" content="2026-12-06 17:25"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1257,9 +1257,9 @@ const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]
 let QFILT=false;
 async function dbQuery(force){QFILT=false;if(!FB_ON||typeof AUTHN==='undefined'||!AUTHN||!AUTHN.currentUser)return DB.collection('kv');
   const uid=AUTHN.currentUser.uid,ck='roshan-q-'+uid,c=lsGet(ck);
-  const fresh=(async()=>{let role=null,done=false;try{const m=await DB.doc('members/'+uid).get();role=m.exists?(m.data()||{}).role:null}catch(e){}
-    try{const f=await DB.doc('pub/lvl').get();done=f.exists}catch(e){}const o={role,done};if(role)lsSet(ck,o);return o})();
-  const o=force?{role:'entry',done:true}:(c||await within(fresh,3000)||{});MEM_ROLE=o.role||null;
+  const fresh=(async()=>{const [m,f]=await Promise.all([DB.doc('members/'+uid).get().catch(()=>null),DB.doc('pub/lvl').get().catch(()=>null)]);
+    const role=m&&m.exists?(m.data()||{}).role:null,o={role,done:!!(f&&f.exists)};if(role)lsSet(ck,o);return o})();
+  const o=force?{role:'entry',done:true}:(c||await within(fresh,2000)||{});MEM_ROLE=o.role||null;
   const filt=force||(!!o.done&&!!MEM_ROLE&&MEM_ROLE!=='admin'&&MEM_ROLE!=='partner');QFILT=filt;
   return filt?DB.collection('kv').where('lvl','==','p'):DB.collection('kv')}
 async function privacyMigrate(snapDocs){if(!FB_ON||!DB||!isAdmin())return;
