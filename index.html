@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="b09e25ad40"><meta name="roshan-ver" content="1.0.62"><meta name="roshan-built" content="2026-12-06 06:47"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="5f0c85fbb0"><meta name="roshan-ver" content="1.0.63"><meta name="roshan-built" content="2026-12-06 07:19"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1099,6 +1099,13 @@ if(false)module.exports={monthView,fundsCalc,ymEnd,report,branchMonth,creditor,p
 const MONTHLY={vatIn:'date',days:'date',warehouse:'date',whIn:'date',expenses:'date',partnerDebts:'date',debtMoves:'date',fundMoves:'date',payroll:'month',spend:'date',audit:'t'};
 const SINGLE=['creditors','permits','empDocs','funds','staff','companies','fixedExp','cars','vatQ','owners'];
 const DATA_KEYS=[...Object.keys(MONTHLY),...SINGLE];
+/* ---- data privacy: every kv doc carries lvl 'p' (staff may read) or 's' (owner + partners only; the server rules enforce it).
+   salary + partner-debt payments live in spendS.<ym>, owner/partner log lines in auditS.<ym>, partner shares in 'secure'. */
+const SENS_POTS=['pay','pdpay'],SPLIT_BACK={spendS:'spend',auditS:'audit'};
+const SENS_IDS=['payroll','partnerDebts','debtMoves','staff','auth','secure','spendS','auditS'];
+const lvlOf=id=>SENS_IDS.includes(String(id).split('.')[0])?'s':'p';
+let MEM_ROLE=null;const fullRead=()=>!FB_ON||(ME?(ME.role==='admin'||ME.role==='partner'):(MEM_ROLE==='admin'||MEM_ROLE==='partner'));
+const ownerU=un=>{const u=(USERS||[]).find(x=>String(x.username).toLowerCase()===String(un||'').toLowerCase());return !!u&&(u.role==='admin'||u.role==='partner')};
 const KEYS=DATA_KEYS;
 const DEF_LISTS={salesBranches:['الغويلا','الشرفة'],branches:['الغويلا','الشرفة','المستودع','إدارة روشان'],paySources:['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],
  bankAccounts:['حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],txTypes:['فاتورة','عربون'],depStatus:['معلق','محول لفاتورة','ملغي'],debtKinds:['فاتورة جديدة','سداد فاتورة سابقه','رجيع فاتورة','رجيع بعد سداد'],origins:['المستودع','إدارة روشان','الغويلا','الشرفة'],
@@ -1169,12 +1176,14 @@ function audit(action,sec,label){if(!ME)return;A.audit.push({id:uid('lg'),t:new 
 const dirty=new Set();let flushing=false,flushT=null;const lastSent={};
 const ymOf=(k,r)=>{const v=r[MONTHLY[k]];return v&&/^\d{4}-\d{2}/.test(String(v))?String(v).slice(0,7):'none'};
 function docsFor(k){
-  if(k==='meta')return {meta:{shop:A.shop,biz:A.biz||{},cardFees:A.cardFees||DEF_FEES,lists:A.lists,fundPolicy:A.fundPolicy,updated:A.updated,v:2,listVer:A.listVer||0}};
+  if(k==='meta'){const {shares,...biz}=A.biz||{};const o={meta:{shop:A.shop,biz,cardFees:A.cardFees||DEF_FEES,lists:A.lists,fundPolicy:A.fundPolicy,updated:A.updated,v:2,listVer:A.listVer||0}};if(fullRead())o.secure={shares:shares||null};return o}
   if(k==='archive')return {archive:ARCH};
   if(SINGLE.includes(k))return {[k]:{rows:A[k]}};
-  const g={};for(const r of A[k]){const id=k+'.'+ymOf(k,r);(g[id]=g[id]||[]).push(r)}
+  /* only the owner/partners split rows into the private docs; staff (who can't see them) keep whatever they hold in the shared doc */
+  const sp=fullRead()&&(k==='spend'||k==='audit');const isS=r=>k==='spend'?SENS_POTS.includes(r.pot):ownerU(r.u);
+  const g={};for(const r of A[k]){const id=(sp&&isS(r)?k+'S':k)+'.'+ymOf(k,r);(g[id]=g[id]||[]).push(r)}
   if(k==='audit')for(const id in g)g[id]=g[id].slice(-2500);
-  Object.keys(lastSent).forEach(id=>{if(id.startsWith(k+'.')&&!g[id])g[id]=[]});
+  Object.keys(lastSent).forEach(id=>{if((id.startsWith(k+'.')||(sp&&id.startsWith(k+'S.')))&&!g[id])g[id]=[]});
   const o={};for(const id in g)o[id]={rows:g[id]};return o;
 }
 /* stable stringify: compares rows regardless of key order */
@@ -1202,7 +1211,7 @@ async function flush(){
     if(!DB){lsSet('roshan-local-v2',{A,ARCH});dirty.clear();setSync('محفوظ على هذا الجهاز فقط','err');return}
     while(dirty.size){const k=[...dirty][0];dirty.delete(k);
       const docs=docsFor(k);
-      for(const id in docs){const body=docs[id],js=JSON.stringify(body);if(lastSent[id]===js)continue;
+      for(const id in docs){const body=docs[id];if(FB_ON){body.lvl=lvlOf(id);if(body.lvl==='s'&&!fullRead())continue}const js=JSON.stringify(body);if(lastSent[id]===js)continue;
         setSync('جارٍ الحفظ…','busy');
         try{let nb;try{nb=await safeSet(id,body)}catch(e0){if(e0&&(e0.code==='unavailable'||e0.code==='failed-precondition')&&!navigator.onLine){DB.doc('kv/'+id).set(body).catch(()=>{});nb=body}else throw e0}lastSent[id]=JSON.stringify(nb)}
         catch(e){const c=e&&e.code;if(c==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*700));dirty.add(k);break}
@@ -1223,8 +1232,9 @@ function applySnapshot(snap){
     else if(id==='auth')AUTH=Object.assign({},v);
     else if(id.startsWith('sess_')){EDITING[id]=v.edit||null}
     else if(id==='archive'){ARCH=v.months?clone(v):{months:{}}}
-    else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;A.biz=v.biz||A.biz||{};if(Array.isArray(v.cardFees))A.cardFees=v.cardFees;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
-    else if(id.includes('.')){const k=id.split('.')[0];if(MONTHLY[k])(inc[k]=inc[k]||[]).push(...(v.rows||[]))}
+    else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;{const sh=(A.biz||{}).shares;A.biz=v.biz||A.biz||{};if(sh&&!A.biz.shares)A.biz={...A.biz,shares:sh}}if(Array.isArray(v.cardFees))A.cardFees=v.cardFees;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
+    else if(id==='secure'){if(!dirty.has('meta')&&v.shares)A.biz={...(A.biz||{}),shares:v.shares}}
+    else if(id.includes('.')){const k0=id.split('.')[0],k=SPLIT_BACK[k0]||k0;if(MONTHLY[k])(inc[k]=inc[k]||[]).push(...(v.rows||[]))}
     else if(SINGLE.includes(id)){if(!dirty.has(id))A[id]=clone(v.rows||[])}
     else if(MONTHLY[id]&&!v.moved&&(v.rows||[]).length)legacy[id]=v.rows;
   });
@@ -1241,13 +1251,30 @@ async function finishLegacy(){
   for(const k in MONTHLY){try{const d=await DB.doc('kv/'+k).get();if(d.exists&&!(d.data()||{}).moved)await DB.doc('kv/'+k).set({rows:[],moved:true})}catch(e){}}
   audit('نقل','النظام','تحويل البيانات للنظام المستمر');commit('تم تحديث البيانات للنظام الجديد');
 }
-function startDb(){
+/* staff accounts read only the shared docs once the owner has moved the private ones (pub/lvl) */
+async function dbQuery(){if(!FB_ON||typeof AUTHN==='undefined'||!AUTHN||!AUTHN.currentUser)return DB.collection('kv');
+  try{const m=await DB.doc('members/'+AUTHN.currentUser.uid).get();MEM_ROLE=m.exists?(m.data()||{}).role:null}catch(e){}
+  if(MEM_ROLE==='admin'||MEM_ROLE==='partner'||!MEM_ROLE)return DB.collection('kv');
+  let done=false;try{const f=await DB.doc('pub/lvl').get();done=f.exists}catch(e){}
+  return done?DB.collection('kv').where('lvl','==','p'):DB.collection('kv')}
+async function privacyMigrate(snapDocs){if(!FB_ON||!DB||!isAdmin())return;
+  try{let need=false;const fl=await DB.doc('pub/lvl').get().catch(()=>null);
+    if(!fl||!fl.exists||(fl.data()||{}).v!==1){need=true}
+    if(need){['spend','audit','meta'].forEach(k=>dirty.add(k));await flush()}
+    const snap=await DB.collection('kv').get();let n=0;
+    for(const d of snap.docs){const want=lvlOf(d.id);if((d.data()||{}).lvl!==want){await DB.doc('kv/'+d.id).set({lvl:want},{merge:true});n++}}
+    if(need){await DB.doc('pub/lvl').set({v:1,at:new Date().toISOString()});toast('🔒 تم تجهيز حماية البيانات الحساسة ✓',4000)}
+    if(need||n)console.log('privacy: stamped',n)}catch(e){console.warn('privacy migrate',e)}}
+async function startDb(){
+  /* a fresh account on this device starts from nothing — never keep the previous account's data in memory */
+  if(FB_ON&&!dirty.size){DATA_KEYS.forEach(k=>A[k]=[]);if(A.biz)delete A.biz.shares;for(const k in lastSent)delete lastSent[k];MEM_ROLE=null}
+  const Q=await dbQuery();
   let timer=setTimeout(()=>{if(!loaded){setSync('تعذّر الوصول للبيانات حالياً — تحقق من الاتصال','err');boot()}},10000);
-  UNSUB=DB.collection('kv').onSnapshot(snap=>{
+  UNSUB=Q.onSnapshot(snap=>{
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
     applySnapshot(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
-    if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
+    if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot();if(!snap.metadata.fromCache)setTimeout(privacyMigrate,1500)}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
 }
 function loadLocal(){
@@ -1280,7 +1307,7 @@ async function hash(pw,salt){try{const b=await crypto.subtle.digest('SHA-256',ne
   catch(e){let h=0;for(const c of salt+'|'+pw)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(n));r.forEach(x=>s+=a[x%a.length]);return s};
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
-async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:JSON.parse(JSON.stringify(USERS))})}
+async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:JSON.parse(JSON.stringify(USERS)),lvl:'p'})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
 async function logout(msg){if(typeof sessStop==='function')sessStop();if(FB_ON){if(typeof actEnd==='function')await actEnd();ME=null;AUTHN.signOut();$('#pop').innerHTML='';if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
 function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x!==id)}
@@ -1303,7 +1330,7 @@ $('#fSign').onsubmit=async e=>{e.preventDefault();const n=$('#sName').value.trim
   const salt=rnd(10),key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);
   const u={id:uid('u'),name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,salt,hash:await hash(p,salt),created:new Date().toISOString()};
   USERS=[u];AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};
-  try{await saveUsers();await saveDoc('kv/auth',AUTH)}catch(x){er.textContent='تعذّر الحفظ — تحقق من صلاحيتك على الصفحة';USERS=[];return}
+  try{await saveUsers();await saveDoc('kv/auth',FB_ON?{...AUTH,lvl:'s'}:AUTH)}catch(x){er.textContent='تعذّر الحفظ — تحقق من صلاحيتك على الصفحة';USERS=[];return}
   $('#keyTxt').textContent=key;showForm('fKey');$('#keyOk').onclick=()=>enterApp(u);
 };
 $('#keyCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#keyTxt').textContent).then(()=>toast('تم النسخ'),()=>toast('انسخه يدوياً'))};
@@ -1840,7 +1867,7 @@ function canEditDay(r){if(isPartner())return false;if(!r||!r.id)return true;cons
 /* live presence: who is typing a slip right now (kept in each user's own session doc) */
 const ED_FRESH=150000;let myEdit=null,edPing=0;
 function editorOf(b,d){const me=ME&&ME.username;for(const k in EDITING){const e=EDITING[k];if(e&&e.b===b&&e.d===d&&!sameU(e.u,me)&&Date.now()-Date.parse(e.at)<ED_FRESH)return e}return null}
-function edSet(v){if(!FB_ON||!DB||!AUTHN||!AUTHN.currentUser)return;myEdit=v;DB.doc('kv/sess_'+AUTHN.currentUser.uid).set({edit:v},{merge:true}).catch(()=>{})}
+function edSet(v){if(!FB_ON||!DB||!AUTHN||!AUTHN.currentUser)return;myEdit=v;DB.doc('kv/sess_'+AUTHN.currentUser.uid).set({edit:v,lvl:'p'},{merge:true}).catch(()=>{})}
 function edBanner(){const x=document.getElementById('edwho');if(!x)return;const e=editorOf(tabState.dBr,dateFromDay(tabState.dDay));
   x.innerHTML=e?`<div class="lockb edw"><b>✍️ ${esc(e.n||nameOf(e.u))} يدخل هذي اليومية الحين</b><small>${isAdmin()?'انتبه — لا تعدّل فوقه':'انتظر لين يحفظها — ما تقدر تدخلها بنفس الوقت'}</small></div>`:''}
 document.addEventListener('input',e=>{if(!e.target.closest('#slip:not(.ro)'))return;const v={b:tabState.dBr,d:dateFromDay(tabState.dDay),u:ME.username,n:ME.name||ME.username,at:new Date().toISOString()};
@@ -3951,7 +3978,7 @@ async function fbHeal(cu){let m=null,err='';try{const d=await DB.doc('members/'+
   if(m&&m.active!==false&&m.role==='admin'){/* admin missing from the list (list overwritten): put him back */
     try{const d=await DB.doc('kv/users').get();const prev=d.exists&&Array.isArray((d.data()||{}).list)?d.data().list:[];
       const nu={id:uid('u'),name:un,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,uid:cu.uid,created:new Date().toISOString()};
-      USERS=[...prev.filter(x=>String(x.username).toLowerCase()!==un.toLowerCase()),nu];await DB.doc('kv/users').set({list:USERS});enterApp(nu);toast('رجّعنا حسابك لقائمة المستخدمين ✓');return}catch(e){err=e.code||'w'}}
+      USERS=[...prev.filter(x=>String(x.username).toLowerCase()!==un.toLowerCase()),nu];await DB.doc('kv/users').set({list:USERS,lvl:'p'});enterApp(nu);toast('رجّعنا حسابك لقائمة المستخدمين ✓');return}catch(e){err=e.code||'w'}}
   AUTHN.signOut();
   setTimeout(()=>{const el=$('#lErr');el.innerHTML=m?(m.active===false?'هذا الحساب موقوف — راجع المدير':'حسابك مو موجود في قائمة المستخدمين — اطلب من المدير يضيفه'):
     `حسابك ما له سجل تفعيل في Firebase.<br><small>الحل من Firebase ← Firestore ← <b>members</b> ← Add document — رقم المستند: <b dir="ltr" style="user-select:all">${cu.uid}</b> والحقول: username = ${esc(un)} · role = admin · active = true</small>${err?'<br><small>('+esc(err)+')</small>':''}`},300)}
@@ -3998,7 +4025,7 @@ async function fbCreateMember(un,pw,role,active){
 }
 /* what each account may write in Firestore (checked by the security rules): only the data its job needs */
 function memberW(u){if(u.role==='admin')return ['*'];const w=new Set(['audit']);const pm=u.perms||[],q=u.pp||{};
-  if(u.role==='partner'){if(q.spend>=2||q.boxes>=2)w.add('spend');if(q.recv>=2)w.add('days')}
+  if(u.role==='partner'){w.add('auditS');if(q.spend>=2||q.boxes>=2){w.add('spend');w.add('spendS')}if(q.recv>=2)w.add('days')}
   else if(u.role==='wh'){w.add('spend');if(pm.includes('daily'))w.add('days')}
   else{w.add('days');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
   return [...w].sort()}
@@ -4078,14 +4105,14 @@ async function actEnd(){if(!ACT||!ACT.s.length)return;clearInterval(ACT_T);const
 document.addEventListener('visibilitychange',()=>{if(document.hidden)actSeen();else if(ACT)actSeen()});addEventListener('pagehide',()=>actSeen());
 async function actAll(){if(!FB_ON||!isAdmin())return null;try{const q=await DB.collection('act').get();const o={};q.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return {__err:(e&&e.code)||'error'}}}
 function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;actStart();const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
-  ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});
+  ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p'}).catch(()=>{});
   if(sessUnsub)sessUnsub();sessUnsub=ref.onSnapshot(d=>{const v=d.data()||{};if(v.sid&&v.sid!==SESS_ID)sessWarn(v,ref)},()=>{})}
 function sessStop(){if(sessUnsub){sessUnsub();sessUnsub=null}SESS_ID=null;const w=$('#sessW');if(w)w.remove()}
 function sessWarn(v,ref){if($('#sessW'))return;const t=v.at?new Date(v.at):null;const w=document.createElement('div');w.id='sessW';w.className='sessw';w.setAttribute('role','alertdialog');
   w.innerHTML=`<div class="sessc"><div class="sessi">📱</div><h3>حسابك مفتوح على جهاز ثاني</h3><p>انفتح حسابك <b>${esc(ME&&ME.username||'')}</b> على <b>${esc(v.dev||'جهاز آخر')}</b>${t?' الساعة '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):''}.<br>الحساب يشتغل على جهاز واحد بس — سجّل الخروج هنا، أو كمّل هنا ويطلع الجهاز الثاني.</p>
    <p class="sessn">إذا ما كنت أنت، غيّر كلمة المرور فوراً.</p><button type="button" class="btn pri" id="sessOut">تسجيل الخروج من هذا الجهاز</button><button type="button" class="btn" id="sessHere">أكمل هنا وأطلّع الجهاز الثاني</button></div>`;
   document.body.appendChild(w);$('#sessOut').onclick=()=>{sessStop();logout()};
-  $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName()}).catch(()=>{});w.remove()}}
+  $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p'}).catch(()=>{});w.remove()}}
 
 /* ===== Quick sign-in (like banking apps): a 5-digit code or Face ID, on this device only =====
    The password is kept on the device encrypted: with a key made from the code (PBKDF2 → AES-GCM),
@@ -4709,7 +4736,7 @@ view.addEventListener('click',e=>{
   else if(a==='saveGen'){A.shop=$('#shop').value.trim()||A.shop;const v=$('#bzVat').value.replace(/\D/g,'');if(v&&!/^3\d{13}3$/.test(v))toast('تنبيه: الرقم الضريبي السعودي 15 رقم يبدأ وينتهي بـ 3');
     A.biz={...(A.biz||{}),vat:v,legal:($('#bzLegal')||{value:''}).value.trim(),vatFrom:($('#bzVatFrom')||{value:''}).value,crMain:($('#bzCrMain')||{value:''}).value.trim(),cr:$('#bzCr').value.trim(),rate:Number($('#bzRate').value)||15,addr:$('#bzAddr').value.trim(),phone:$('#bzPhone').value.trim()};audit('تعديل','الإعدادات','بيانات المنشأة');commit('تم الحفظ')}
   else if(a==='saveFees'){A.cardFees=(A.cardFees||DEF_FEES).map(x=>({...x,pct:Number(document.querySelector(`[data-fee="${x.k}|pct"]`).value)||0,fix:Number(document.querySelector(`[data-fee="${x.k}|fix"]`).value)||0}));audit('تعديل','الإعدادات','رسوم البطاقات');commit('تم حفظ الرسوم','days')}
-  else if(a==='newKey'){(async()=>{const key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};await saveDoc('kv/auth',AUTH);
+  else if(a==='newKey'){(async()=>{const key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};await saveDoc('kv/auth',FB_ON?{...AUTH,lvl:'s'}:AUTH);
     $('#newKeyOut').innerHTML=`<p style="margin:14px 0 6px;font-weight:600">المفتاح الجديد — احفظه الآن:</p><div class="keybox">${esc(key)}</div>`})()}
 });
 view.addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-ed]');if(tr)openRow(tr);const uc=e.target.closest('[data-user]');if(uc)userForm(uc.dataset.user)}});
@@ -4726,7 +4753,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({featOn,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 
 }
 </script>

@@ -6,6 +6,8 @@ service cloud.firestore {
     function isMember() { return signed() && exists(/databases/$(database)/documents/members/$(request.auth.uid)) && mem().active != false; }
     function isAdmin() { return isMember() && mem().role == 'admin'; }
     function setupDone() { return exists(/databases/$(database)/documents/pub/setup); }
+    // owner + partners read everything; every other account reads only documents marked lvl == 'p'
+    function fullRead() { return isMember() && (mem().role == 'admin' || mem().role == 'partner'); }
 
     // public flag only (is the first admin created?)
     match /pub/{d} {
@@ -29,10 +31,11 @@ service cloud.firestore {
     }
     // app data
     match /kv/{doc} {
-      allow read: if isMember();
+      // salaries, partner debts, staff file, partner shares and the owner's log are lvl 's': owner + partners only
+      allow read: if fullRead() || (isMember() && (resource == null || resource.data.lvl == 'p'));
       // admin writes everything. Each staff account writes only the monthly data its job needs
       // (the list "w" in its member record, set by the admin): entry = days, warehouse = spend, partner = what the owner allowed.
-      allow write: if isAdmin() || (isMember() && (
+      allow write: if isAdmin() || (isMember() && (mem().role == 'partner' || request.resource.data.lvl == 'p') && (
         doc == 'sess_' + request.auth.uid
         || (doc == 'companies' && mem().role == 'wh')
         || (mem().keys().hasAll(['w']) && doc.matches('^[A-Za-z]+[.].+$') && (doc.split('[.]')[0] in mem().w))
