@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="89a66dd88a"><meta name="roshan-ver" content="1.0.78"><meta name="roshan-built" content="2026-12-06 20:36"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="6e9e2fdd30"><meta name="roshan-ver" content="1.0.79"><meta name="roshan-built" content="2026-12-06 20:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1314,7 +1314,7 @@ function importBackup(o){
      if(Array.isArray(o.data.days)){const have=new Set((A.days||[]).map(d=>d.date+'|'+d.branch));o.data.days=o.data.days.filter(d=>!have.has(d.date+'|'+d.branch))}}
     DATA_KEYS.forEach(k=>{const rows=o.data[k];if(!Array.isArray(rows)||k==='audit')return;const ids=new Set((A[k]||[]).map(r=>r.id));
       const names=k==='creditors'||k==='funds'?new Set((A[k]||[]).map(r=>String(r.name||'').trim())):null;
-      for(const r of rows){if(ids.has(r.id)||(names&&names.has(String(r.name||'').trim())))continue;A[k].push(clone(r));n++}});
+      for(const r of rows){if(ids.has(r.id)||(names&&names.has(String(r.name||'').trim())))continue;ids.add(r.id);A[k].push(clone(r));n++}});
     IMPORTED=n;return;
   }
   let N0;if(o&&o.v===2&&o.data){N0={shop:o.shop,lists:o.lists,...o.data};if(Array.isArray(o.fundPolicy))N0.fundPolicy=o.fundPolicy}
