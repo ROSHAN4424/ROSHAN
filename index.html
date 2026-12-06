@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="b473cf5402"><meta name="roshan-ver" content="1.0.76"><meta name="roshan-built" content="2026-12-06 20:07"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="3fed01b242"><meta name="roshan-ver" content="1.0.77"><meta name="roshan-built" content="2026-12-06 20:18"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3910,7 +3910,7 @@ PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=
    One data builder each; the screen and the PDF render the same numbers. */
 const FN=x=>Number(x)||0,F2=x=>Math.round((Number(x)||0)*100)/100;
 const inRng=(d,R)=>String(d)>=R.from&&String(d)<=R.to;
-function finData(){const R=RG(),o=pnl(R),brs=[...new Set([...(salesBranches(S)||[]),...(A.days||[]).filter(d=>inRng(d.date,R)).map(d=>d.branch)])];
+function frData(){const R=RG(),o=pnl(R),brs=[...new Set([...(salesBranches(S)||[]),...(A.days||[]).filter(d=>inRng(d.date,R)).map(d=>d.branch)])];
   const SP=(A.spend||[]).filter(x=>inRng(x.dir==='out'&&x.paidOn?x.paidOn:x.date,R));const SPd=(A.spend||[]).filter(x=>inRng(x.date,R));
   /* branches */
   const br=brs.map(b=>{const w=walletData(b);const bank=Object.keys(w.tot).filter(k=>k.startsWith('bank:')).reduce((a,k)=>a+w.tot[k],0);return {b,all:w.all,cash:w.tot.cash||0,bank,mada:(w.tot.mada||0)+(w.tot.madaDriver||0)}}).filter(x=>x.all);
@@ -3974,10 +3974,10 @@ const frKpis=D=>[['💰 إجمالي الإيرادات',D.o.sales],['💸 إج�
 const frCell=(c,x)=>pcell(c,x);
 const frRowCard=(s,vals,foot)=>`<div class="rcd${foot?' rsum':''}"><b class="rcl">${esc(String(vals[0]??''))}</b><div class="rcg">${s.cols.slice(1).map((c,i)=>{const v=vals[i+1];if(foot&&(v===''||v==null))return '';return `<span><small>${esc(c.h)}</small><b class="${c.n?'n':''}">${frCell(c,v)}</b></span>`}).join('')}</div></div>`;
 const frTable=s=>`<div class="card rtab"><header><h3>${esc(s.t)}</h3></header>${s.note?`<p class="hint" style="margin:6px 14px 0">${esc(s.note)}</p>`:''}${s.cols.length>4?`<div class="rcds">${s.rows.map(r=>frRowCard(s,s.cols.map(c=>c.v(r)))).join('')}${s.foot?frRowCard(s,s.foot,1):''}</div>`:`<div class="rtw">${ptable(s.cols,s.rows,s.foot)}</div>`}</div>`;
-V.finrep=()=>{const D=finData();return `<div class="ph"><div><h2>التقرير المالي الشامل</h2><p>${esc(D.R.label)} — الإيرادات والمصروفات والسيولة والالتزامات في صفحة وحدة.</p></div><div style="display:flex;gap:6px"><button class="btn" data-copyrep="finrep">📋 نسخ</button><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
+V.finrep=()=>{const D=frData();return `<div class="ph"><div><h2>التقرير المالي الشامل</h2><p>${esc(D.R.label)} — الإيرادات والمصروفات والسيولة والالتزامات في صفحة وحدة.</p></div><div style="display:flex;gap:6px"><button class="btn" data-copyrep="finrep">📋 نسخ</button><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}
   <div class="frk">${frKpis(D).map(([l,v],i)=>`<div class="${i===2?(v>=0?'good':'bad'):''}"><small>${esc(l)}</small><b class="n">${fm(v)}</b></div>`).join('')}</div>
   ${finSections(D).map(frTable).join('')}`};
-PDF.finrep=()=>{const D=finData();return {name:'التقرير-المالي-الشامل-'+D.R.from,html:pdfHead('التقرير المالي الشامل — '+D.R.label,null,[D.o.net>=0?'صافي الربح':'صافي الخسارة',fm(D.o.net)+' ر.س'])+pk(frKpis(D))+finSections(D).map(s=>`<h2 data-b>${esc(s.t)}</h2>`+ptable(s.cols,s.rows,s.foot)).join('')+pfoot()}};
+PDF.finrep=()=>{const D=frData();return {name:'التقرير-المالي-الشامل-'+D.R.from,html:pdfHead('التقرير المالي الشامل — '+D.R.label,null,[D.o.net>=0?'صافي الربح':'صافي الخسارة',fm(D.o.net)+' ر.س'])+pk(frKpis(D))+finSections(D).map(s=>`<h2 data-b>${esc(s.t)}</h2>`+ptable(s.cols,s.rows,s.foot)).join('')+pfoot()}};
 
 /* ---------- warehouse ---------- */
 function whData(){const R=RG(),p=spPot('wh');const mv=p.moves;const outs=mv.filter(r=>r.dir==='out'&&!r.pend),ins=mv.filter(r=>r.dir==='in');
