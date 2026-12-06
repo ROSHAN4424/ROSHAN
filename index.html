@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="bbf36ae959"><meta name="roshan-ver" content="1.0.64"><meta name="roshan-built" content="2026-12-06 16:37"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="a476c53d7e"><meta name="roshan-ver" content="1.0.65"><meta name="roshan-built" content="2026-12-06 17:04"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1104,7 +1104,7 @@ const DATA_KEYS=[...Object.keys(MONTHLY),...SINGLE];
 const SENS_POTS=['pay','pdpay'],SPLIT_BACK={spendS:'spend',auditS:'audit'};
 const SENS_IDS=['payroll','partnerDebts','debtMoves','staff','auth','secure','spendS','auditS'];
 const lvlOf=id=>SENS_IDS.includes(String(id).split('.')[0])?'s':'p';
-let MEM_ROLE=null;const LVL={};const fullRead=()=>!FB_ON||(ME?(ME.role==='admin'||ME.role==='partner'):(MEM_ROLE==='admin'||MEM_ROLE==='partner'));
+let MEM_ROLE=null,MIGR=false;const LVL={};const fullRead=()=>!FB_ON||(ME?(ME.role==='admin'||ME.role==='partner'):(MEM_ROLE==='admin'||MEM_ROLE==='partner'));
 const ownerU=un=>{const u=(USERS||[]).find(x=>String(x.username).toLowerCase()===String(un||'').toLowerCase());return !!u&&(u.role==='admin'||u.role==='partner')};
 const KEYS=DATA_KEYS;
 const DEF_LISTS={salesBranches:['الغويلا','الشرفة'],branches:['الغويلا','الشرفة','المستودع','إدارة روشان'],paySources:['النقد','المدى','حساب الراجحي - المؤسسة','حساب الأهلي - المؤسسة'],
@@ -1275,14 +1275,14 @@ let LVLQ=null;function lvlHeal(snap){if(!FB_ON||!isAdmin())return;const bad=snap
   if(!bad.length)return;clearTimeout(LVLQ);LVLQ=setTimeout(()=>bad.forEach(d=>DB.doc('kv/'+d.id).set({lvl:lvlOf(d.id)},{merge:true}).catch(()=>{})),800)}
 async function startDb(force){
   /* a fresh account on this device starts from nothing — never keep the previous account's data in memory */
-  if(FB_ON&&!dirty.size){DATA_KEYS.forEach(k=>A[k]=[]);if(A.biz)delete A.biz.shares;for(const k in lastSent)delete lastSent[k];MEM_ROLE=null}
+  if(FB_ON&&!dirty.size){DATA_KEYS.forEach(k=>A[k]=[]);if(A.biz)delete A.biz.shares;for(const k in lastSent)delete lastSent[k];MEM_ROLE=null}MIGR=false;
   let timer=setTimeout(()=>{if(!loaded){setSync('تعذّر الوصول للبيانات حالياً — تحقق من الاتصال','err');boot()}},10000);
   const Q=await dbQuery(force);
   UNSUB=Q.onSnapshot(snap=>{
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
     applySnapshot(snap);if(loaded)lvlHeal(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
-    if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot();if(!snap.metadata.fromCache)setTimeout(privacyMigrate,1500)}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
+    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(privacyMigrate,1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{/* a staff account asking for everything after the rules changed: ask again for the shared docs only */
     if(e.code==='permission-denied'&&!QFILT&&!force){try{UNSUB&&UNSUB()}catch(_){}clearTimeout(timer);startDb(true);return}
     clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
@@ -4674,7 +4674,7 @@ window.addEventListener('hashchange',()=>{$('#ovl').innerHTML='';$('#pop').inner
 function pop(kind){
   const p=$('#pop');if(p.dataset.k===kind&&p.innerHTML){p.innerHTML='';p.dataset.k='';return}p.dataset.k=kind;
   if(kind==='bell'){const a=alertsList();p.innerHTML=`<div class="pop"><div class="who"><b>التنبيهات</b><small>${a.length?a.length+' تنبيه يحتاج متابعة':'لا توجد تنبيهات'}</small></div>${a.map(x=>`<a class="nt" href="#${x.h}"><i class="${x.bad?'bad':''}"></i><div>${esc(x.t)}<small>${esc(x.s)}</small></div></a>`).join('')||'<div class="empty">كل شيء تمام ✓</div>'}</div>`}
-  if(kind==='me'){const th=lsGet('roshan-theme')||'auto';p.innerHTML=`<div class="pop"><div class="who"><b>${esc(ME.name)}</b><small class="n">@${esc(ME.username)}</small><small>${ME.role==='admin'?'مدير (أدمن)':'مدخل بيانات'}</small></div>
+  if(kind==='me'){const th=lsGet('roshan-theme')||'auto';p.innerHTML=`<div class="pop"><div class="who"><b>${esc(ME.name)}</b><small class="n">@${esc(ME.username)}</small><small>${ME.role==='admin'?'مدير (أدمن)':ME.role==='wh'?'أمين مستودع':ME.role==='partner'?'شريك':'كاشير'}</small></div>
     <div class="thsw" role="group" aria-label="المظهر">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</div>
     <button type="button" data-pa="upd"><svg class="i"><use href="#i-refresh"/></svg>تحديث<small class="pv">${esc(verLabel())}</small></button>
     <button type="button" data-pa="pass"><svg class="i"><use href="#i-key"/></svg>تغيير كلمة المرور</button>
