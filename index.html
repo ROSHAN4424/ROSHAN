@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="6baa8b8f8d"><meta name="roshan-ver" content="1.0.67"><meta name="roshan-built" content="2026-12-06 17:35"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="b6063d4d8d"><meta name="roshan-ver" content="1.0.68"><meta name="roshan-built" content="2026-12-06 17:52"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2139,7 +2139,7 @@ const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b));re
    ...(brs.length>1?[['w_all','i-wallet','التقرير الشامل لكل الفروع','كل طريقة دفع ووين صُرف مبلغها','wallet','wallet',()=>{tabState.wBr='__all'}]]:[]),
    ...brs.map(b=>['w_'+b,'i-wallet','محفظة فرع '+b,'الإيرادات يوم بيوم لكل مصدر','wallet','wallet',()=>{tabState.wBr=b}]),
    ['mywallet','i-wallet','محفظتي','المبالغ اللي عندك ووين راحت','mywallet','mywallet',()=>{}],
-   ['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','wallet','recv',()=>{}],
+   ...(isAdmin()||isPartner()||canConfirmRecv(VM)?[['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','wallet','recv',()=>{}]]:[]),
    ['match','i-ex','مطابقة فودكس','المطابق وغير المطابق والعجز والفايض','wallet','match',()=>{}]]],
  ['المناسبات',[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ وحسب الحساب','deposits','deposits',()=>{}]]],
  ['الأرباح',[['profit','i-chart','صافي الأرباح وتوزيعها على الشركاء','المبيعات ناقص المصروفات بدون الضريبة','profit','profit',()=>{}]]],
