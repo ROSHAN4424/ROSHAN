@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="24c685967f"><meta name="roshan-ver" content="1.0.99"><meta name="roshan-built" content="2026-12-07 19:16"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="74fe99bcb6"><meta name="roshan-ver" content="1.0.100"><meta name="roshan-built" content="2026-12-07 19:22"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -745,6 +745,7 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .evst{display:grid;gap:4px;font-size:12.5px}.evst span{color:var(--mute)}.evst span.ok{color:#16803c;font-weight:600}
 .dphide{display:none!important}.dpw label small{color:var(--mute);font-weight:500}.dpc{display:flex;flex-wrap:wrap;gap:8px}.dpc button{flex:1 1 30%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:700 14px var(--ff);color:var(--ink);cursor:pointer}.dpc button[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,var(--card));color:var(--p)}
 .dprs{display:grid;gap:8px;margin-top:10px}.dpr{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.dpr span{min-width:86px;font-weight:700;font-size:14px}.dpr input{flex:1;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;font:700 16px var(--ff)!important;text-align:left}.dpr i{font-style:normal;color:var(--mute);font-size:12px}.dpt{margin-top:6px;font-size:13.5px;color:var(--p);font-weight:600}
+.evwarn ul{margin:10px 0 0;padding-inline-start:18px;display:grid;gap:10px;font-size:14px;line-height:1.8}.evwarn p{margin:0;font-size:14.5px}.evwarn header h3{color:#b7791f}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -1884,6 +1885,15 @@ function slipSave(){
   else if(!o.match){toast('حدّد: مطابق فودكس أو غير مطابق');const b=document.querySelector('#slip .fmatch');b&&b.scrollIntoView({block:'center',behavior:'smooth'});b&&b.classList.add('shake');setTimeout(()=>b&&b.classList.remove('shake'),600);return}
   if(isAdmin()&&o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
   o.cash=c.cash;const date=dateFromDay(tabState.dDay);
+  /* an event on this day: its money must be added to the slip before it can be saved */
+  {const br=tabState.dBr,evs=(A.deps||[]).filter(x=>x.branch===br&&x.ed===date&&!x.rf);
+   if(evs.length){const L=evLinked({branch:br,date}),cur=(o.evL||[]).map(evKey);const miss=[];
+    evs.forEach(x=>{const un=evPartsOf(x).filter(p=>!L[evKey(p)]&&!cur.includes(evKey(p)));const noRem=!x.done&&x.tot&&(Number(x.tot)-Number(x.a))>0.009;if(un.length||noRem)miss.push({x,un,noRem})});
+    if(miss.length&&tabState.evSkip!==br+'|'+date){const li=miss.map(({x,un,noRem})=>`<li><b>مناسبة #${esc(x.no||'')}</b>${x.pl?' — '+esc(x.pl):''}<br>${noRem?`⚠️ الباقي <b class="n">${fm(Number(x.tot)-Number(x.a))}</b> ر.س ما تسدّد — من «المناسبات» اضغط «تسديد الباقي» أول<br>`:''}${un.map(p=>`➕ ${p.lbl} ${esc(viaLbl(p.k))} <b class="n">${fm(p.a)}</b> — أضفه من ${p.k==='cash'?'«إيرادات النقد»':'«إيرادات التحويل البنكي»'} ← «＋ مناسبة»`).join('<br>')}</li>`).join('');
+     $('#ovl').innerHTML=`<div class="ov" id="ov"><div class="modal evwarn"><header><h3>🎉 فيه مناسبات اليوم ما انضافت</h3></header><div class="mb"><p>قبل ما تحفظ يومية <b>فرع ${esc(br)}</b> ليوم ${esc(date)}، لازم تضيف مبالغ المناسبات:</p><ul>${li}</ul></div>
+       <footer><button class="btn pri" type="button" id="evOk">تمام، بضيفها</button>${isAdmin()?'<button class="btn" type="button" id="evSkip">احفظ بدونها (مدير)</button>':''}</footer></div></div>`;
+     $('#evOk').onclick=()=>{$('#ovl').innerHTML=''};if($('#evSkip'))$('#evSkip').onclick=()=>{$('#ovl').innerHTML='';tabState.evSkip=br+'|'+date;slipSave()};
+     return}tabState.evSkip=null}}
   let r=A.days.find(d=>d.branch===tabState.dBr&&d.date===date);const isNew=!r;if(r&&!canEditDay(r)){toast(r.returnedAt&&r.by?'هذي اليومية أدخلها '+nameOf(r.by)+' — التعديل له هو':'اليومية مقفلة — اطلب من المسؤول إرجاعها للتعديل');return}
   {const ed=editorOf(tabState.dBr,date);if(ed&&!isAdmin()){toast(ed.n+' يدخل هذي اليومية الحين — انتظر لين يحفظها',4000);return}}o.spender=(r&&r.spender)||ME.name||ME.username;
   if(!r){r={id:uid('da'),branch:tabState.dBr,date,by:ME.username,at:new Date().toISOString()};A.days.push(r)}
