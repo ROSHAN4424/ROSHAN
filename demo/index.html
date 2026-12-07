@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.97"><meta name="roshan-built" content="2026-12-07 19:05">
+<head><meta name="roshan-ver" content="1.0.98"><meta name="roshan-built" content="2026-12-07 19:10">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -743,6 +743,8 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .evpk{display:grid;gap:8px;margin:10px 0}.evchips{display:flex;flex-wrap:wrap;gap:6px}.evchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,#e0a100 16%,var(--card));font-size:13px;font-weight:600}.evchip button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 2px}
 select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,var(--line));border-radius:12px;background:color-mix(in srgb,#e0a100 8%,var(--card));color:var(--ink);font:700 14px var(--ff);padding:0 12px;width:100%;margin-top:8px}
 .evst{display:grid;gap:4px;font-size:12.5px}.evst span{color:var(--mute)}.evst span.ok{color:#16803c;font-weight:600}
+.dphide{display:none!important}.dpw label small{color:var(--mute);font-weight:500}.dpc{display:flex;flex-wrap:wrap;gap:8px}.dpc button{flex:1 1 30%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:700 14px var(--ff);color:var(--ink);cursor:pointer}.dpc button[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,var(--card));color:var(--p)}
+.dprs{display:grid;gap:8px;margin-top:10px}.dpr{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.dpr span{min-width:86px;font-weight:700;font-size:14px}.dpr input{flex:1;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;font:700 16px var(--ff)!important;text-align:left}.dpr i{font-style:normal;color:var(--mute);font-size:12px}.dpt{margin-top:6px;font-size:13.5px;color:var(--p);font-weight:600}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -2041,6 +2043,22 @@ function evPartsOf(x){if(!x||x.rf)return [];const no=x.no||'';const out=depParts
 const evKey=l=>l.id+'|'+l.p+'|'+l.k;
 function evLinked(skipDay){const m={};(A.days||[]).forEach(r=>{if(skipDay&&r.branch===skipDay.branch&&r.date===skipDay.date)return;(r.evL||[]).forEach(l=>{m[evKey(l)]={date:r.date,branch:r.branch}})});return m}
 function evFree(br,kinds,skipDay,taken){const L=evLinked(skipDay);return (A.deps||[]).filter(x=>x.branch===br&&!x.rf).flatMap(evPartsOf).filter(p=>kinds.includes(p.k)&&!L[evKey(p)]&&!(taken||[]).includes(evKey(p)))}
+/* one compact picker for «where did the money arrive»: tap one or more ways, type the amount under each.
+   It drives the form's own fields (the way, the amount, and the split amounts), which stay hidden. */
+function dpWidget(segK,aK,title){const f=$('#mf');if(!f)return;const seg=f.querySelector(`.seg[data-k="${segK}"]`),ai=f.querySelector(`[data-k="${aK}"]`);if(!seg||!ai)return;
+  const hide=k=>{const el=f.querySelector(`[data-f="${k}"]`);if(el)el.classList.add('dphide')};hide(segK);hide(aK);f.querySelectorAll('[data-f^="p_"]').forEach(el=>el.classList.add('dphide'));
+  const W=DEP_VIA();const amt={};let sel=[];const v0=seg.dataset.v;
+  if(v0==='split')W.forEach(([k])=>{const i=f.querySelector(`[data-k="p_${k}"]`);const n=Number(i&&i.value)||0;if(n){sel.push(k);amt[k]=n}});else if(v0){sel=[v0];amt[v0]=Number(ai.value)||''}
+  const box=document.createElement('div');box.className='fl w dpw';seg.closest('[data-f]').before(box);
+  const sync=()=>{W.forEach(([k])=>{const i=f.querySelector(`[data-k="p_${k}"]`);if(i)i.value=''});
+    if(sel.length>1){seg.dataset.v='split';sel.forEach(k=>{const i=f.querySelector(`[data-k="p_${k}"]`);if(i)i.value=amt[k]||''});ai.value=Math.round(sel.reduce((s,k)=>s+(Number(amt[k])||0),0)*100)/100}
+    else if(sel.length===1){seg.dataset.v=sel[0];ai.value=amt[sel[0]]??''}else{seg.dataset.v='';ai.value=''}
+    const t=box.querySelector('.dpt');if(t){const S=sel.reduce((s,k)=>s+(Number(amt[k])||0),0);t.hidden=sel.length<2;t.innerHTML=`المجموع <b class="n">${fm(S)}</b> ر.س`}};
+  const paint=()=>{box.innerHTML=`<label>${esc(title)} <small>— اختر طريقة أو أكثر</small></label><div class="dpc">${W.map(([k,l])=>`<button type="button" data-dpk="${esc(k)}" aria-pressed="${sel.includes(k)}">${esc(l)}</button>`).join('')}</div>
+    <div class="dprs">${sel.map(k=>`<label class="dpr"><span>${esc((W.find(x=>x[0]===k)||[,k])[1])}</span><input data-dpa="${esc(k)}" inputmode="decimal" placeholder="المبلغ" value="${esc(amt[k]??'')}"><i>ر.س</i></label>`).join('')}</div><div class="dpt" hidden></div>`;sync()};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-dpk]');if(!b)return;const k=b.dataset.dpk;if(sel.includes(k))sel=sel.filter(x=>x!==k);else{sel.push(k);if(sel.length===1&&amt[k]==null&&ai.value)amt[k]=ai.value}paint();const i=box.querySelector(`[data-dpa="${CSS.escape(k)}"]`);i&&i.focus();f.dispatchEvent(new Event('change'))});
+  box.addEventListener('input',e=>{const i=e.target.closest('[data-dpa]');if(!i)return;amt[i.dataset.dpa]=i.value;sync()});
+  paint()}
 const SPL=o=>o.via==='split'?Object.keys(o).filter(k=>k.startsWith('p_')).reduce((s,k)=>s+(Number(o[k])||0),0):(Number(o.a)||0);
 function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;if(x){const LK=evLinked();const lk=evPartsOf(x).find(p=>LK[evKey(p)]);if(lk)return toast('مبالغ المناسبة #'+(x.no||'')+' مضافة في يومية '+LK[evKey(lk)].date+' — للتعديل شيلها من اليومية أول',4000)}const bs=myBranches().filter(b=>salesBranches(S).includes(b));
   openForm({title:x?'تعديل مناسبة'+(x.no?' #'+x.no:''):'🎉 مناسبة جديدة',hint:'سجّل المناسبة ومبلغها والعربون هنا للمتابعة — ياخذ رقم تلقائي.<br>يوم المناسبة تضيف المبالغ في اليومية: في النقد أو البنك اضغط <b>«＋ مناسبة»</b> واختر رقمها.',
@@ -2056,7 +2074,7 @@ function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;if(x){const
       if(o.via==='split'){const ks=Object.keys(sp);if(ks.length===1){o.via=ks[0];o.a=sp[ks[0]];o.split=null}else{o.split=sp;o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}}else o.split=null;
       if(x){Object.assign(x,o,{edited:ME.username});audit('تعديل','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(o.a))}
       else{A.deps=A.deps||[];const no=1+Math.max(0,...A.deps.map(d=>Number(d.no)||0));A.deps.push({...o,no,id:uid('dc'),by:ME.username,at:new Date().toISOString()});audit('إضافة','العرابين','مناسبة #'+no+' · عربون '+fm(o.a)+' · '+viaTxt(o))}commit('تم حفظ المناسبة','deps')},
-    onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null})}
+    onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null});dpWidget('via','a','وين وصل العربون')}
 const depCashForm=depForm;
 function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';const br=CS?x.branch:f.r.branch;
   openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>بعد ما تسجّل التسديد، أضف المبالغ في يومية <b>فرع ${esc(br)}</b>: في النقد أو البنك اضغط «＋ مناسبة» واختر <b>#${esc(x.no||'')}</b>.`,
@@ -2064,7 +2082,7 @@ function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت
       ...DEP_VIA().map(([k,l])=>({k:'p_'+k,l:'الباقي — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.m==='split'})),{k:'date',l:'تاريخ التسديد',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
     onSave:o=>{const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.m==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.m==='split'){const ks=Object.keys(sp);if(ks.length<=1){o.m=ks[0]||'cash';o.a=sp[ks[0]]||0}else o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}
-      x.done={a:Number(o.a)||0,m:o.m||'cash',split:o.m==='split'?sp:null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+(o.m==='split'?viaTxt({via:'split',split:sp}):viaLbl(o.m)):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
+      x.done={a:Number(o.a)||0,m:o.m||'cash',split:o.m==='split'?sp:null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+(o.m==='split'?viaTxt({via:'split',split:sp}):viaLbl(o.m)):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}});dpWidget('m','a','طريقة تسديد الباقي')}
 function depRefForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {r,b,x}=f;const paid=Number(x.a0??x.a)||0;
   if(f.cash){const LK=evLinked();const lk=evPartsOf(x).filter(p=>LK[evKey(p)]);if(lk.length)return toast('مبالغ هالمناسبة مضافة في يومية '+LK[evKey(lk[0])].date+' — شيلها من اليومية أول',4000);const via=x.via||'cash';return openForm({title:'إلغاء المناسبة واسترجاع العربون'+(x.no?' #'+x.no:''),hint:via==='split'?`عربون <b class="n">${fm(paid)}</b> ر.س مقسّم: ${esc(viaTxt(x))}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس.`:via==='cash'?`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس. لو احتفظت بجزء (رسوم إلغاء) أضفه في يومية يوم الاسترجاع كإيراد.`:`عربون <b class="n">${fm(paid)}</b> ر.س وصل على ${esc(viaLbl(via))} بتاريخ ${esc(x.date)}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>=0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
