@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.96"><meta name="roshan-built" content="2026-12-07 18:56">
+<head><meta name="roshan-ver" content="1.0.97"><meta name="roshan-built" content="2026-12-07 19:05">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -740,6 +740,9 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .dephc{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,#e0a100 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#e0a100 40%,var(--line));color:var(--ink);text-decoration:none}.dephc .i1{font-size:24px}.dephc .t{flex:1;display:flex;flex-direction:column;gap:2px}.dephc .t small{color:var(--mute);font-size:12px}.dephc .t em{font-style:normal;color:var(--bad);font-weight:700}.dephc>b{font-size:17px}.dephc>b small{font-size:11px;color:var(--mute)}
 .wcard.wdep{background:linear-gradient(135deg,#b7791f,#e0a100 60%,#f3c450);color:#fff;text-decoration:none;display:block}.wcard.wdep .wdi{font-size:20px}.wdadd{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;font:700 14px var(--ff);cursor:pointer}
 .wdays .wdn{display:block;width:100%;font-size:11.5px;color:var(--p);font-weight:600}.wdays>div{flex-wrap:wrap}
+.evpk{display:grid;gap:8px;margin:10px 0}.evchips{display:flex;flex-wrap:wrap;gap:6px}.evchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,#e0a100 16%,var(--card));font-size:13px;font-weight:600}.evchip button{border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 2px}
+select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,var(--line));border-radius:12px;background:color-mix(in srgb,#e0a100 8%,var(--card));color:var(--ink);font:700 14px var(--ff);padding:0 12px;width:100%;margin-top:8px}
+.evst{display:grid;gap:4px;font-size:12.5px}.evst span{color:var(--mute)}.evst span.ok{color:#16803c;font-weight:600}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -1831,6 +1834,7 @@ function slipRead(){
    const man=f.querySelector('[data-fmode]')&&f.querySelector('[data-fmode]').value==='manual';o.cards=!man&&Object.keys(c).length?c:null;o.feesManual=man?num((f.querySelector('[data-fman]')||{}).value):null}
   f.querySelectorAll('[data-t]').forEach(i=>o[i.dataset.t]=i.type==='checkbox'?i.checked:(i.value.trim()||null));
   try{o.exps=JSON.parse(o.expsJ||'[]')}catch(e){o.exps=[]}delete o.expsJ;
+  try{o.evL=JSON.parse(o.evJ||'[]')}catch(e){o.evL=[]}delete o.evJ;if(!o.evL||!o.evL.length)o.evL=null;
   try{const t=JSON.parse(o.bankJ||'{}');Object.keys(t).forEach(k=>{t[k]=(t[k]||[]).filter(x=>Number(x.a));if(!t[k].length)delete t[k]});o.bankT=Object.keys(t).length?t:null}catch(e){o.bankT=null}delete o.bankJ;
   if(!isAdmin()){const r0=A.days.find(d=>d.branch===tabState.dBr&&d.date===dateFromDay(tabState.dDay));['match','diffType','diffAmt','diffSrc','diffNote'].forEach(k=>o[k]=r0?r0[k]:null)}
   if(!o.branch)o.branch=tabState.dBr;if(!o.date&&tabState.dDay)o.date=dateFromDay(tabState.dDay);
@@ -2017,7 +2021,7 @@ const depRows=r=>Object.entries((r&&r.bankT)||{}).flatMap(([b,rs])=>(rs||[]).map
 /* find the stored row of a deposit (it lives inside the bank transfers of the day it was received) */
 function depFind(key){if(String(key).startsWith('c:')){const x=(A.deps||[]).find(d=>d.id===key.slice(2));return x?{cash:true,x}:null}for(const r of A.days||[]){if(!r.bankT)continue;for(const [b,rs] of Object.entries(r.bankT))for(let i=0;i<(rs||[]).length;i++){const x=rs[i];if(x.k==='dep'&&(x.id===key||(r.id+'|'+b+'|'+i)===key))return {r,b,x}}}return null}
 /* where money can arrive: cash, mada, or one of the bank accounts */
-const DEP_VIA=()=>[['cash','💵 نقد'],['mada','💳 مدى'],...WSRC().filter(x=>x[0].startsWith('bank:')).map(x=>[x[0],'🏦 '+x[1].replace('البنك ','')])];
+const DEP_VIA=()=>[['cash','💵 نقد'],...WSRC().filter(x=>x[0].startsWith('bank:')).map(x=>[x[0],'🏦 '+x[1].replace('البنك ','')])];
 const DEP_M=()=>DEP_VIA();
 /* a deposit can be split: {cash:500,'bank:…':500} */
 const depParts=x=>{if(x&&x.via==='split'&&x.split)return Object.entries(x.split).map(([k,v])=>[k,Number(v)||0]).filter(p=>p[1]>0);return [[(x&&x.via)||'cash',Number(x&&x.a)||0]]};
@@ -2030,26 +2034,16 @@ const viaLbl=v=>v==='split'?'✂️ مقسّم':v==='pos'?'داخل فودكس':
    - the remainder joins the day it was paid, by the way it was paid (unless it already went through Foodics) */
 const cdRow=x=>{const via=x.via||'cash';return {...x,key:'c:'+x.id,src:via==='cash'?'cash':'acc',via,bank:via.startsWith('bank:')?via.slice(5):null,paid:Number(x.a)||0,st:x.rf?'ref':x.done?'done':'open',rem:x.tot?Math.max(0,Math.round(((Number(x.tot)||0)-(Number(x.a)||0))*100)/100):null}};
 function depAll(bs){return [...(A.days||[]).filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows),...(A.deps||[]).filter(x=>bs.includes(x.branch)).map(cdRow)]}
-let DCI=null;function depIdx(){if(DCI)return DCI;const m={};const r2=v=>Math.round(v*100)/100;
-  const add=(br,d,via,v,note)=>{if(!br||!d||!v||!via||via==='pos')return;const k=br+'|'+d;const o=m[k]=m[k]||{cash:0,mada:0,bank:{},notes:[]};
-    if(via==='cash'||via==='mada')o[via]=r2(o[via]+v);else if(via.startsWith('bank:')){const b=via.slice(5);o.bank[b]=r2((o.bank[b]||0)+v)}else return;if(note)o.notes.push({k:via,t:note,a:v})};
-  (A.deps||[]).forEach(x=>{const a=Number(x.a)||0,via=x.via||'cash',no=x.no?'#'+x.no:'';
-    /* cash part waits with the cashier (joins the delivery day); mada/bank parts land on the day received.
-       A refund comes out of the cash part first, then the accounts; whatever cash is kept is a cancellation fee. */
-    const P=depParts(x),cp=P.filter(p=>p[0]==='cash').reduce((s,p)=>s+p[1],0),acc=P.filter(p=>p[0]!=='cash');
-    if(cp){if(x.done)add(x.branch,x.done.date,'cash',cp,'🎉 عربون '+no);else if(x.rf)add(x.branch,x.rf.date,'cash',Math.max(0,cp-(Number(x.rf.a)||0)),'🎉 رسوم إلغاء '+no)}
-    let back=x.rf?Math.max(0,(Number(x.rf.a)||0)-cp):0;
-    acc.forEach(([k,v])=>{add(x.branch,x.date,k,v,'🎉 عربون '+no);if(back>0){const t=Math.min(back,v);back-=t;add(x.branch,x.rf.date,k,-t,'↩ استرجاع عربون '+no)}});
-    if(x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,v])=>add(x.branch,x.done.date,k,v,'🎉 باقي مناسبة '+no))});
-  (A.days||[]).forEach(r=>{if(r.bankT)Object.values(r.bankT).forEach(rs=>(rs||[]).forEach(x=>{if(x.k==='dep'&&x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,v])=>add(r.branch,x.done.date,k,v,'🎉 باقي مناسبة'))}))});
-  DCI=m;setTimeout(()=>{DCI=null},0);return m}
-{const _adj0=adjRow;adjRow=function(r){const o=_adj0(r);if(!r||r.__dep||!r.branch||!r.date)return o;const v=depIdx()[r.branch+'|'+r.date];if(!v)return o;
-  const z=o===r?{...r,bank:{...(r.bank||{})}}:{...o,bank:{...(o.bank||{})}};const R=x=>Math.round(x*100)/100;
-  if(v.cash)z.cash=R((Number(z.cash)||0)+v.cash);if(v.mada)z.mada=R((Number(z.mada)||0)+v.mada);Object.entries(v.bank).forEach(([b,a])=>{z.bank[b]=R((Number(z.bank[b])||0)+a)});
-  z.depCash=v.cash;z.depMada=v.mada;z.depBank=v.bank;z.depNotes=v.notes;z.__dep=1;return z}}
+/* event money enters the daily by hand: in the slip, «＋ مناسبة» next to cash / bank / mada picks an event part
+   (its deposit or its remainder) and adds it to that field. The day keeps the link in r.evL = [{id,p,k,a,no}] */
+function evPartsOf(x){if(!x||x.rf)return [];const no=x.no||'';const out=depParts(x).map(([k,a])=>({id:x.id,p:'d',k,a,no,lbl:'عربون'}));
+  if(x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,a])=>out.push({id:x.id,p:'r',k,a,no,lbl:'الباقي'}));return out}
+const evKey=l=>l.id+'|'+l.p+'|'+l.k;
+function evLinked(skipDay){const m={};(A.days||[]).forEach(r=>{if(skipDay&&r.branch===skipDay.branch&&r.date===skipDay.date)return;(r.evL||[]).forEach(l=>{m[evKey(l)]={date:r.date,branch:r.branch}})});return m}
+function evFree(br,kinds,skipDay,taken){const L=evLinked(skipDay);return (A.deps||[]).filter(x=>x.branch===br&&!x.rf).flatMap(evPartsOf).filter(p=>kinds.includes(p.k)&&!L[evKey(p)]&&!(taken||[]).includes(evKey(p)))}
 const SPL=o=>o.via==='split'?Object.keys(o).filter(k=>k.startsWith('p_')).reduce((s,k)=>s+(Number(o[k])||0),0):(Number(o.a)||0);
-function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=myBranches().filter(b=>salesBranches(S).includes(b));
-  openForm({title:x?'تعديل مناسبة'+(x.no?' #'+x.no:''):'🎉 مناسبة جديدة',hint:'المناسبة تتسجّل هنا لحالها — <b>ما تحتاج تدخلها في اليومية</b>.<br>💵 العربون النقدي يبقى عند الكاشير وينضاف لنقد يوم التسليم.<br>💳🏦 عربون المدى أو التحويل ينضاف للحساب نفسه في يوم استلامه (مثلاً بطاقة الراجحي) ومكتوب عليه رقم العربون.',
+function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;if(x){const LK=evLinked();const lk=evPartsOf(x).find(p=>LK[evKey(p)]);if(lk)return toast('مبالغ المناسبة #'+(x.no||'')+' مضافة في يومية '+LK[evKey(lk)].date+' — للتعديل شيلها من اليومية أول',4000)}const bs=myBranches().filter(b=>salesBranches(S).includes(b));
+  openForm({title:x?'تعديل مناسبة'+(x.no?' #'+x.no:''):'🎉 مناسبة جديدة',hint:'سجّل المناسبة ومبلغها والعربون هنا للمتابعة — ياخذ رقم تلقائي.<br>يوم المناسبة تضيف المبالغ في اليومية: في النقد أو البنك اضغط <b>«＋ مناسبة»</b> واختر رقمها.',
     row:x?{...x,via:x.via||'cash',...Object.fromEntries(Object.entries(x.split||{}).map(([k,v])=>['p_'+k,v]))}:{date:todayIso(),via:'cash',branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
     fields:[...(bs.length>1?[{k:'branch',l:'الفرع',t:'seg',w:1,req:1,o:()=>bs.map(b=>[b,b])}]:[]),{k:'ed',l:'تاريخ المناسبة',t:'date',req:1},
       {k:'tot',l:'إجمالي مبلغ الطلب',t:'num',req:1,valid:(v,o)=>v>0?(SPL(o)>v?'العربون أكبر من الإجمالي':''):'اكتب إجمالي الطلب'},
@@ -2065,21 +2059,21 @@ function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=my
     onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null})}
 const depCashForm=depForm;
 function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';const br=CS?x.branch:f.r.branch;
-  openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>${CS&&depCashPart(x)?`💵 العربون النقدي (${fm(depCashPart(x))}) ينضاف لنقد يومية يوم التسديد.<br>`:''}الباقي ينضاف مباشرة ليومية <b>فرع ${esc(br)}</b> في تاريخ التسديد بالطريقة اللي تختارها.`,
+  openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>بعد ما تسجّل التسديد، أضف المبالغ في يومية <b>فرع ${esc(br)}</b>: في النقد أو البنك اضغط «＋ مناسبة» واختر <b>#${esc(x.no||'')}</b>.`,
     row:{a:rem,m:'cash',date:todayIso()},fields:[{k:'m',l:'طريقة تسديد الباقي',t:'seg',w:1,o:()=>[...DEP_M(),['split','✂️ مقسّم']]},{k:'a',l:'المبلغ الباقي المستلم',t:'num',show:o=>o.m!=='split'},
       ...DEP_VIA().map(([k,l])=>({k:'p_'+k,l:'الباقي — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.m==='split'})),{k:'date',l:'تاريخ التسديد',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
     onSave:o=>{const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.m==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.m==='split'){const ks=Object.keys(sp);if(ks.length<=1){o.m=ks[0]||'cash';o.a=sp[ks[0]]||0}else o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}
       x.done={a:Number(o.a)||0,m:o.m||'cash',split:o.m==='split'?sp:null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+(o.m==='split'?viaTxt({via:'split',split:sp}):viaLbl(o.m)):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
 function depRefForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {r,b,x}=f;const paid=Number(x.a0??x.a)||0;
-  if(f.cash){const via=x.via||'cash';return openForm({title:'إلغاء المناسبة واسترجاع العربون'+(x.no?' #'+x.no:''),hint:via==='split'?`عربون <b class="n">${fm(paid)}</b> ر.س مقسّم: ${esc(viaTxt(x))}.<br>الاسترجاع يطلع من النقد أول، والباقي ينخصم من الحسابات في يوم الاسترجاع.`:via==='cash'?`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل الإيراد، فالاسترجاع ما يغيّر شي. لو احتفظت بجزء (رسوم إلغاء) ينضاف هالجزء لنقد يوم الاسترجاع.`:`عربون <b class="n">${fm(paid)}</b> ر.س وصل على ${esc(viaLbl(via))} بتاريخ ${esc(x.date)}.<br>المبلغ المسترجع ينخصم من نفس الحساب في يوم الاسترجاع. لو احتفظت بجزء (رسوم إلغاء) اكتب المسترجع فقط.`,
+  if(f.cash){const LK=evLinked();const lk=evPartsOf(x).filter(p=>LK[evKey(p)]);if(lk.length)return toast('مبالغ هالمناسبة مضافة في يومية '+LK[evKey(lk[0])].date+' — شيلها من اليومية أول',4000);const via=x.via||'cash';return openForm({title:'إلغاء المناسبة واسترجاع العربون'+(x.no?' #'+x.no:''),hint:via==='split'?`عربون <b class="n">${fm(paid)}</b> ر.س مقسّم: ${esc(viaTxt(x))}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس.`:via==='cash'?`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس. لو احتفظت بجزء (رسوم إلغاء) أضفه في يومية يوم الاسترجاع كإيراد.`:`عربون <b class="n">${fm(paid)}</b> ر.س وصل على ${esc(viaLbl(via))} بتاريخ ${esc(x.date)}.<br>العربون ما دخل اليوميات، فالاسترجاع يسجّل الإلغاء بس.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>=0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
     onSave:o=>{x.rf={a:Math.round((Number(o.a)||0)*100)/100,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};delete x.done;audit('استرجاع','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(paid)+' · مسترجع '+fm(o.a));commit('تم تسجيل الاسترجاع','deps')}})}
   openForm({title:'إلغاء الطلب واسترجاع العربون',hint:`العربون <b class="n">${fm(paid)}</b> ر.س — استلمناه ${esc(r.date)} على ${esc(diffLabel('bank:'+b))}.<br>المبلغ المسترجع ينخصم من إيراد ذاك اليوم ومن رصيد الحساب. لو احتفظت بجزء (رسوم إلغاء) اكتب المسترجع فقط.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
     onSave:o=>{const ra=Math.round((Number(o.a)||0)*100)/100;x.a0=paid;x.a=Math.round((paid-ra)*100)/100;x.rf={a:ra,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};delete x.done;
       r.bank=r.bank||{};r.bank[b]=Math.round(((Number(r.bank[b])||0)-ra)*100)/100;audit('استرجاع','العرابين','عربون '+fm(paid)+' · مسترجع '+fm(ra)+' · '+(x.ph||''));commit('تم تسجيل الاسترجاع','days')}})}
-function depUndo(key){const f=depFind(key);if(!f)return;const {r,b,x}=f;if(f.cash){if(!confirm(x.rf?'تتراجع عن الاسترجاع؟':'تتراجع عن التسديد؟ ترجع المناسبة مفتوحة ويطلع الباقي من يومية يوم التسديد.'))return;delete x.rf;delete x.done;audit('تراجع','العرابين','عربون نقدي '+(x.ph||''));return commit('تم التراجع','deps')}if(!confirm(x.rf?'تتراجع عن الاسترجاع؟ يرجع العربون كامل لإيراد يوم استلامه.':'تتراجع عن التسليم؟ يرجع العربون مفتوح.'))return;
+function depUndo(key){const f=depFind(key);if(!f)return;const {r,b,x}=f;if(f.cash){if(x.done){const LK=evLinked();if(evPartsOf(x).some(p=>p.p==='r'&&LK[evKey(p)]))return toast('الباقي مضاف في يومية — شيله من اليومية أول',4000)}if(!confirm(x.rf?'تتراجع عن الاسترجاع؟':'تتراجع عن التسديد؟ ترجع المناسبة مفتوحة ويطلع الباقي من يومية يوم التسديد.'))return;delete x.rf;delete x.done;audit('تراجع','العرابين','عربون نقدي '+(x.ph||''));return commit('تم التراجع','deps')}if(!confirm(x.rf?'تتراجع عن الاسترجاع؟ يرجع العربون كامل لإيراد يوم استلامه.':'تتراجع عن التسليم؟ يرجع العربون مفتوح.'))return;
   if(x.rf){const ra=Number(x.rf.a)||0;x.a=Number(x.a0??x.a)||0;delete x.a0;delete x.rf;r.bank=r.bank||{};r.bank[b]=Math.round(((Number(r.bank[b])||0)+ra)*100)/100}else delete x.done;
   audit('تراجع','العرابين','عربون '+(x.ph||''));commit('تم التراجع','days')}
 document.addEventListener('click',e=>{const t=e.target;let b;
@@ -2092,24 +2086,36 @@ function slipStore(r){const banks=bankList(r);const v=k=>r[k]==null?'':r[k];
   return `<div class="sstore" hidden><input type="hidden" data-k="cash" value="${esc(v('cash'))}"><input type="hidden" data-k="mada" value="${esc(v('mada'))}"><input type="hidden" data-k="madaDriver" value="${esc(v('madaDriver'))}">
    ${banks.map(a=>`<input type="hidden" data-bank="${esc(a)}" value="${esc((r.bank||{})[a]??'')}">`).join('')}
    <input type="hidden" data-t="bankJ" value='${esc(JSON.stringify(r.bankT||{}))}'><input type="hidden" data-t="cardJ" value='${esc(JSON.stringify(cardRowsOf(r)))}'><input type="hidden" data-t="feesManual" value="${esc(r.feesManual??'')}">
-   <input type="hidden" data-t="expsJ" value='${esc(JSON.stringify(expRowsOf(r)))}'>${EXC.map(([k])=>`<input type="hidden" data-k="${k}" value="${esc(r[k]??'')}">`).join('')}<input type="hidden" data-t="otherNote" value="${esc(r.otherNote||'')}"></div>`}
+   <input type="hidden" data-t="expsJ" value='${esc(JSON.stringify(expRowsOf(r)))}'><input type="hidden" data-t="evJ" value='${esc(JSON.stringify(r.evL||[]))}'>${EXC.map(([k])=>`<input type="hidden" data-k="${k}" value="${esc(r[k]??'')}">`).join('')}<input type="hidden" data-t="otherNote" value="${esc(r.otherNote||'')}"></div>`}
 const SV=(sel,v)=>{const e=document.querySelector('#slip '+sel);if(e)e.value=v};const SG=sel=>{const e=document.querySelector('#slip '+sel);return e?e.value:''};
+/* «＋ مناسبة» picker inside the slip sheets */
+const evDay=()=>({branch:tabState.dBr,date:dateFromDay(tabState.dDay)});
+const evGet=()=>{try{return JSON.parse(SG('[data-t=evJ]')||'[]')||[]}catch(e){return []}};
+const evOptLbl=p=>`#${p.no} · ${p.lbl} ${fm(p.a)} ر.س`;
+function evPickHtml(kinds,taken){const fr=evFree(evDay().branch,kinds,evDay(),taken);return `<select class="evsel" data-evsel aria-label="إضافة مناسبة"><option value="">＋ مناسبة${fr.length?' ('+fr.length+')':' — ما فيه مبالغ مناسبات'}</option>${fr.map(p=>`<option value="${esc(evKey(p))}">${esc(evOptLbl(p))}</option>`).join('')}</select>`}
+const evFind=k=>{for(const x of A.deps||[])for(const p of evPartsOf(x))if(evKey(p)===k)return p;return null};
 function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))return;const N=x=>Number(String(x).replace(/[^\d.]/g,''))||0;
   const shell=(t,ic,body,foot='')=>{$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet rvs" role="dialog" aria-label="${t}"><div class="grab"></div><div class="rvh"><span>${ic}</span><b>${t}</b></div>${body}<div class="rvf">${foot}<button type="button" class="btn pri" id="rvOk">تم</button></div></div></div>`;
     $('#ov').onclick=e=>{if(e.target.id==='ov')$('#ovl').innerHTML=''}};
   if(kind==='cash'){let rows=[];try{rows=JSON.parse(SG('[data-t=expsJ]')||'[]')}catch(e){}
     const PS=L('partners');
     const row=x=>{const c=EXC.find(e=>e[0]===x.c)||EXC[3];return `<div class="exr ${c[0]==='pd'?'expd':''}" data-c="${c[0]}"><span class="exi">${c[1]}<small>${c[2]}</small></span><input data-exa inputmode="decimal" placeholder="المبلغ" value="${esc(x.a??'')}">${c[0]==='pd'?`<select data-exp aria-label="الشريك"><option value="">اختر الشريك</option>${PS.map(p=>`<option ${x.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select><div class="pdt">${PD_T.map(([k,l])=>`<button type="button" class="${x.t===k?'on':''}" data-pdt="${k}">${l}</button>`).join('')}</div>`:''}<input data-exn list="dlNotes2" placeholder="${c[3]}" value="${esc(x.n||'')}"><button type="button" class="pwx" data-exx aria-label="حذف">✕</button></div>`};
+    let EVC=evGet().filter(l=>l.k==='cash');
+    const evChips=()=>EVC.map(l=>`<span class="evchip">🎉 #${esc(l.no)} · ${l.p==='r'?'الباقي':'عربون'} <b class="n">${fm(l.a)}</b><button type="button" data-evrm="${esc(evKey(l))}" aria-label="شيل">✕</button></span>`).join('');
     shell('إيرادات النقد','💵',`<label class="rvbig"><span>النقد المستلم من الكاشير</span><input id="rvCash" inputmode="decimal" placeholder="0" value="${esc(SG('[data-k=cash]'))}"><i>ر.س</i></label>
+      <div class="evpk" id="evC"><div class="evchips">${evChips()}</div>${evPickHtml(['cash'],EVC.map(evKey))}</div>
       <h4 class="rvsh">المصروف اليومي من النقد</h4><div class="exchips">${EXC.map(([k,ic,l])=>`<button type="button" data-exadd2="${k}"><span>${ic}</span>${l}</button>`).join('')}</div>
       <div class="exrows" id="rvEx">${rows.map(row).join('')}</div><datalist id="dlNotes2">${L('otherNotes').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
       <div class="rvcalc" id="rvCalc"></div>`);
     const calc=()=>{const c=N($('#rvCash').value),e=[...document.querySelectorAll('#rvEx [data-exa]')].reduce((a,i)=>a+N(i.value),0);$('#rvCalc').innerHTML=`<span>النقد<b class="n">${fm(c)}</b></span><span>المصروفات<b class="n">− ${fm(e)}</b></span><span class="${c-e<0?'neg':''}">المتبقي<b class="n">${fm(c-e)}</b></span>`};calc();
     $('#ov').addEventListener('input',calc);
+    const evPaint=()=>{$('#evC').innerHTML=`<div class="evchips">${evChips()}</div>${evPickHtml(['cash'],EVC.map(evKey))}`};
+    $('#ov').addEventListener('change',e=>{const sl=e.target.closest('#evC [data-evsel]');if(!sl||!sl.value)return;const p=evFind(sl.value);if(p){EVC.push({id:p.id,p:p.p,k:p.k,a:p.a,no:p.no});$('#rvCash').value=Math.round((N($('#rvCash').value)+p.a)*100)/100}evPaint();calc()});
+    $('#ov').addEventListener('click',e=>{const r=e.target.closest('#evC [data-evrm]');if(r){const l=EVC.find(x=>evKey(x)===r.dataset.evrm);if(l){EVC=EVC.filter(x=>x!==l);$('#rvCash').value=Math.max(0,Math.round((N($('#rvCash').value)-l.a)*100)/100)||''}evPaint();calc()}});
     $('#ov').addEventListener('click',e=>{const t=e.target.closest('[data-pdt]');if(t){t.parentNode.querySelectorAll('[data-pdt]').forEach(b=>b.classList.toggle('on',b===t));return}});
     $('#ov').addEventListener('click',e=>{const a=e.target.closest('[data-exadd2]');if(a){if(a.dataset.exadd2==='pd'&&!L('partners').length){toast('أضف أسماء الشركاء أول من الإعدادات ← الموظفون والشركاء');return}const t=document.createElement('div');t.innerHTML=row({c:a.dataset.exadd2});$('#rvEx').appendChild(t.firstChild);$('#rvEx').lastChild.querySelector('[data-exa]').focus();calc();return}
       const x=e.target.closest('[data-exx]');if(x){x.closest('.exr').remove();calc()}});
-    $('#rvOk').onclick=()=>{SV('[data-k=cash]',$('#rvCash').value.trim());const rs=[...document.querySelectorAll('#rvEx .exr')].map(r=>{const o={c:r.dataset.c,a:N(r.querySelector('[data-exa]').value),n:r.querySelector('[data-exn]').value.trim()};if(o.c==='pd'){o.p=(r.querySelector('[data-exp]')||{}).value||'';o.t=((r.querySelector('[data-pdt].on')||{}).dataset||{}).pdt||''}return o}).filter(x=>x.a||x.n);
+    $('#rvOk').onclick=()=>{SV('[data-k=cash]',$('#rvCash').value.trim());SV('[data-t=evJ]',JSON.stringify([...evGet().filter(l=>l.k!=='cash'),...EVC]));const rs=[...document.querySelectorAll('#rvEx .exr')].map(r=>{const o={c:r.dataset.c,a:N(r.querySelector('[data-exa]').value),n:r.querySelector('[data-exn]').value.trim()};if(o.c==='pd'){o.p=(r.querySelector('[data-exp]')||{}).value||'';o.t=((r.querySelector('[data-pdt].on')||{}).dataset||{}).pdt||''}return o}).filter(x=>x.a||x.n);
       {const bad=rs.find(x=>x.c==='pd'&&(!x.p||!x.t||!x.a));if(bad){toast(!bad.p?'اختر اسم الشريك في دين الشريك':!bad.t?'حدد نوع دين الشريك: فاتورة مشتريات أو سحبيات':'اكتب مبلغ دين الشريك');return}}
       const sum={wh:0,gas:0,fuel:0,other:0,pd:0};rs.forEach(x=>sum[x.c]+=x.a);for(const k in sum)SV(`.sstore [data-k=${k}]`,sum[k]?Math.round(sum[k]*100)/100:'');SV('[data-t=expsJ]',JSON.stringify(rs));SV('.sstore [data-t=otherNote]',rs.filter(x=>x.c==='other'&&x.n).map(x=>x.n).join(' + '));
       $('#ovl').innerHTML='';slipCalc()};return}
@@ -2120,19 +2126,24 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
       <div class="bkdep"><label><span>رقم الزبون</span><input data-bph type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(x.ph||'')}"></label><label><span>تاريخ المناسبة <em data-bwd>${WDN(x.ed)}</em></span><input data-bed type="date" value="${esc(x.ed||'')}"></label><label class="w"><span>مكان المناسبة</span><input data-bpl placeholder="مثلاً: قاعة ... / حي ..." value="${esc(x.pl||'')}"></label><label class="w"><span>إجمالي الطلب (اختياري — عشان يبين الباقي على الزبون)</span><input data-btot inputmode="decimal" placeholder="مثلاً 3000" value="${esc(x.tot??'')}"></label></div>
       <input data-bn placeholder="ملاحظة (اختياري)" value="${esc(x.n||'')}"></div>`;
     shell('إيرادات التحويل البنكي','🏦',`<p class="fnote">لكل حساب بطاقة: سجّل كل تحويل وصله لحاله. عرابين المناسبات تتسجّل من «المحفظة ← عرابين المناسبات».</p>
-      <div id="rvBk">${banks.map(([b,v])=>{const rs=(BT[b]&&BT[b].length)?BT[b]:(Number(v)?[{a:v,k:'sale'}]:[]);return `<div class="bkc" data-bkrow="${esc(b)}"><div class="bkh"><span>🏦 ${esc('البنك '+diffLabel('bank:'+b))}</span><b class="n" data-bkt>0</b></div><div class="bkrs">${rs.map(row).join('')}</div><button type="button" class="btn sm" data-bkadd>+ تحويل</button></div>`}).join('')}</div>
+      <div id="rvBk">${banks.map(([b,v])=>{const rs=(BT[b]&&BT[b].length)?BT[b]:(Number(v)?[{a:v,k:'sale'}]:[]);return `<div class="bkc" data-bkrow="${esc(b)}"><div class="bkh"><span>🏦 ${esc('البنك '+diffLabel('bank:'+b))}</span><b class="n" data-bkt>0</b></div><div class="bkrs">${rs.map(row).join('')}</div><button type="button" class="btn sm" data-bkadd>+ تحويل</button>${evPickHtml(['bank:'+b],[])}</div>`}).join('')}</div>
       <div class="rvcalc" id="rvCalc"></div>`);
     const rowsOf=c=>[...c.querySelectorAll('.bkr')].map(r=>{const o={a:N(r.querySelector('[data-ba]').value),k:r.classList.contains('dep')?'dep':'sale',n:r.querySelector('[data-bn]').value.trim()};if(o.k==='dep'){o.ph=r.querySelector('[data-bph]').value.trim();o.ed=r.querySelector('[data-bed]').value;o.pl=r.querySelector('[data-bpl]').value.trim();const tt=N((r.querySelector('[data-btot]')||{}).value);o.tot=tt>0?tt:null}
       let x={};try{x=JSON.parse(r.dataset.bxj||'{}')||{}}catch(e){}Object.assign(o,x,{a:o.a});if(o.k==='dep'&&!o.id)o.id=uid('dp');return o});
     const calc=()=>{let t=0,d=0;document.querySelectorAll('#rvBk .bkc').forEach(c=>{const rs=rowsOf(c);const s=rs.reduce((a,x)=>a+x.a,0);t+=s;d+=rs.filter(x=>x.k==='dep').reduce((a,x)=>a+x.a,0);c.querySelector('[data-bkt]').textContent=fm(s)});
       $('#rvCalc').innerHTML=`<span class="tt">دخل الحسابات اليوم<b class="n">${fm(t)}</b></span><span>منها عربون<b class="n">${fm(d)}</b></span><span>مبيعات<b class="n">${fm(t-d)}</b></span>`};calc();
     $('#ov').addEventListener('input',e=>{if(e.target.matches('[data-bed]')){const w=e.target.closest('label').querySelector('[data-bwd]');if(w)w.textContent=WDN(e.target.value)}calc()});
+    const bkTaken=()=>[...document.querySelectorAll('#rvBk .bkr')].map(r=>{try{return (JSON.parse(r.dataset.bxj||'{}')||{}).ev}catch(e){return null}}).filter(Boolean);
+    $('#ov').addEventListener('change',e=>{const sl=e.target.closest('#rvBk [data-evsel]');if(!sl||!sl.value)return;const p=evFind(sl.value);const c=sl.closest('.bkc');
+      if(p&&!bkTaken().includes(evKey(p))){const t=document.createElement('div');t.innerHTML=row({a:p.a,k:'sale',n:'🎉 مناسبة #'+p.no+' · '+p.lbl,ev:evKey(p),evn:p.no,evp:p.p});c.querySelector('.bkrs').appendChild(t.firstChild)}
+      document.querySelectorAll('#rvBk .bkc').forEach(cc=>{const b=cc.dataset.bkrow,s2=cc.querySelector('[data-evsel]');const t=document.createElement('div');t.innerHTML=evPickHtml(['bank:'+b],bkTaken());s2.replaceWith(t.firstChild)});calc()});
     $('#ov').addEventListener('click',e=>{const ad=e.target.closest('[data-bkadd]');if(ad){const c=ad.closest('.bkc');const t=document.createElement('div');t.innerHTML=row({k:'sale'});c.querySelector('.bkrs').appendChild(t.firstChild);c.querySelector('.bkrs').lastChild.querySelector('[data-ba]').focus();calc();return}
       const k=e.target.closest('[data-bk2]');if(k){const r=k.closest('.bkr');r.classList.toggle('dep',k.dataset.bk2==='dep');r.querySelectorAll('[data-bk2]').forEach(b=>b.classList.toggle('on',b===k));if(k.dataset.bk2==='dep')r.querySelector('[data-bph]').focus();calc();return}
       const x=e.target.closest('[data-bx]');if(x){x.closest('.bkr').remove();calc()}});
     $('#rvOk').onclick=()=>{const out={};let bad=null;document.querySelectorAll('#rvBk .bkc').forEach(c=>{const b=c.dataset.bkrow;const rs=rowsOf(c).filter(x=>x.a);rs.filter(x=>x.k==='dep').forEach(x=>{if(!bad&&(!x.ph||!x.ed))bad=!x.ph?'اكتب رقم الزبون للعربون':'حدد تاريخ المناسبة للعربون'});if(rs.length)out[b]=rs;
         SV(`.sstore [data-bank="${CSS.escape(b)}"]`,rs.length?Math.round(rs.reduce((a,x)=>a+x.a,0)*100)/100:'')});
-      if(bad){toast(bad,3500);return}SV('[data-t=bankJ]',JSON.stringify(out));$('#ovl').innerHTML='';slipCalc()};return}
+      if(bad){toast(bad,3500);return}SV('[data-t=bankJ]',JSON.stringify(out));
+      {const bl=[];Object.entries(out).forEach(([b,rs])=>rs.forEach(x=>{if(x.ev){const [id,pp]=String(x.ev).split('|');bl.push({id,p:pp,k:'bank:'+b,a:x.a,no:x.evn})}}));SV('[data-t=evJ]',JSON.stringify([...evGet().filter(l=>!String(l.k).startsWith('bank:')),...bl]))}$('#ovl').innerHTML='';slipCalc()};return}
   if(kind==='card'){let rows=[];try{rows=JSON.parse(SG('[data-t=cardJ]')||'[]')}catch(e){}const cfg=A.cardFees||DEF_FEES;const types=[...cfg.map(x=>[x.k,x.n]),['madaDriver','مدى سايق']];
     const fcfg=k=>cfg.find(x=>x.k===(k==='madaDriver'?'mada':k))||{pct:0,fix:0};
     const row=x=>`<div class="crow"><select data-ct>${types.map(([k,n])=>`<option value="${k}" ${k===x.k?'selected':''}>${esc(n)}</option>`).join('')}</select><input data-ca inputmode="decimal" placeholder="المبلغ" value="${esc(x.a??'')}"><input data-cn inputmode="numeric" placeholder="عمليات" value="${esc(x.n??'')}"><b class="n" data-cf>0</b><button type="button" class="pwx" data-crx aria-label="حذف">✕</button></div>`;
@@ -2152,7 +2163,7 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
 document.addEventListener('click',e=>{const b=e.target.closest('#slip [data-rv]');if(b){e.preventDefault();rvSheet(b.dataset.rv)}});
 
 /* ===== عرابين المناسبات: every event deposit received by transfer, upcoming first ===== */
-V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
+V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);const LK=evLinked();
   const open=all.filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed)||a.date.localeCompare(b.date)),closed=all.filter(x=>x.st!=='open').sort((a,b)=>b.ed.localeCompare(a.ed));
   const up=open.filter(x=>x.ed>=td);
   const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};const sum=(a,f=x=>x.paid)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
@@ -2163,10 +2174,11 @@ V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
     const cls=x.st!=='open'?'done '+x.st:days===0?'today':days===1?'soon':days<0?'late':'';
     const money=`<div class="depm"><span>العربون<b class="n">${fm(x.paid)}</b></span>${x.tot?`<span>الإجمالي<b class="n">${fm(x.tot)}</b></span><span class="${x.st==='open'&&x.rem?'rem':''}">الباقي<b class="n">${fm(x.st==='done'?Math.max(0,(x.rem||0)-(Number(x.done.a)||0)):x.rem)}</b></span>`:''}${x.rf?`<span class="rf">المسترجع<b class="n">${fm(x.rf.a)}</b></span>`:''}</div>`;
     const stl=x.done?`<small class="deps2">✓ سُلّم ${esc(wd(x.done.date))}${x.done.a?' · استلمنا الباقي '+fm(x.done.a)+' ر.س'+(x.done.m?' ('+esc(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}))+')':''):''}${x.done.by?' · '+esc(nameOf(x.done.by)):''}${x.done.n?' · '+esc(x.done.n):''}</small>`:x.rf?`<small class="deps2">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(x.rf.date)}${x.rf.by?' · '+esc(nameOf(x.rf.by)):''}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:'';
+    const evs=x.via&&!x.rf?(()=>{const P=evPartsOf(x);if(!P.length)return '';return `<div class="evst">${P.map(p=>{const l=LK[evKey(p)];return `<span class="${l?'ok':''}">${l?'✓':'⏳'} ${p.lbl} ${esc(viaLbl(p.k))} ${fm(p.a)}${l?' — في يومية '+esc(String(l.date).slice(8))+'/'+esc(String(l.date).slice(5,7)):' — ما انضاف لليومية'}</span>`}).join('')}</div>`})():'';
     const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ ${x.rem?'تسديد الباقي والتسليم':'تم التسليم'}</button>${x.via&&(adm||x.by===ME.username)?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>`:''}${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}</div>`:adm?`<div class="depa"><button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button></div>`:'';
     return `<div class="depc ${cls}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${tag}</em></div>${money}
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
-     <small>${x.no?'<b>#'+x.no+'</b> · ':''}العربون استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${x.via?esc(viaTxt(x))+(depCashPart(x)?' (النقد عند الكاشير)':''):esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${acts}</div>`};
+     <small>${x.no?'<b>#'+x.no+'</b> · ':''}العربون استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${x.via?esc(viaTxt(x))+(depCashPart(x)?' (النقد عند الكاشير)':''):esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${evs}${acts}</div>`};
   return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>سجّل المناسبة والعربون هنا بدون اليومية — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div><div><button class="btn pri" data-depcash="">＋ مناسبة جديدة</button><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>
    ${depWalletCard(bs,1)}<div class="kpis">${heldC.length?kpi('عرابين نقدية عند الكاشير',sum(heldC),heldC.length+' عربون — خارج اليوميات لين التسليم'):''}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),(Object.entries(byBank).map(([b,v])=>diffLabel(b)+' '+fm(v)).join(' · ')||'—')+(refT?' · مسترجع '+fm(refT):''))}</div>
    <div class="card"><header><h3>بانتظار التسليم</h3><small>${open.length}</small></header><div class="deps">${open.map(card).join('')||'<div class="empty">ما فيه عرابين مفتوحة</div>'}</div></div>
