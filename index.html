@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="dd944f0782"><meta name="roshan-ver" content="1.0.84"><meta name="roshan-built" content="2026-12-07 00:05"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="773b80ae97"><meta name="roshan-ver" content="1.0.85"><meta name="roshan-built" content="2026-12-07 07:26"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -731,6 +731,10 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .gddl{max-height:240px;overflow:auto;margin-top:6px}.gddo{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 12px;border:0;background:none;font:500 15px var(--ff);color:var(--ink);cursor:pointer;border-radius:6px;text-align:start}
 .gddo em{font-style:normal;color:var(--p);font-weight:800;opacity:0}.gddo[aria-selected=true]{background:color-mix(in srgb,var(--p) 8%,transparent);color:var(--p);font-weight:700}.gddo[aria-selected=true] em{opacity:1}.gddo:hover{background:color-mix(in srgb,var(--p) 5%,transparent)}
 .gfm footer{justify-content:flex-start}.gfm footer .btn{min-width:84px;border-radius:8px}.gfm footer .btn:not(.pri){background:var(--card);border:1px solid var(--line)}
+.cobl .coblh{display:flex;gap:8px;margin-bottom:8px}.cobl .coblh button{font:600 12.5px var(--ff);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--p);cursor:pointer}
+.cobr{display:flex!important;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 6px!important;cursor:pointer;background:var(--card)}.cobr input{min-height:0!important;width:20px!important;height:20px!important;padding:0!important;margin:0;flex:none;accent-color:var(--p)}
+.cobr span{flex:1;display:flex;flex-direction:column}.cobr span small{color:var(--mute);font-size:12px;font-weight:500}.cobr em{font-style:normal;font-weight:800}.cobr:has(input:checked){border-color:var(--p);background:color-mix(in srgb,var(--p) 7%,var(--card))}
+.cobt{font-size:13.5px;color:var(--p);font-weight:600;padding:4px 2px}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -3443,12 +3447,19 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
   if(fields.some(f=>f.k==='vatMode')&&!row.vatMode)row.vatMode=r?spVatRow(r):'incl';
   openForm({title:inv?(r?'تعديل فاتورة':'فاتورة شركة جديدة'):(r?'تعديل — ':'')+P[1],fields,row,hint,
    onSave:o=>{if(pot==='dly'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null}if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
-     if(pot==='fixed'){o.fxId=ref;o.fund=(fxOf(ref)||{}).fund||null}if(pot==='pay')o.stId=ref;if(pot==='co')o.coId=ref;
+     if(pot==='fixed'){o.fxId=ref;o.fund=(fxOf(ref)||{}).fund||null}if(pot==='pay')o.stId=ref;if(pot==='co'){o.coId=ref;const ch=[...document.querySelectorAll('#mf .cobl input:checked')].map(i=>i.value);o.bills=ch.length?ch:null}
      if(o.xfer==='later'){o.pend=1;o.paySrc={};delete o.paidOn}else{o.paySrc=Object.fromEntries(srcRead().filter(x=>x.v>0).map(x=>[x.k,x.v]));if(r&&isPend(r))o.paidOn=todayIso();o.pend=null}delete o.xfer;
      if(o.vatMode)spVatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));
      if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','المصروفات',P[1]+' '+fm(o.amt))}else{A.spend.push({...o,id:uid('sp'),pot,dir:'out',by:ME.username,at:new Date().toISOString()});audit('إضافة','المصروفات',P[1]+' '+fm(o.amt))}commit('تم الحفظ','spend')},
    onDel:r&&(canDel()||r.by===ME.username)?()=>spDel(r):null});
   const af=document.querySelector('#mf [data-f="amt"]'),ai=document.querySelector('#mf [data-k="amt"]');if(!af)return;
+  if(pot==='co'){const LD=coLedger(ref,r&&r.id),mine=new Set(r&&Array.isArray(r.bills)?r.bills:[]);const bl=LD.bills.filter(b=>(LD.st[b.id]||{}).rem>0.009||mine.has(b.id));
+    if(bl.length>1||mine.size){const ii=document.querySelector('#mf [data-k="invNo"]');
+      af.insertAdjacentHTML('beforebegin',`<div class="fl w cobl"><label>الفواتير اللي تسددها <small>(اختياري — بدون تحديد يتوزع على الأقدم)</small></label><div class="coblh"><button type="button" data-cba>تحديد الكل</button><button type="button" data-cbn>إلغاء التحديد</button></div>${bl.map(b=>`<label class="cobr"><input type="checkbox" value="${esc(b.id)}" data-a="${LD.st[b.id].rem}" data-n="${esc(b.invNo||'')}" ${mine.has(b.id)?'checked':''}><span><b>#${esc(b.invNo||'—')}</b><small>${esc(b.date)}${SPN(b.amt)!==LD.st[b.id].rem?' · من '+fm(b.amt):''}</small></span><em class="n">${fm(LD.st[b.id].rem)}</em></label>`).join('')}<div class="cobt" hidden>المحدد: <b class="n"></b> ر.س</div></div>`);
+      const box=document.querySelector('#mf .cobl'),sync=()=>{const on=[...box.querySelectorAll('input:checked')];const t=r2s(on.reduce((a,i)=>a+SPN(i.dataset.a),0));const tt=box.querySelector('.cobt');tt.hidden=!on.length;tt.querySelector('b').textContent=fm(t);
+        if(on.length){ai.value=t;if(ii)ii.value=on.map(i=>i.dataset.n).filter(Boolean).join('، ');ai.dispatchEvent(new Event('input',{bubbles:true}))}};
+      box.addEventListener('change',sync);box.querySelector('[data-cba]').onclick=()=>{box.querySelectorAll('input').forEach(i=>i.checked=true);sync()};box.querySelector('[data-cbn]').onclick=()=>{box.querySelectorAll('input').forEach(i=>i.checked=false);sync()};
+      if(mine.size)box.querySelector('.cobt').hidden=false,box.querySelector('.cobt b').textContent=fm([...mine].reduce((a,id)=>a+((LD.st[id]||{}).rem||0),0))}}
   af.insertAdjacentHTML('afterend',`<div class="fl w srpay"><label>مصدر الدفع * <small id="srPN"></small></label>${plist.length?srcRowsHtml(plist,pre,avail):'<div class="hint" style="color:var(--bad)">ما فيه رصيد في البطاقة — '+esc(spWhere(pot))+'</div>'}</div>`);
   const upd=()=>{const on=srcRead(),t=on.reduce((a,x)=>a+x.v,0),A0=SPN(ai.value);const n=$('#srPN');if(n)n.textContent=on.length>1||(on.length&&A0&&Math.abs(t-A0)>0.009)?`— المختار ${fm(t)} من ${fm(A0)}`:''};
   srcBind(upd,()=>SPN(ai.value));ai.addEventListener('input',()=>{const on=srcRows().filter(x=>x.classList.contains('on'));if(on.length===1)on[0].querySelector('input').value=ai.value;upd()});
@@ -3560,9 +3571,13 @@ PDF.salaries=()=>{const L0=(A.staff||[]).filter(isWorking).map(s=>({s,x:salOf(s)
 /* ===== فواتير الشركات: the warehouse keeper records supplier bills; the admin pays them from the companies card ===== */
 const billsOf=id=>(A.spend||[]).filter(r=>r.pot==='coinv'&&(!id||r.coId===id));
 /* paid status per bill: company payments (companies card) are applied to its bills oldest-first */
-function coLedger(id){const end=RG().to;const bills=billsOf(id).filter(r=>String(r.date)<=end).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.at||'').localeCompare(b.at||''));
-  const paid=(A.spend||[]).filter(r=>r.pot==='co'&&r.dir==='out'&&r.coId===id&&String(r.date)<=end).reduce((a,r)=>a+SPN(r.amt),0);
-  let left=paid;const st={};bills.forEach(b=>{const a=SPN(b.amt),x=Math.min(a,Math.max(0,left));left-=x;st[b.id]={paid:r2s(x),rem:r2s(a-x)}});
+function coLedger(id,skip){const end=RG().to;const bills=billsOf(id).filter(r=>String(r.date)<=end).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.at||'').localeCompare(b.at||''));
+  const pays=(A.spend||[]).filter(r=>r.pot==='co'&&r.dir==='out'&&r.coId===id&&String(r.date)<=end&&r.id!==skip).sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.at||'').localeCompare(b.at||''));
+  const paid=pays.reduce((a,r)=>a+SPN(r.amt),0);
+  /* a payment that names its bills settles those first; whatever is left (and every payment that names none) goes oldest-first */
+  const rem={};bills.forEach(b=>rem[b.id]=SPN(b.amt));let pool=0;
+  pays.forEach(p=>{let a=SPN(p.amt);(Array.isArray(p.bills)?p.bills:[]).forEach(bid=>{if(rem[bid]>0&&a>0){const x=Math.min(rem[bid],a);rem[bid]-=x;a-=x}});pool+=a});
+  const st={};bills.forEach(b=>{const x=Math.min(rem[b.id],Math.max(0,pool));rem[b.id]-=x;pool-=x;st[b.id]={paid:r2s(SPN(b.amt)-rem[b.id]),rem:r2s(rem[b.id])}});
   const total=bills.reduce((a,b)=>a+SPN(b.amt),0);return {bills,st,total:r2s(total),paid:r2s(paid),due:r2s(Math.max(0,total-paid)),credit:r2s(Math.max(0,paid-total))}}
 const billSt=(L,b)=>{const x=L.st[b.id]||{paid:0,rem:SPN(b.amt)};return x.rem<=0.009?['ok','مسددة']:x.paid>0?['part','مسدد '+fm(x.paid)]:['due','غير مسددة']};
 const invRows=()=>billsOf().filter(r=>inRG(r.date)).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''));
