@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.85"><meta name="roshan-built" content="2026-12-07 07:26">
+<head><meta name="roshan-ver" content="1.0.87"><meta name="roshan-built" content="2026-12-07 17:25">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -102,7 +102,7 @@ tfoot td{font-weight:700;background:light-dark(#faf9fe,#1d1a37);border-bottom:0}
 .fl input,.fl select,.fl textarea{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
 .fl textarea{height:auto;min-height:120px;padding:10px 12px;font-size:14px;line-height:1.7}
 .fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--p);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
-.fl input[type=number],.fl input[type=date]{direction:ltr;text-align:right}
+.fl input[type=number],.fl input[data-num],.fl input[type=date]{direction:ltr;text-align:right}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
 .hint{grid-column:1/-1;font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 12px}
@@ -1722,7 +1722,7 @@ function pwSum(w){const due=pwDue(),p=pwState(w),paid=Object.values(p).reduce((a
 document.addEventListener('click',e=>{const w=e.target.closest('[data-pw]');if(!w)return;
   const m=e.target.closest('[data-pm]');if(m){const v=m.dataset.pm,prev=pwState(w),tot=Object.values(prev).reduce((a,x)=>a+(Number(x)||0),0);w.dataset.mode=v;
     w.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b===m));
-    if(!v)pwSet(w,{});else if(v==='split'){if(!Object.keys(prev).length)pwSet(w,{})}else pwSet(w,{[v]:tot||pwDue()||''});pwRender(w);const f=w.querySelector('input[type=number]');f&&f.focus();return}
+    if(!v)pwSet(w,{});else if(v==='split'){if(!Object.keys(prev).length)pwSet(w,{})}else pwSet(w,{[v]:tot||pwDue()||''});pwRender(w);const f=w.querySelector('input[type=number],input[data-num]');f&&f.focus();return}
   if(e.target.closest('[data-pwadd]')){const srcs=JSON.parse(w.dataset.srcs),p=pwState(w);const used=new Set([...w.querySelectorAll('[data-pws]')].map(x=>x.value));const s=srcs.find(x=>!used.has(x));if(s){p[s]=p[s]||0;pwRead(w);const q=pwState(w);q[s]=0;pwSet(w,q);pwRender(w)}return}
   if(e.target.closest('[data-pwx]')){e.target.closest('.pwr').remove();pwRead(w);if(!w.querySelector('.pwr'))pwRender(w);return}});
 document.addEventListener('input',e=>{const w=e.target.closest('[data-pw]');if(w){pwRead(w);return}if(e.target.closest('#mf')){const x=$('#mf [data-pw]');if(x)pwSum(x)}});
@@ -5007,6 +5007,18 @@ else if(window.claude&&claude.use){
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
 window.__roshanDbg=()=>({fixPartnerDup,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+/* number fields: iPhone's Arabic keyboard types «٫» or «,» and Arabic digits, which a type=number field silently drops.
+   Every number field becomes a decimal text field that turns those into «.» and 0-9 as you type. */
+(function(){
+  const fix=el=>{if(el.tagName!=='INPUT'||el.type!=='number'||el.dataset.num)return;el.dataset.num='1';el.type='text';el.setAttribute('inputmode','decimal');el.setAttribute('autocomplete','off')};
+  const scan=root=>{if(root.nodeType!==1)return;if(root.tagName==='INPUT')fix(root);root.querySelectorAll&&root.querySelectorAll('input[type=number]').forEach(fix)};
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+  scan(document.body||document.documentElement);
+  document.addEventListener('input',e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.num)return;const v=el.value;
+    let n=v.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x6F0)).replace(/[٫,،]/g,'.').replace(/[^\d.\-]/g,'');
+    const i=n.indexOf('.');if(i>-1)n=n.slice(0,i+1)+n.slice(i+1).replace(/\./g,'');
+    if(n!==v){const p=Math.max(0,(el.selectionStart||n.length)-(v.length-n.length));el.value=n;try{el.setSelectionRange(p,p)}catch(x){}}},true);
+})();
 
 }
 </script>
