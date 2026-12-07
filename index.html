@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="67385aa6e6"><meta name="roshan-ver" content="1.0.91"><meta name="roshan-built" content="2026-12-07 18:29"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="7106a9d6c9"><meta name="roshan-ver" content="1.0.92"><meta name="roshan-built" content="2026-12-07 18:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -4942,20 +4942,23 @@ const TABS=[
  {k:'boxes',l:'الصناديق',ic:'i-fund',groups:[['',[['boxes','الصناديق']]]]},
  {k:'pay',l:'المدفوعات',ic:'i-db',groups:[['يومية',[['brexp','مصروفات الفروع'],['warehouse','المستودع'],['whin','التحويلات']]],['الشركات',[['debts','فواتير وسداد']]],['شهرية',[['payroll','الرواتب'],['staff','الموظفين'],['expenses','ثابتة وغيرها'],['funds','الصناديق']]]]},
  {k:'nums',l:'الملخص',ic:'i-rp',groups:[['',[['home','الملخص'],['mywallet','محفظتي'],['invoices','فواتير الشركات']]]]},
+ {k:'events',l:'المناسبات',ic:'i-cal',groups:[['',[['deposits','عرابين المناسبات']]]]},
  {k:'more',l:'المزيد',ic:'i-menu',groups:[['',[['more','المزيد'],['docs','الوثائق'],['setup','الإعدادات'],['reports','كل التقارير'],['report','التقرير المالي'],['vat','الضريبة'],['archive','الأرشيف'],['companies','الشركات'],['fixedexp','المصروفات الثابتة'],['salaries','الموظفين والرواتب'],['cars','السيارات'],['tax','ضريبة القيمة المضافة']]]]}];
 const tabKids=t=>t.groups.map(([g,k])=>[g,k.filter(c=>can(c[0]))]).filter(x=>x[1].length);
 const tabOf=v=>TABS.find(t=>t.groups.some(g=>g[1].some(c=>c[0]===v)))||TABS[0];
 const tabFirst=t=>{const g=tabKids(t);return g.length?g[0][1][0][0]:null};
 const hubKids=t=>tabKids(t).flatMap(g=>g[1]);
 function buildNav(){
-  const v=cur();const ct=tabOf(v);const lean=fullHome()&&!ALLF;const ts=TABS.filter(t=>tabFirst(t)&&!(lean&&(t.k==='daily'||t.k==='nums')));
+  const v=cur();const ct=tabOf(v);const lean=fullHome()&&!ALLF;let ts=TABS.filter(t=>tabFirst(t)&&!(lean&&(t.k==='daily'||t.k==='nums'))&&!(t.k==='events'&&fullHome()));
+  /* staff bar: home · daily · events, then the rest */
+  if(!fullHome()){const ord=['nums','daily','events'];ts=[...ord.map(k=>ts.find(t=>t.k===k)).filter(Boolean),...ts.filter(t=>!ord.includes(t.k))]}
   const btn=t=>{const lite=t.k==='nums'&&!fullHome();return `<a href="#${tabFirst(t)}" class="tb1 ${t===ct?'on':''}" data-tab="${t.k}"><span class="tbi"><svg class="i"><use href="#${lite?'i-home':t.ic}"/></svg><span class="bd" data-hbd="${t.k}" hidden></span></span><span>${lite?'الرئيسية':t.l}</span></a>`};
   const half=Math.ceil(ts.length/2);
   $('#tabbar').classList.toggle('nofab',lean);
   $('#tabbar').innerHTML=lean?ts.map(btn).join(''):ts.slice(0,half).map(btn).join('')+`<button type="button" class="fab" id="fab" aria-label="إضافة سريعة"><svg class="i"><use href="#i-plus"/></svg></button>`+ts.slice(half).map(btn).join('');
 }
 function hubTabs(v){
-  const t=tabOf(v);if(v==='more')return '';if(t.k==='more')return `<a class="backm" href="#more">‹ المزيد</a>`;const G=tabKids(t);const gi=Math.max(0,G.findIndex(g=>g[1].some(c=>c[0]===v)));
+  const t=tabOf(v);if(v==='more')return '';if(t.k==='more'||(t.k==='events'&&fullHome()))return `<a class="backm" href="#more">‹ المزيد</a>`;const G=tabKids(t);const gi=Math.max(0,G.findIndex(g=>g[1].some(c=>c[0]===v)));
   let h='';
   if(G.length>1)h+=`<nav class="segnav" aria-label="${esc(t.l)}">${G.map(([g,k],i)=>`<a href="#${k[0][0]}" class="${i===gi?'on':''}">${g}</a>`).join('')}</nav>`;
   const K=(G[gi]||['',[]])[1].filter(c=>c[0]!=='more');
