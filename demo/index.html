@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.92"><meta name="roshan-built" content="2026-12-07 18:34">
+<head><meta name="roshan-ver" content="1.0.93"><meta name="roshan-built" content="2026-12-07 18:38">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2018,7 +2018,7 @@ const depRows=r=>Object.entries((r&&r.bankT)||{}).flatMap(([b,rs])=>(rs||[]).map
 function depFind(key){if(String(key).startsWith('c:')){const x=(A.deps||[]).find(d=>d.id===key.slice(2));return x?{cash:true,x}:null}for(const r of A.days||[]){if(!r.bankT)continue;for(const [b,rs] of Object.entries(r.bankT))for(let i=0;i<(rs||[]).length;i++){const x=rs[i];if(x.k==='dep'&&(x.id===key||(r.id+'|'+b+'|'+i)===key))return {r,b,x}}}return null}
 /* where money can arrive: cash, mada, or one of the bank accounts */
 const DEP_VIA=()=>[['cash','💵 نقد'],['mada','💳 مدى'],...WSRC().filter(x=>x[0].startsWith('bank:')).map(x=>[x[0],'🏦 '+x[1].replace('البنك ','')])];
-const DEP_M=()=>[['pos','🧾 داخل مبيعات فودكس'],...DEP_VIA()];
+const DEP_M=()=>DEP_VIA();
 const viaLbl=v=>v==='pos'?'داخل فودكس':((DEP_VIA().find(x=>x[0]===v)||[,v||'نقد'])[1]);
 /* event orders («عرابين المناسبات») live outside the daily:
    - a cash deposit stays with the cashier and joins the cash of the delivery day
@@ -2052,9 +2052,9 @@ function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=my
     onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null})}
 const depCashForm=depForm;
 function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';const br=CS?x.branch:f.r.branch;
-  openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>${CS&&(x.via||'cash')==='cash'?`💵 العربون النقدي ينضاف لنقد يومية يوم التسديد.<br>`:''}الباقي ينضاف مباشرة ليومية <b>فرع ${esc(br)}</b> في تاريخ التسديد بالطريقة اللي تختارها. لو الكاشير سجّله في فودكس اختر «داخل مبيعات فودكس» عشان ما ينحسب مرتين.`,
+  openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>${CS&&(x.via||'cash')==='cash'?`💵 العربون النقدي ينضاف لنقد يومية يوم التسديد.<br>`:''}الباقي ينضاف مباشرة ليومية <b>فرع ${esc(br)}</b> في تاريخ التسديد بالطريقة اللي تختارها.`,
     row:{a:rem,m:'cash',date:todayIso()},fields:[{k:'a',l:'المبلغ الباقي المستلم',t:'num'},{k:'m',l:'طريقة تسديد الباقي',t:'seg',w:1,o:()=>DEP_M()},{k:'date',l:'تاريخ التسديد',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{x.done={a:Number(o.a)||0,m:o.m||'pos',date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+viaLbl(o.m):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
+    onSave:o=>{x.done={a:Number(o.a)||0,m:o.m||'cash',date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+viaLbl(o.m):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
 function depRefForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {r,b,x}=f;const paid=Number(x.a0??x.a)||0;
   if(f.cash){const via=x.via||'cash';return openForm({title:'إلغاء المناسبة واسترجاع العربون'+(x.no?' #'+x.no:''),hint:via==='cash'?`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل الإيراد، فالاسترجاع ما يغيّر شي. لو احتفظت بجزء (رسوم إلغاء) ينضاف هالجزء لنقد يوم الاسترجاع.`:`عربون <b class="n">${fm(paid)}</b> ر.س وصل على ${esc(viaLbl(via))} بتاريخ ${esc(x.date)}.<br>المبلغ المسترجع ينخصم من نفس الحساب في يوم الاسترجاع. لو احتفظت بجزء (رسوم إلغاء) اكتب المسترجع فقط.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>=0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
