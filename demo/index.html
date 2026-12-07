@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.98"><meta name="roshan-built" content="2026-12-07 19:10">
+<head><meta name="roshan-ver" content="1.0.99"><meta name="roshan-built" content="2026-12-07 19:16">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2098,6 +2098,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-depdone]')){depDoneForm(b.dataset.depdone);return}
   if(b=t.closest('[data-depref]')){depRefForm(b.dataset.depref);return}
   if(b=t.closest('[data-depundo]')){depUndo(b.dataset.depundo);return}
+  if(b=t.closest('[data-evxp]')){tabState.evId=b.dataset.evxp;exportSheet('event');return}
   if(b=t.closest('[data-depcash]')){e.preventDefault();e.stopPropagation();depForm(b.dataset.depcash||null)}});
 const depSum=r=>depRows(r).reduce((a,x)=>a+(Number(x.a)||0),0);
 function slipStore(r){const banks=bankList(r);const v=k=>r[k]==null?'':r[k];
@@ -2193,7 +2194,8 @@ V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);const L
     const money=`<div class="depm"><span>العربون<b class="n">${fm(x.paid)}</b></span>${x.tot?`<span>الإجمالي<b class="n">${fm(x.tot)}</b></span><span class="${x.st==='open'&&x.rem?'rem':''}">الباقي<b class="n">${fm(x.st==='done'?Math.max(0,(x.rem||0)-(Number(x.done.a)||0)):x.rem)}</b></span>`:''}${x.rf?`<span class="rf">المسترجع<b class="n">${fm(x.rf.a)}</b></span>`:''}</div>`;
     const stl=x.done?`<small class="deps2">✓ سُلّم ${esc(wd(x.done.date))}${x.done.a?' · استلمنا الباقي '+fm(x.done.a)+' ر.س'+(x.done.m?' ('+esc(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}))+')':''):''}${x.done.by?' · '+esc(nameOf(x.done.by)):''}${x.done.n?' · '+esc(x.done.n):''}</small>`:x.rf?`<small class="deps2">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(x.rf.date)}${x.rf.by?' · '+esc(nameOf(x.rf.by)):''}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:'';
     const evs=x.via&&!x.rf?(()=>{const P=evPartsOf(x);if(!P.length)return '';return `<div class="evst">${P.map(p=>{const l=LK[evKey(p)];return `<span class="${l?'ok':''}">${l?'✓':'⏳'} ${p.lbl} ${esc(viaLbl(p.k))} ${fm(p.a)}${l?' — في يومية '+esc(String(l.date).slice(8))+'/'+esc(String(l.date).slice(5,7)):' — ما انضاف لليومية'}</span>`}).join('')}</div>`})():'';
-    const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ ${x.rem?'تسديد الباقي والتسليم':'تم التسليم'}</button>${x.via&&(adm||x.by===ME.username)?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>`:''}${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}</div>`:adm?`<div class="depa"><button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button></div>`:'';
+    const xpb=x.via?`<button type="button" class="btn sm" data-evxp="${esc(x.id)}">📄 تصدير</button>`:'';
+    const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ ${x.rem?'تسديد الباقي والتسليم':'تم التسليم'}</button>${x.via&&(adm||x.by===ME.username)?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>`:''}${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}${xpb}</div>`:`<div class="depa">${adm?`<button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button>`:''}${xpb}</div>`;
     return `<div class="depc ${cls}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${tag}</em></div>${money}
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
      <small>${x.no?'<b>#'+x.no+'</b> · ':''}العربون استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${x.via?esc(viaTxt(x))+(depCashPart(x)?' (النقد عند الكاشير)':''):esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${evs}${acts}</div>`};
@@ -2900,9 +2902,9 @@ PDF.staff=()=>{const st={active:'على رأس العمل',leave:'إجازة',in
    ptable([{h:'الموظف',v:r=>r.name},{h:'المسمى',v:r=>r.title||''},{h:'الجنسية',v:r=>r.nationality||''},{h:'الفرع',v:r=>r.branch||''},{h:'الراتب',v:r=>Number(r.basic)||0,n:1},{h:'يوم الاستحقاق',v:r=>r.payDay||''},{h:'الحالة',v:r=>st[stStatus(r)]||''},{h:'الجوال',v:r=>r.phone||''}],rows)+pfoot()}};
 
 /* ================= export sheet: choose format → progress → preview + share/save ================= */
-const XP_NAME={deposits:'عرابين المناسبات',profit:'صافي الأرباح',invoices:'فواتير الشركات',costmt:'كشف حساب الشركات',finrep:'التقرير المالي الشامل',whrep:'التقرير الشامل للمستودع',tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
+const XP_NAME={deposits:'عرابين المناسبات',event:'المناسبة',profit:'صافي الأرباح',invoices:'فواتير الشركات',costmt:'كشف حساب الشركات',finrep:'التقرير المالي الشامل',whrep:'التقرير الشامل للمستودع',tax:'ضريبة القيمة المضافة',cars:'السيارات',boxes:'الصناديق',summary:'الملخص',spend:'المصروفات',companies:'الشركات',fixedexp:'المصروفات الثابتة',salaries:'الموظفين والرواتب',mywallet:'محفظتي',report:'التقرير المالي',daily:'يومية الفرع',branches:'سجل الفرع',warehouse:'المستودع',expenses:'المصروفات',debts:'الشركات',payroll:'الرواتب',docs:'الوثائق',funds:'الصناديق',pdebts:'ديون الشركاء',brexp:'مصروفات الفروع',archive:'الأرشيف',vat:'ضريبة القيمة المضافة',match:'مطابقة فودكس',recv:'تسليم واستلام المبالغ',staff:'قاعدة الموظفين',whin:'التحويلات'};
 function exportSheet(kind){const rgT=kind==='summary'?'sm':['wallet','spend','boxes'].includes(kind)?'g':'';
-  const nm=(kind==='debts'&&tabState.cred)?'كشف حساب '+tabState.cred:kind==='wallet'?(tabState.wBr==='__all'?'التقرير الشامل لكل الفروع':tabState.wBr?'محفظة فرع '+tabState.wBr:'محافظ الفروع مجمّعة'):kind==='spend'?(tabState.sp?(POTS.find(p=>p[0]===tabState.sp)||[])[1]:'المصروفات'):kind==='boxes'?(tabState.bx&&bxOf(tabState.bx)?bxOf(tabState.bx)[1]:'الصناديق'):(XP_NAME[kind]||'التقرير');const xl=kind==='tax'?'tax':kind==='vat'?'vat':kind==='wallet'?'wallet':kind==='spend'?'spend':'all';
+  const nm=kind==='event'?'مناسبة #'+(((A.deps||[]).find(d=>d.id===tabState.evId)||{}).no||''):(kind==='debts'&&tabState.cred)?'كشف حساب '+tabState.cred:kind==='wallet'?(tabState.wBr==='__all'?'التقرير الشامل لكل الفروع':tabState.wBr?'محفظة فرع '+tabState.wBr:'محافظ الفروع مجمّعة'):kind==='spend'?(tabState.sp?(POTS.find(p=>p[0]===tabState.sp)||[])[1]:'المصروفات'):kind==='boxes'?(tabState.bx&&bxOf(tabState.bx)?bxOf(tabState.bx)[1]:'الصناديق'):(XP_NAME[kind]||'التقرير');const xl=kind==='tax'?'tax':kind==='vat'?'vat':kind==='wallet'?'wallet':kind==='spend'?'spend':'all';
   const opt=(f,ic,t,d)=>`<button type="button" class="xpo" data-xpf="${f}"><span class="xpi ${f}">${ic}</span><span><b>${t}</b><small>${d}</small></span><em>‹</em></button>`;
   $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet xps" role="dialog" aria-label="تصدير"><div class="grab"></div>
    <div class="xph"><b>تصدير ${esc(nm)}</b><small>${esc(rgT?(rgT==='sm'?smRange():RG()).label:ymName(VM))}${myBranches().length===1?' · فرع '+esc(myBranches()[0]):''}</small></div>
@@ -4117,13 +4119,22 @@ PDF.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);
 
 PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
   const up=all.filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed)),past=all.filter(x=>x.st!=='open').sort((a,b)=>b.ed.localeCompare(a.ed));
-  const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]};const sum=a=>a.reduce((s,x)=>s+(Number(x.paid)||0),0);
-  const cols=[{h:'تاريخ المناسبة',v:r=>r.ed},{h:'اليوم',v:r=>wd(r.ed)},{h:'المكان',v:r=>r.pl||''},{h:'رقم الزبون',v:r=>r.ph||''},{h:'تاريخ الاستلام',v:r=>r.date},{h:'الفرع',v:r=>r.branch},{h:'الحساب',v:r=>r.via?viaTxt(r):diffLabel('bank:'+r.bank)},{h:'الحالة',v:r=>r.st==='done'?'تم التسليم':r.st==='ref'?'مسترجع '+fm(r.rf.a):'مفتوح'},{h:'ملاحظة',v:r=>r.n||''},{h:'الإجمالي',v:r=>r.tot?Number(r.tot):'',n:1},{h:'الباقي',v:r=>r.rem!=null?r.rem:'',n:1},{h:'العربون',v:r=>Number(r.paid)||0,n:1}];
-  const byBank={};all.forEach(x=>(x.via?depParts(x):[['bank:'+x.bank,x.paid]]).forEach(([k,v])=>{byBank[k]=(byBank[k]||0)+(Number(v)||0)}));
-  return {name:'عرابين-المناسبات-'+td,html:pdfHead('عرابين المناسبات',null,['القادمة',fm(sum(up))+' ر.س'])+pk([['بانتظار التسليم',sum(up)],['عددها',up.length],['الباقي على الزبائن',up.reduce((s,x)=>s+(x.rem||0),0)],['كل العرابين',sum(all)],['عددها',all.length]])+
-   '<h2 data-b>بانتظار التسليم</h2>'+ptable(cols,up,['الإجمالي','','','','','','','','','','',sum(up)])+
-   (past.length?'<h2 data-b>المسلّمة والملغية</h2>'+ptable(cols,past,['الإجمالي','','','','','','','','','','',sum(past)]):'')+
-   '<h2 data-b>حسب الحساب البنكي</h2>'+ptable([{h:'الحساب',v:r=>viaLbl(r[0])},{h:'العرابين',v:r=>r[1],n:1}],Object.entries(byBank),['الإجمالي',sum(all)])+pfoot()}};
+  const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]};const S=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);const sum=a=>S(a,x=>x.paid);
+  const cols=[{h:'رقم',v:r=>r.no?'#'+r.no:''},{h:'تاريخ المناسبة',v:r=>r.ed},{h:'اليوم',v:r=>wd(r.ed)},{h:'المكان',v:r=>r.pl||''},{h:'رقم الزبون',v:r=>r.ph||''},{h:'الفرع',v:r=>r.branch},{h:'طريقة العربون',v:r=>r.via?viaTxt(r):diffLabel('bank:'+r.bank)},{h:'الحالة',v:r=>r.st==='done'?'تم التسليم':r.st==='ref'?'ملغية':'مفتوحة'},{h:'الإجمالي',v:r=>r.tot?Number(r.tot):'',n:1},{h:'العربون',v:r=>Number(r.paid)||0,n:1},{h:'الباقي',v:r=>r.rem!=null?r.rem:'',n:1}];
+  const foot=a=>['الإجمالي','','','','','','','',S(a,x=>x.tot||0),sum(a),S(a,x=>x.rem||0)];
+  const byWay={};all.filter(x=>x.st!=='ref').forEach(x=>(x.via?depParts(x):[['bank:'+x.bank,x.paid]]).forEach(([k,v])=>{byWay[k]=(byWay[k]||0)+(Number(v)||0)}));
+  return {name:'عرابين-المناسبات-'+td,html:pdfHead('عرابين المناسبات',null,['بانتظار التسليم',fm(sum(up))+' ر.س'])+pk([['مناسبات مفتوحة',up.length],['إجمالي مبالغها',S(up,x=>x.tot||0)],['عرابينها',sum(up)],['الباقي على الزبائن',S(up,x=>x.rem||0)]])+
+   '<h2 data-b>بانتظار التسليم</h2>'+ptable(cols,up,foot(up))+
+   (past.length?'<h2 data-b>المسلّمة والملغية</h2>'+ptable(cols,past,foot(past)):'')+
+   '<h2 data-b>العرابين حسب طريقة الاستلام</h2>'+ptable([{h:'الطريقة',v:r=>viaLbl(r[0]).replace(/^\S+ /,'')},{h:'العرابين',v:r=>r[1],n:1}],Object.entries(byWay),['الإجمالي',Object.values(byWay).reduce((a,b)=>a+b,0)])+pfoot()}};
+/* one event: its own statement */
+PDF.event=()=>{const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x)return {name:'مناسبة',html:''};const r=cdRow(x),LK=evLinked();const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]+' '+d};
+  const info=[['رقم المناسبة','#'+(x.no||'')],['تاريخ المناسبة',wd(x.ed)],['المكان',x.pl||'—'],['رقم الزبون',x.ph||'—'],['الفرع',x.branch],['تاريخ العربون',wd(x.date)],['سجّلها',nameOf(x.by||'')],['الحالة',r.st==='done'?'تم التسليم'+(x.done?' '+x.done.date:''):r.st==='ref'?'ملغية — مسترجع '+fm(x.rf.a)+' ر.س':'مفتوحة'],...(x.n?[['ملاحظة',x.n]]:[])];
+  const pays=[...depParts(x).map(([k,a])=>({t:'عربون',k,a,d:x.date,key:evKey({id:x.id,p:'d',k})})),...(x.done&&x.done.m?depParts({via:x.done.m,split:x.done.split,a:x.done.a}).map(([k,a])=>({t:'الباقي',k,a,d:x.done.date,key:evKey({id:x.id,p:'r',k})})):[])];
+  const paid=pays.reduce((s,p)=>s+p.a,0);
+  return {name:'مناسبة-'+(x.no||'')+'-'+x.ed,html:pdfHead('مناسبة #'+(x.no||''),null,['إجمالي المناسبة',fm(x.tot||x.a)+' ر.س'])+pk([['إجمالي المناسبة',Number(x.tot)||0],['المدفوع',paid],['الباقي',Math.max(0,(Number(x.tot)||0)-paid)],['تاريخ المناسبة',x.ed]])+
+   '<h2 data-b>بيانات المناسبة</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'التفاصيل',v:r=>r[1]}],info)+
+   '<h2 data-b>المدفوعات</h2>'+ptable([{h:'النوع',v:p=>p.t},{h:'الطريقة',v:p=>viaLbl(p.k).replace(/^\S+ /,'')},{h:'التاريخ',v:p=>p.d},{h:'في اليومية',v:p=>LK[p.key]?'✓ يومية '+LK[p.key].date:'لم يُضف'},{h:'المبلغ',v:p=>p.a,n:1}],pays,['الإجمالي','','','',paid])+pfoot()}};
 
 /* ================= التقرير المالي الشامل + التقرير الشامل للمستودع =================
    One data builder each; the screen and the PDF render the same numbers. */
@@ -5146,7 +5157,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({V,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({V,PDF,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 /* number fields: iPhone's Arabic keyboard types «٫» or «,» and Arabic digits, which a type=number field silently drops.
    Every number field becomes a decimal text field that turns those into «.» and 0-9 as you type. */
 (function(){
