@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="90c6d9a859"><meta name="roshan-ver" content="1.0.93"><meta name="roshan-built" content="2026-12-07 18:38"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="c867b3454c"><meta name="roshan-ver" content="1.0.94"><meta name="roshan-built" content="2026-12-07 18:41"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2152,7 +2152,7 @@ V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
      <small>${x.no?'<b>#'+x.no+'</b> · ':''}العربون استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${x.via?esc(viaLbl(x.via))+(x.via==='cash'?' (عند الكاشير)':''):esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${acts}</div>`};
   return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>سجّل المناسبة والعربون هنا بدون اليومية — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div><div><button class="btn pri" data-depcash="">＋ مناسبة جديدة</button><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>
-   <div class="kpis">${kpi('بانتظار التسليم',sum(open),open.length+' عربون'+(up.length!==open.length?' · '+(open.length-up.length)+' فات موعدها':''),'main')}${kpi('الباقي على الزبائن',remT,'للطلبات اللي مكتوب إجماليها')}${heldC.length?kpi('عرابين نقدية عند الكاشير',sum(heldC),heldC.length+' عربون — خارج اليوميات لين التسليم'):''}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),(Object.entries(byBank).map(([b,v])=>diffLabel(b)+' '+fm(v)).join(' · ')||'—')+(refT?' · مسترجع '+fm(refT):''))}</div>
+   ${depWalletCard(bs,1)}<div class="kpis">${heldC.length?kpi('عرابين نقدية عند الكاشير',sum(heldC),heldC.length+' عربون — خارج اليوميات لين التسليم'):''}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),(Object.entries(byBank).map(([b,v])=>diffLabel(b)+' '+fm(v)).join(' · ')||'—')+(refT?' · مسترجع '+fm(refT):''))}</div>
    <div class="card"><header><h3>بانتظار التسليم</h3><small>${open.length}</small></header><div class="deps">${open.map(card).join('')||'<div class="empty">ما فيه عرابين مفتوحة</div>'}</div></div>
    ${closed.length?`<div class="card"><header><h3>المسلّمة والملغية</h3><small>${closed.length}</small></header><div class="deps">${closed.slice(0,60).map(card).join('')}</div></div>`:''}`};
 
@@ -2162,13 +2162,13 @@ function depHomeCard(){try{if(!feat('deposits')||!can('deposits'))return '';cons
   const dd=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(td+'T00:00'))/864e5);return n===0?'اليوم':n===1?'بكرة':'بعد '+n+' يوم'};
   return `<a class="dephc" href="#deposits"><span class="i1">🎉</span><span class="t"><b>العرابين المفتوحة · ${open.length}</b><small>${nx?'أقرب مناسبة '+dd(nx.ed)+(nx.pl?' — '+esc(nx.pl):''):''}${late?` · <em>${late} فات موعدها</em>`:''}${cash?' · نقد عند الكاشير '+fm(cash):''}</small></span><b class="n">${fm(sum)}<small> ر.س</small></b></a>`}catch(e){return ''}}
 /* wallet card: every open event order, its total, the deposits taken and what is still due */
-function depWalletCard(brs){try{if(!feat('deposits')||!can('deposits'))return '';const td=todayIso();const all=depAll(brs);const open=all.filter(x=>x.st==='open');
+function depWalletCard(brs,here){try{if(!feat('deposits')||!can('deposits'))return '';const td=todayIso();const all=depAll(brs);const open=all.filter(x=>x.st==='open');
   const S0=f=>open.reduce((s,x)=>s+(Number(f(x))||0),0);const tot=S0(x=>x.tot||x.paid),dep=S0(x=>x.paid),rem=S0(x=>x.rem||0),cash=open.filter(x=>x.via==='cash').reduce((s,x)=>s+x.paid,0);
   const nx=open.filter(x=>x.ed>=td).sort((a,b)=>a.ed.localeCompare(b.ed))[0],late=open.filter(x=>x.ed<td).length;
   return `<a class="wcard wdep" href="#deposits"><div class="wtop"><span>عرابين المناسبات</span><span class="wdi">🎉</span></div><b class="wname">${open.length} مناسبة مفتوحة</b>
     <div class="wbal"><small>إجمالي مبالغ المناسبات</small><b class="n">${fm(tot)}<small class="cur">ر.س</small></b><small>${nx?'أقرب مناسبة '+esc(nx.ed)+(nx.pl?' · '+esc(nx.pl):''):'ما فيه مناسبات قادمة'}${late?' · '+late+' فات موعدها':''}</small></div>
     <div class="wmini"><span>العرابين<b class="n">${fm(dep)}</b></span><span>الباقي<b class="n">${fm(rem)}</b></span>${cash?`<span>نقد عند الكاشير<b class="n">${fm(cash)}</b></span>`:''}</div>
-    <button type="button" class="wdadd" data-depcash="">＋ مناسبة جديدة</button></a>`}catch(e){return ''}}
+    ${here?'':'<button type="button" class="wdadd" data-depcash="">＋ مناسبة جديدة</button>'}</a>`.replace(here?/^<a class="wcard wdep" href="#deposits">([\s\S]*)<\/a>$/:/^$/,'<div class="wcard wdep big">$1</div>')}catch(e){return ''}}
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
@@ -3017,7 +3017,6 @@ function myWalletCard(){if(isCustody())return custodyCard();const w=myWalletData
 V.mywallet=()=>{if(isCustody())return custodyWallet();const w=myWalletData();const dl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
   return `<div class="ph"><div><h2>محفظتي</h2><p>${esc(ME.name||'')} · ${esc(mName())}</p></div><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div>
    ${myWalletCard().replace('<a class="wcard wme" href="#mywallet">','<div class="wcard wme big">').replace(/<\/a>$/,'</div>')}
-   ${typeof depWalletCard==='function'?depWalletCard(myBranches()):''}
    ${w.req.length?`<div class="card"><header><h3>طلبات استلام تنتظر موافقتك</h3></header><div class="wdays">${w.req.map(r=>`<div class="hovr"><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — ${esc(nameOf(r.recvReq.by))} يطلب ${fm(r.recvReq.amt)} ر.س</small></span><span class="hovb"><button type="button" class="btn sm pri" data-hov="${r.id}" data-ok="1">موافق</button><button type="button" class="btn sm" data-hov="${r.id}" data-ok="0">رفض</button></span></div>`).join('')}</div></div>`:''}
    ${w.tot>0&&feat('wspend')?`<button type="button" class="btn pri" data-wspend style="width:100%">− صرف من العهدة (مستودع / إصلاح طارئ)</button>`:''}
    ${(()=>{const L=myWalletSpends();return L.length?`<div class="card"><header><h3>صرف من العهدة</h3><small>${fm(L.reduce((a,x)=>a+x.a,0))} ر.س</small></header><div class="wdays">${L.map(x=>`<div><span>${esc(x.n||WSP_L[x.k]||'')}<small> — ${esc(WSP_L[x.k]||'')} · ${esc(dl(String(x.at).slice(0,10)))} · من يومية ${esc(x.branch)} ${esc(String(x.date).slice(8))}</small></span><b class="n">${fm(x.a)}</b></div>`).join('')}</div></div>`:''})()}
@@ -4941,7 +4940,8 @@ const TABS=[
  {k:'spend',l:'المصروفات',ic:'i-spend',groups:[['',[['spend','المصروفات']]]]},
  {k:'boxes',l:'الصناديق',ic:'i-fund',groups:[['',[['boxes','الصناديق']]]]},
  {k:'pay',l:'المدفوعات',ic:'i-db',groups:[['يومية',[['brexp','مصروفات الفروع'],['warehouse','المستودع'],['whin','التحويلات']]],['الشركات',[['debts','فواتير وسداد']]],['شهرية',[['payroll','الرواتب'],['staff','الموظفين'],['expenses','ثابتة وغيرها'],['funds','الصناديق']]]]},
- {k:'nums',l:'الملخص',ic:'i-rp',groups:[['',[['home','الملخص'],['mywallet','محفظتي'],['invoices','فواتير الشركات']]]]},
+ {k:'nums',l:'الملخص',ic:'i-rp',groups:[['',[['home','الملخص'],['invoices','فواتير الشركات']]]]},
+ {k:'mywal',l:'محفظتي',ic:'i-wallet',groups:[['',[['mywallet','محفظتي']]]]},
  {k:'events',l:'المناسبات',ic:'i-cal',groups:[['',[['deposits','عرابين المناسبات']]]]},
  {k:'more',l:'المزيد',ic:'i-menu',groups:[['',[['more','المزيد'],['docs','الوثائق'],['setup','الإعدادات'],['reports','كل التقارير'],['report','التقرير المالي'],['vat','الضريبة'],['archive','الأرشيف'],['companies','الشركات'],['fixedexp','المصروفات الثابتة'],['salaries','الموظفين والرواتب'],['cars','السيارات'],['tax','ضريبة القيمة المضافة']]]]}];
 const tabKids=t=>t.groups.map(([g,k])=>[g,k.filter(c=>can(c[0]))]).filter(x=>x[1].length);
@@ -4949,16 +4949,16 @@ const tabOf=v=>TABS.find(t=>t.groups.some(g=>g[1].some(c=>c[0]===v)))||TABS[0];
 const tabFirst=t=>{const g=tabKids(t);return g.length?g[0][1][0][0]:null};
 const hubKids=t=>tabKids(t).flatMap(g=>g[1]);
 function buildNav(){
-  const v=cur();const ct=tabOf(v);const lean=fullHome()&&!ALLF;let ts=TABS.filter(t=>tabFirst(t)&&!(lean&&(t.k==='daily'||t.k==='nums'))&&!(t.k==='events'&&fullHome()));
+  const v=cur();const ct=tabOf(v);const lean=fullHome()&&!ALLF;let ts=TABS.filter(t=>tabFirst(t)&&!(lean&&(t.k==='daily'||t.k==='nums'))&&!((t.k==='events'||t.k==='mywal')&&fullHome()));
   /* staff bar: home · daily · events, then the rest */
-  if(!fullHome()){const ord=['nums','daily','events'];ts=[...ord.map(k=>ts.find(t=>t.k===k)).filter(Boolean),...ts.filter(t=>!ord.includes(t.k))]}
+  if(!fullHome()){const ord=['nums','daily','events','mywal'];ts=[...ord.map(k=>ts.find(t=>t.k===k)).filter(Boolean),...ts.filter(t=>!ord.includes(t.k))]}
   const btn=t=>{const lite=t.k==='nums'&&!fullHome();return `<a href="#${tabFirst(t)}" class="tb1 ${t===ct?'on':''}" data-tab="${t.k}"><span class="tbi"><svg class="i"><use href="#${lite?'i-home':t.ic}"/></svg><span class="bd" data-hbd="${t.k}" hidden></span></span><span>${lite?'الرئيسية':t.l}</span></a>`};
   const half=Math.ceil(ts.length/2);
   $('#tabbar').classList.toggle('nofab',lean);
   $('#tabbar').innerHTML=lean?ts.map(btn).join(''):ts.slice(0,half).map(btn).join('')+`<button type="button" class="fab" id="fab" aria-label="إضافة سريعة"><svg class="i"><use href="#i-plus"/></svg></button>`+ts.slice(half).map(btn).join('');
 }
 function hubTabs(v){
-  const t=tabOf(v);if(v==='more')return '';if(t.k==='more'||(t.k==='events'&&fullHome()))return `<a class="backm" href="#more">‹ المزيد</a>`;const G=tabKids(t);const gi=Math.max(0,G.findIndex(g=>g[1].some(c=>c[0]===v)));
+  const t=tabOf(v);if(v==='more')return '';if(t.k==='more'||((t.k==='events'||t.k==='mywal')&&fullHome()))return `<a class="backm" href="#more">‹ المزيد</a>`;const G=tabKids(t);const gi=Math.max(0,G.findIndex(g=>g[1].some(c=>c[0]===v)));
   let h='';
   if(G.length>1)h+=`<nav class="segnav" aria-label="${esc(t.l)}">${G.map(([g,k],i)=>`<a href="#${k[0][0]}" class="${i===gi?'on':''}">${g}</a>`).join('')}</nav>`;
   const K=(G[gi]||['',[]])[1].filter(c=>c[0]!=='more');
