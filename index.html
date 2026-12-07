@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="74fe99bcb6"><meta name="roshan-ver" content="1.0.100"><meta name="roshan-built" content="2026-12-07 19:22"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="8bc771285b"><meta name="roshan-ver" content="1.0.101"><meta name="roshan-built" content="2026-12-07 19:27"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2121,7 +2121,7 @@ const SV=(sel,v)=>{const e=document.querySelector('#slip '+sel);if(e)e.value=v};
 const evDay=()=>({branch:tabState.dBr,date:dateFromDay(tabState.dDay)});
 const evGet=()=>{try{return JSON.parse(SG('[data-t=evJ]')||'[]')||[]}catch(e){return []}};
 const evOptLbl=p=>`#${p.no} · ${p.lbl} ${fm(p.a)} ر.س`;
-function evPickHtml(kinds,taken){const fr=evFree(evDay().branch,kinds,evDay(),taken);return `<select class="evsel" data-evsel aria-label="إضافة مناسبة"><option value="">＋ مناسبة${fr.length?' ('+fr.length+')':' — ما فيه مبالغ مناسبات'}</option>${fr.map(p=>`<option value="${esc(evKey(p))}">${esc(evOptLbl(p))}</option>`).join('')}</select>`}
+function evPickHtml(kinds,taken){const fr=evFree(evDay().branch,kinds,evDay(),taken);return `<select class="evsel" data-evsel aria-label="إضافة مناسبة"><option value="">${fr.length?'＋ مناسبة ('+fr.length+')':'✓ المناسبات المكتملة'}</option>${fr.map(p=>`<option value="${esc(evKey(p))}">${esc(evOptLbl(p))}</option>`).join('')}</select>`}
 const evFind=k=>{for(const x of A.deps||[])for(const p of evPartsOf(x))if(evKey(p)===k)return p;return null};
 function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))return;const N=x=>Number(String(x).replace(/[^\d.]/g,''))||0;
   const shell=(t,ic,body,foot='')=>{$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet rvs" role="dialog" aria-label="${t}"><div class="grab"></div><div class="rvh"><span>${ic}</span><b>${t}</b></div>${body}<div class="rvf">${foot}<button type="button" class="btn pri" id="rvOk">تم</button></div></div></div>`;
