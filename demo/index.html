@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.88"><meta name="roshan-built" content="2026-12-07 17:38">
+<head><meta name="roshan-ver" content="1.0.89"><meta name="roshan-built" content="2026-12-07 17:47">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -737,6 +737,7 @@ details.acc .accb .mrow{margin-bottom:10px}.rpcard details.acc .rpi{border:1.5px
 .cobt{font-size:13.5px;color:var(--p);font-weight:600;padding:4px 2px}
 .depm{display:flex;flex-wrap:wrap;gap:6px}.depm span{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:6px 10px;min-width:72px}.depm b{font-size:15px;color:var(--ink)}.depm span.rem{background:color-mix(in srgb,var(--p) 10%,var(--card))}.depm span.rem b{color:var(--p)}.depm span.rf b{color:var(--bad)}
 .depa{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}.depa .btn{min-height:40px}.deps2{color:var(--p)!important;font-weight:600}.depc.late{border-color:var(--bad)}.depc.late .deph em{background:var(--bad);color:#fff}.depc.done.done{opacity:1;background:var(--soft)}.depc.ref .deph em{background:color-mix(in srgb,var(--bad) 15%,var(--card));color:var(--bad)}
+.dephc{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,#e0a100 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#e0a100 40%,var(--line));color:var(--ink);text-decoration:none}.dephc .i1{font-size:24px}.dephc .t{flex:1;display:flex;flex-direction:column;gap:2px}.dephc .t small{color:var(--mute);font-size:12px}.dephc .t em{font-style:normal;color:var(--bad);font-weight:700}.dephc>b{font-size:17px}.dephc>b small{font-size:11px;color:var(--mute)}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -1122,7 +1123,7 @@ function monthView(A,ym){
 if(false)module.exports={monthView,fundsCalc,ymEnd,report,branchMonth,creditor,payrollRow,expenseRow,warehouse,docStatus,txRevenue,monthInfo,dOf,BANK_SRC,salesBranches};
 
 /* ================= core: continuous store, month view, sync, auth ================= */
-const MONTHLY={vatIn:'date',days:'date',warehouse:'date',whIn:'date',expenses:'date',partnerDebts:'date',debtMoves:'date',fundMoves:'date',payroll:'month',spend:'date',audit:'t'};
+const MONTHLY={vatIn:'date',days:'date',warehouse:'date',whIn:'date',expenses:'date',partnerDebts:'date',debtMoves:'date',fundMoves:'date',payroll:'month',spend:'date',deps:'date',audit:'t'};
 const SINGLE=['creditors','permits','empDocs','funds','staff','companies','fixedExp','cars','vatQ','owners'];
 const DATA_KEYS=[...Object.keys(MONTHLY),...SINGLE];
 /* ---- data privacy: every kv doc carries lvl 'p' (staff may read) or 's' (owner + partners only; the server rules enforce it).
@@ -1308,7 +1309,7 @@ async function startDb(force){
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
     applySnapshot(snap);if(loaded)lvlHeal(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
-    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(()=>{privacyMigrate();typeof fixPartnerDup==='function'&&setTimeout(fixPartnerDup,2500)},1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
+    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(()=>{privacyMigrate();typeof fixPartnerDup==='function'&&setTimeout(()=>{fixPartnerDup();typeof syncMembersW==='function'&&syncMembersW()},2500)},1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{/* a staff account asking for everything after the rules changed: ask again for the shared docs only */
     if(e.code==='permission-denied'&&!QFILT&&!force){try{UNSUB&&UNSUB()}catch(_){}clearTimeout(timer);startDb(true);return}
     clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
@@ -1830,6 +1831,7 @@ function slipRead(){
   try{o.exps=JSON.parse(o.expsJ||'[]')}catch(e){o.exps=[]}delete o.expsJ;
   try{const t=JSON.parse(o.bankJ||'{}');Object.keys(t).forEach(k=>{t[k]=(t[k]||[]).filter(x=>Number(x.a));if(!t[k].length)delete t[k]});o.bankT=Object.keys(t).length?t:null}catch(e){o.bankT=null}delete o.bankJ;
   if(!isAdmin()){const r0=A.days.find(d=>d.branch===tabState.dBr&&d.date===dateFromDay(tabState.dDay));['match','diffType','diffAmt','diffSrc','diffNote'].forEach(k=>o[k]=r0?r0[k]:null)}
+  if(!o.branch)o.branch=tabState.dBr;if(!o.date&&tabState.dDay)o.date=dateFromDay(tabState.dDay);
   o.handed=!!o.handed;delete o.received;if(o.match!=='diff'){o.diffType=o.diffSrc=o.diffNote=null;o.diffAmt=null}
   return o;
 }
@@ -1856,7 +1858,8 @@ function slipCalc(){
   {const q=k=>document.querySelector('#slip [data-o='+k+']');const ex=expRowsOf(o);if(q('sCash'))q('sCash').textContent=exp?`مصروفات ${fm(exp)} · ${ex.length} بند · المتبقي ${fm(cash-exp)}`:'النقد والمصروف اليومي';
    const bk=Object.entries(oa.bank).filter(([,v])=>v);if(q('sBank'))q('sBank').textContent=bk.length?bk.map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · ')+(depSum(o)?' · منها عربون '+fm(depSum(o)):''):'اختر البنك';
    const fee=cardFees({cardFees:A.cardFees||DEF_FEES},o,N0(o.mada)+N0(o.madaDriver));const cr=cardRowsOf(o);if(q('sCard'))q('sCard').textContent=cr.length?cr.map(x=>cardName(x.k)+' '+fm(x.a)).join(' · ')+(fee?' · رسوم '+fm(fee):''):'نوع البطاقة ومبلغها ورسومها'}
-  return {o,cash,total,banks,exp};
+  /* a cash deposit delivered today shows in the slip's totals, but is never saved into the day's own cash (adjRow adds it on read) */
+  return {o,cash:Math.round((cash-N0(oa.depCash))*100)/100,total,banks,exp};
 }
 function slipText(){
   const c=slipCalc();if(!c)return '';const o=c.o,line='——————————-',f=x=>fm(Number(x)||0);
@@ -2010,24 +2013,45 @@ function cardRowsOf(r){if(Array.isArray(r.cardRows)&&r.cardRows.length)return r.
 const depRows=r=>Object.entries((r&&r.bankT)||{}).flatMap(([b,rs])=>(rs||[]).map((x,i)=>[x,i]).filter(([x])=>x.k==='dep').map(([x,i])=>({...x,bank:b,branch:r.branch,date:r.date,by:r.by,dayId:r.id,idx:i,key:x.id||(r.id+'|'+b+'|'+i),
   paid:Number(x.a0??x.a)||0,st:x.rf?'ref':x.done?'done':'open',rem:x.tot?Math.max(0,Math.round(((Number(x.tot)||0)-(Number(x.a0??x.a)||0))*100)/100):null})));
 /* find the stored row of a deposit (it lives inside the bank transfers of the day it was received) */
-function depFind(key){for(const r of A.days||[]){if(!r.bankT)continue;for(const [b,rs] of Object.entries(r.bankT))for(let i=0;i<(rs||[]).length;i++){const x=rs[i];if(x.k==='dep'&&(x.id===key||(r.id+'|'+b+'|'+i)===key))return {r,b,x}}}return null}
-const DEP_M=[['cash','💵 نقد'],['mada','💳 مدى'],['bank','🏦 تحويل'],['pos','🧾 مع مبيعات فودكس']];
-function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';
-  openForm({title:'تسليم الطلب واستلام الباقي',hint:`العربون المدفوع <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>⚠️ الباقي يُسجَّل في يومية يوم التسليم مع المبيعات (فودكس) — هنا نقفل العربون ونوثّق الاستلام بس، عشان ما ينحسب مرتين.`,
+function depFind(key){if(String(key).startsWith('c:')){const x=(A.deps||[]).find(d=>d.id===key.slice(2));return x?{cash:true,x}:null}for(const r of A.days||[]){if(!r.bankT)continue;for(const [b,rs] of Object.entries(r.bankT))for(let i=0;i<(rs||[]).length;i++){const x=rs[i];if(x.k==='dep'&&(x.id===key||(r.id+'|'+b+'|'+i)===key))return {r,b,x}}}return null}
+const DEP_M=[['pos','🧾 داخل مبيعات فودكس'],['cash','💵 نقد خارج فودكس']];
+/* cash deposits («حسبة خارجية»): kept apart from the day they were taken; on delivery the deposit joins that day's cash */
+const cdRow=x=>({...x,key:'c:'+x.id,src:'cash',paid:Number(x.a)||0,st:x.rf?'ref':x.done?'done':'open',rem:x.tot?Math.max(0,Math.round(((Number(x.tot)||0)-(Number(x.a)||0))*100)/100):null});
+function depAll(bs){return [...(A.days||[]).filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows),...(A.deps||[]).filter(x=>bs.includes(x.branch)).map(cdRow)]}
+let DCI=null;function depCashIdx(){if(DCI)return DCI;const m={};const add=(br,d,v)=>{if(!br||!d||!v)return;const k=br+'|'+d;m[k]=Math.round(((m[k]||0)+v)*100)/100};
+  (A.deps||[]).forEach(x=>{const a=Number(x.a)||0;if(x.done)add(x.branch,x.done.date,a+(x.done.m==='cash'?Number(x.done.a)||0:0));else if(x.rf)add(x.branch,x.rf.date,Math.max(0,a-(Number(x.rf.a)||0)))});
+  (A.days||[]).forEach(r=>{if(r.bankT)Object.values(r.bankT).forEach(rs=>(rs||[]).forEach(x=>{if(x.k==='dep'&&x.done&&x.done.m==='cash')add(r.branch,x.done.date,Number(x.done.a)||0)}))});
+  DCI=m;setTimeout(()=>{DCI=null},0);return m}
+const depCashOf=(br,d)=>(depCashIdx()[br+'|'+d]||0);
+{const _adj0=adjRow;adjRow=function(r){const o=_adj0(r);if(!r||r.__dep||!r.branch||!r.date)return o;const v=depCashOf(r.branch,r.date);if(!v)return o;const z=o===r?{...r,bank:{...(r.bank||{})}}:o;z.cash=Math.round(((Number(z.cash)||0)+v)*100)/100;z.depCash=v;z.__dep=1;return z}}
+function depCashForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=myBranches().filter(b=>salesBranches(S).includes(b));
+  openForm({title:x?'تعديل عربون نقدي':'🎉 عربون نقدي جديد',hint:'العربون النقدي يتسجّل هنا لحاله — <b>ما يدخل في يومية اليوم</b>. يوم التسليم يضاف مبلغه لنقد ذاك اليوم تلقائياً.',
+    row:x||{date:todayIso(),branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
+    fields:[...(bs.length>1?[{k:'branch',l:'الفرع',t:'seg',w:1,req:1,o:()=>bs.map(b=>[b,b])}]:[]),{k:'a',l:'مبلغ العربون',t:'num',req:1,valid:v=>v>0?'':'اكتب مبلغ العربون'},{k:'tot',l:'إجمالي الطلب (اختياري)',t:'num',blank:1},
+      {k:'ph',l:'رقم الزبون',t:'text',req:1},{k:'ed',l:'تاريخ المناسبة',t:'date',req:1},{k:'date',l:'تاريخ استلام العربون',t:'date',req:1},{k:'pl',l:'مكان المناسبة',t:'text',w:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
+    onSave:o=>{if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;if(x){Object.assign(x,o,{edited:ME.username});audit('تعديل','العرابين','عربون نقدي '+fm(o.a)+' · '+o.ph)}
+      else{A.deps=A.deps||[];A.deps.push({...o,id:uid('dc'),by:ME.username,at:new Date().toISOString()});audit('إضافة','العرابين','عربون نقدي '+fm(o.a)+' · '+o.ph)}commit('تم حفظ العربون','deps')},
+    onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','عربون نقدي '+fm(x.a));commit('تم الحذف','deps')}:null})}
+function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';
+  openForm({title:'تسليم الطلب واستلام الباقي',hint:`العربون المدفوع <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>${CS?`💵 العربون النقدي <b class="n">${fm(paid)}</b> ينضاف لنقد يوم التسليم في يومية فرع ${esc(x.branch)}.<br>`:''}الباقي: لو دخل في مبيعات فودكس اختر «داخل مبيعات فودكس» عشان ما ينحسب مرتين؛ لو استلمته نقد برّا فودكس اختر «نقد خارج فودكس» وينضاف للنقد بعد.`,
     row:{a:rem,m:'pos',date:todayIso()},fields:[{k:'a',l:'المبلغ الباقي المستلم',t:'num'},{k:'m',l:'طريقة الاستلام',t:'seg',w:1,o:()=>DEP_M},{k:'date',l:'تاريخ التسليم',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{x.done={a:Number(o.a)||0,m:o.m||null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a):'')+' · '+(x.ph||''));commit('تم تسليم الطلب ✓','days')}})}
+    onSave:o=>{x.done={a:Number(o.a)||0,m:o.m||null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a):'')+' · '+(x.ph||''));commit('تم تسليم الطلب ✓',CS?'deps':'days')}})}
 function depRefForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {r,b,x}=f;const paid=Number(x.a0??x.a)||0;
+  if(f.cash)return openForm({title:'إلغاء الطلب واسترجاع العربون',hint:`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل الإيراد، فالاسترجاع ما يغيّر شي. لو احتفظت بجزء (رسوم إلغاء) ينضاف هالجزء لنقد يوم الاسترجاع.`,
+    row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>=0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
+    onSave:o=>{x.rf={a:Math.round((Number(o.a)||0)*100)/100,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};delete x.done;audit('استرجاع','العرابين','عربون نقدي '+fm(paid)+' · مسترجع '+fm(o.a));commit('تم تسجيل الاسترجاع','deps')}});
   openForm({title:'إلغاء الطلب واسترجاع العربون',hint:`العربون <b class="n">${fm(paid)}</b> ر.س — استلمناه ${esc(r.date)} على ${esc(diffLabel('bank:'+b))}.<br>المبلغ المسترجع ينخصم من إيراد ذاك اليوم ومن رصيد الحساب. لو احتفظت بجزء (رسوم إلغاء) اكتب المسترجع فقط.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
     onSave:o=>{const ra=Math.round((Number(o.a)||0)*100)/100;x.a0=paid;x.a=Math.round((paid-ra)*100)/100;x.rf={a:ra,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};delete x.done;
       r.bank=r.bank||{};r.bank[b]=Math.round(((Number(r.bank[b])||0)-ra)*100)/100;audit('استرجاع','العرابين','عربون '+fm(paid)+' · مسترجع '+fm(ra)+' · '+(x.ph||''));commit('تم تسجيل الاسترجاع','days')}})}
-function depUndo(key){const f=depFind(key);if(!f)return;const {r,b,x}=f;if(!confirm(x.rf?'تتراجع عن الاسترجاع؟ يرجع العربون كامل لإيراد يوم استلامه.':'تتراجع عن التسليم؟ يرجع العربون مفتوح.'))return;
+function depUndo(key){const f=depFind(key);if(!f)return;const {r,b,x}=f;if(f.cash){if(!confirm(x.rf?'تتراجع عن الاسترجاع؟':'تتراجع عن التسليم؟ يرجع العربون مفتوح ويطلع من نقد يوم التسليم.'))return;delete x.rf;delete x.done;audit('تراجع','العرابين','عربون نقدي '+(x.ph||''));return commit('تم التراجع','deps')}if(!confirm(x.rf?'تتراجع عن الاسترجاع؟ يرجع العربون كامل لإيراد يوم استلامه.':'تتراجع عن التسليم؟ يرجع العربون مفتوح.'))return;
   if(x.rf){const ra=Number(x.rf.a)||0;x.a=Number(x.a0??x.a)||0;delete x.a0;delete x.rf;r.bank=r.bank||{};r.bank[b]=Math.round(((Number(r.bank[b])||0)+ra)*100)/100}else delete x.done;
   audit('تراجع','العرابين','عربون '+(x.ph||''));commit('تم التراجع','days')}
 document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-depdone]')){depDoneForm(b.dataset.depdone);return}
   if(b=t.closest('[data-depref]')){depRefForm(b.dataset.depref);return}
-  if(b=t.closest('[data-depundo]')){depUndo(b.dataset.depundo)}});
+  if(b=t.closest('[data-depundo]')){depUndo(b.dataset.depundo);return}
+  if(b=t.closest('[data-depcash]')){depCashForm(b.dataset.depcash||null)}});
 const depSum=r=>depRows(r).reduce((a,x)=>a+(Number(x.a)||0),0);
 function slipStore(r){const banks=bankList(r);const v=k=>r[k]==null?'':r[k];
   return `<div class="sstore" hidden><input type="hidden" data-k="cash" value="${esc(v('cash'))}"><input type="hidden" data-k="mada" value="${esc(v('mada'))}"><input type="hidden" data-k="madaDriver" value="${esc(v('madaDriver'))}">
@@ -2093,25 +2117,31 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
 document.addEventListener('click',e=>{const b=e.target.closest('#slip [data-rv]');if(b){e.preventDefault();rvSheet(b.dataset.rv)}});
 
 /* ===== عرابين المناسبات: every event deposit received by transfer, upcoming first ===== */
-V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows);
+V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
   const open=all.filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed)||a.date.localeCompare(b.date)),closed=all.filter(x=>x.st!=='open').sort((a,b)=>b.ed.localeCompare(a.ed));
   const up=open.filter(x=>x.ed>=td);
   const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};const sum=(a,f=x=>x.paid)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
-  const byBank={};all.filter(x=>String(x.date).startsWith(VM)).forEach(x=>byBank[x.bank]=(byBank[x.bank]||0)+(Number(x.a)||0));
-  const remT=sum(open,x=>x.rem||0),refT=sum(all.filter(x=>x.rf&&String(x.rf.date).startsWith(VM)),x=>x.rf.a);const adm=isAdmin();
+  const byBank={};all.filter(x=>String(x.date).startsWith(VM)).forEach(x=>{const k=x.src==='cash'?'cash':'bank:'+x.bank;byBank[k]=(byBank[k]||0)+(Number(x.paid)||0)});
+  const heldC=all.filter(x=>x.src==='cash'&&x.st==='open'),remT=sum(open,x=>x.rem||0),refT=sum(all.filter(x=>x.rf&&String(x.rf.date).startsWith(VM)),x=>x.rf.a);const adm=isAdmin();
   const card=x=>{const days=Math.round((new Date(x.ed+'T00:00')-new Date(td+'T00:00'))/864e5);const ph=String(x.ph||'').replace(/\D/g,'');const wa=ph?'966'+ph.replace(/^0/,''):'';
     const tag=x.st==='done'?'✓ تم التسليم':x.st==='ref'?'↩ ملغي ومسترجع':days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'فات موعدها — ما تسلّم';
     const cls=x.st!=='open'?'done '+x.st:days===0?'today':days===1?'soon':days<0?'late':'';
     const money=`<div class="depm"><span>العربون<b class="n">${fm(x.paid)}</b></span>${x.tot?`<span>الإجمالي<b class="n">${fm(x.tot)}</b></span><span class="${x.st==='open'&&x.rem?'rem':''}">الباقي<b class="n">${fm(x.st==='done'?Math.max(0,(x.rem||0)-(Number(x.done.a)||0)):x.rem)}</b></span>`:''}${x.rf?`<span class="rf">المسترجع<b class="n">${fm(x.rf.a)}</b></span>`:''}</div>`;
     const stl=x.done?`<small class="deps2">✓ سُلّم ${esc(wd(x.done.date))}${x.done.a?' · استلمنا الباقي '+fm(x.done.a)+' ر.س'+(x.done.m?' ('+esc((DEP_M.find(m=>m[0]===x.done.m)||[,''])[1])+')':''):''}${x.done.by?' · '+esc(nameOf(x.done.by)):''}${x.done.n?' · '+esc(x.done.n):''}</small>`:x.rf?`<small class="deps2">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(x.rf.date)}${x.rf.by?' · '+esc(nameOf(x.rf.by)):''}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:'';
-    const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ تم التسليم${x.rem?' واستلام الباقي':''}</button>${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}</div>`:adm?`<div class="depa"><button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button></div>`:'';
+    const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ تم التسليم${x.rem?' واستلام الباقي':''}</button>${x.src==='cash'&&(adm||x.by===ME.username)?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>`:''}${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}</div>`:adm?`<div class="depa"><button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button></div>`:'';
     return `<div class="depc ${cls}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${tag}</em></div>${money}
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
-     <small>استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${acts}</div>`};
-  return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>العرابين اللي وصلت بالتحويل البنكي — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>
-   <div class="kpis">${kpi('بانتظار التسليم',sum(open),open.length+' عربون'+(up.length!==open.length?' · '+(open.length-up.length)+' فات موعدها':''),'main')}${kpi('الباقي على الزبائن',remT,'للطلبات اللي مكتوب إجماليها')}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),(Object.entries(byBank).map(([b,v])=>diffLabel('bank:'+b)+' '+fm(v)).join(' · ')||'—')+(refT?' · مسترجع '+fm(refT):''))}</div>
+     <small>استلم ${esc(wd(x.date))} · فرع ${esc(x.branch)} · ${x.src==='cash'?'💵 نقد (خارج اليومية)':esc(diffLabel('bank:'+x.bank))}${x.by?' · '+esc(nameOf(x.by)):''}${x.n?' · '+esc(x.n):''}</small>${stl}</div>${acts}</div>`};
+  return `<div class="ph"><div><h2>عرابين المناسبات</h2><p>عرابين التحويل (من اليومية) والعرابين النقدية — والتنبيه يطلع يوم المناسبة واليوم اللي قبله.</p></div><div><button class="btn pri" data-depcash="">＋ عربون نقدي</button><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>
+   <div class="kpis">${kpi('بانتظار التسليم',sum(open),open.length+' عربون'+(up.length!==open.length?' · '+(open.length-up.length)+' فات موعدها':''),'main')}${kpi('الباقي على الزبائن',remT,'للطلبات اللي مكتوب إجماليها')}${heldC.length?kpi('عرابين نقدية عند الكاشير',sum(heldC),heldC.length+' عربون — خارج اليوميات لين التسليم'):''}${kpi('عرابين '+mName(),all.filter(x=>String(x.date).startsWith(VM)).reduce((s,x)=>s+(Number(x.a)||0),0),(Object.entries(byBank).map(([b,v])=>diffLabel(b)+' '+fm(v)).join(' · ')||'—')+(refT?' · مسترجع '+fm(refT):''))}</div>
    <div class="card"><header><h3>بانتظار التسليم</h3><small>${open.length}</small></header><div class="deps">${open.map(card).join('')||'<div class="empty">ما فيه عرابين مفتوحة</div>'}</div></div>
    ${closed.length?`<div class="card"><header><h3>المسلّمة والملغية</h3><small>${closed.length}</small></header><div class="deps">${closed.slice(0,60).map(card).join('')}</div></div>`:''}`};
+
+/* follow-up card on the home screens */
+function depHomeCard(){try{if(!feat('deposits')||!can('deposits'))return '';const td=todayIso();const open=depAll(myBranches()).filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed));if(!open.length)return '';
+  const sum=open.reduce((s,x)=>s+x.paid,0),late=open.filter(x=>x.ed<td).length,nx=open.find(x=>x.ed>=td),cash=open.filter(x=>x.src==='cash').reduce((s,x)=>s+x.paid,0);
+  const dd=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(td+'T00:00'))/864e5);return n===0?'اليوم':n===1?'بكرة':'بعد '+n+' يوم'};
+  return `<a class="dephc" href="#deposits"><span class="i1">🎉</span><span class="t"><b>العرابين المفتوحة · ${open.length}</b><small>${nx?'أقرب مناسبة '+dd(nx.ed)+(nx.pl?' — '+esc(nx.pl):''):''}${late?` · <em>${late} فات موعدها</em>`:''}${cash?' · نقد عند الكاشير '+fm(cash):''}</small></span><b class="n">${fm(sum)}<small> ر.س</small></b></a>`}catch(e){return ''}}
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
@@ -2235,7 +2265,7 @@ function ownerTasks(){
    ${rs.length>6?`<button type="button" class="btn sm" data-follow="rc" style="width:100%;margin-top:8px">عرض الكل (${rs.length})</button>`:''}</section>`;
 }
 const dayLbl=d=>{const x=new Date(d+'T00:00');return WD[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]};
-function entryHome(){if(typeof isCustody==='function'&&isCustody())return custodyHome();if(can('daily'))return entrySummary();
+function entryHome(){if(typeof isCustody==='function'&&isCustody())return custodyHome();if(can('daily'))return entrySummary()+(typeof depHomeCard==='function'?depHomeCard():'');
   const hr=new Date().getHours(),bs=myBranches(),isCur=VM===thisMonth(),td=isCur?new Date().getDate():null;
   const dayRow=(b,d)=>A.days.find(r=>r.branch===b&&r.date===dateFromDay(d));
   const today=td&&can('daily')?bs.map(b=>{const r=dayRow(b,td);return `<button type="button" class="eh-day ${r?'ok':''}" data-slip="${esc(b)}|${td}"><span><b>فرع ${esc(b)}</b><small>${r?'✓ محفوظة'+(r.handedBy?' · سُلّم المبلغ':''):'لم تُدخل بعد'}</small></span><em>${r?'عرض':'إدخال'}</em></button>`}).join(''):'';
@@ -2507,6 +2537,8 @@ function partnerMerge(from,to){const keys=new Set();
   Object.values((typeof ARCH!=='undefined'&&ARCH.months)||{}).forEach(m=>{if(m&&m.owner===from)m.owner=to});
   A.lists.partners=L('partners').filter(x=>x!==from);return [...keys]}
 function fixPartnerDup(){try{if(!isAdmin())return;const P=L('partners');if(P.includes('مهدي')&&P.includes('مهدي حمد')){const ks=partnerMerge('مهدي','مهدي حمد');audit('دمج','القوائم','الشركاء: مهدي ← مهدي حمد');commit('تم حذف «مهدي» ونقل سجلاته إلى «مهدي حمد»',...ks)}}catch(e){console.warn(e)}}
+async function syncMembersW(){try{if(!FB_ON||!isAdmin())return;const K='roshan-mw-v2-'+((ME&&ME.username)||'');if(localStorage.getItem(K))return;
+  for(const u of USERS){if(u.uid&&u.role!=='admin')await fbSyncMember(u)}localStorage.setItem(K,'1')}catch(e){console.warn(e)}}
 function listRenameUI(k,i){
   const old=L(k)[i];const u=listUse(k,old);
   openForm({title:'تعديل عنصر',fields:[{k:'v',l:'الاسم',t:'text',req:1,w:1}],row:{v:old},hint:u?`مستخدم في ${u} سجل — التعديل يتحدث في كل السجلات تلقائياً.`:'',
@@ -3735,7 +3767,7 @@ V.summary=()=>{const D=smData(),{C,Q,cmp}=D;const t=C.tot,q=Q.tot;const nm=Strin
   const today=todayIso(),missing=D.mode==='d'&&D.anchor===today?D.brs.filter(b=>!(A.days||[]).some(r=>r.date===today&&r.branch===b)):[];
   const box=t.box,pend=(A.days||[]).filter(r=>r.recvReq&&!r.received).length;
   const pots=typeof spPot==='function'&&can('spend')?POTS.map(p=>({p,x:spPot(p[0])})):[];
-  return `<div class="smhd"><div><small>${esc(dayLblFull(todayIso()))}</small><h2>مرحباً${nm?'، '+esc(nm):''} 👋</h2></div><button class="btn sm" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>
+  return `<div class="smhd"><div><small>${esc(dayLblFull(todayIso()))}</small><h2>مرحباً${nm?'، '+esc(nm):''} 👋</h2></div><button class="btn sm" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>${typeof depHomeCard==='function'?depHomeCard():''}
   <div class="smctl"><div class="smseg" role="tablist">${BD_MODES.map(([k,l])=>`<button type="button" role="tab" aria-selected="${D.mode===k}" data-smm="${k}">${l}</button>`).join('')}</div>
    <button type="button" class="smdate" data-rgopen="sm"><svg class="i"><use href="#i-cal"/></svg><span>${esc(D.R.from===D.R.to?D.R.from:D.R.from+' - '+D.R.to)}</span><small>${esc(D.R.label)}</small></button>
    <div class="smrow"><button type="button" class="smcmp ${cmp?'on':''}" data-smc aria-pressed="${cmp}"><i></i>مقارنة</button>
@@ -4010,15 +4042,15 @@ PDF.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);
    (pnlSplit(o,R).length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'عليه ديون/سحبيات',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],pnlSplit(o,R),['الإجمالي','100%',o.net,pnlSplit(o,R).reduce((a,x)=>a+x.owe,0),pnlSplit(o,R).reduce((a,x)=>a+x.due,0)]):'')+
    '<h2 data-b>للعلم</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['منها محوّل للصناديق (محسوب مصروف)',o.boxIn],['صُرف من الصناديق (محسوب من قبل)',o.boxSpent||0],['من المصروفات: مسجّل وبانتظار التحويل',o.pendT||0],['نقد مسلّم لعهدة المستودع (تحويل)',o.whXfer||0],['سحبيات الشركاء',o.pd.draw],['مشتريات الشركاء من المحل',o.pd.buy],['صافي الربح بعد السحبيات',o.afterDraw],['فواتير شركات غير مسددة',o.unpaid]])+pfoot()}};
 
-PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows);
+PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
   const up=all.filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed)),past=all.filter(x=>x.st!=='open').sort((a,b)=>b.ed.localeCompare(a.ed));
   const wd=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:WD[t.getDay()]};const sum=a=>a.reduce((s,x)=>s+(Number(x.paid)||0),0);
-  const cols=[{h:'تاريخ المناسبة',v:r=>r.ed},{h:'اليوم',v:r=>wd(r.ed)},{h:'المكان',v:r=>r.pl||''},{h:'رقم الزبون',v:r=>r.ph||''},{h:'تاريخ الاستلام',v:r=>r.date},{h:'الفرع',v:r=>r.branch},{h:'الحساب',v:r=>diffLabel('bank:'+r.bank)},{h:'الحالة',v:r=>r.st==='done'?'تم التسليم':r.st==='ref'?'مسترجع '+fm(r.rf.a):'مفتوح'},{h:'ملاحظة',v:r=>r.n||''},{h:'الإجمالي',v:r=>r.tot?Number(r.tot):'',n:1},{h:'الباقي',v:r=>r.rem!=null?r.rem:'',n:1},{h:'العربون',v:r=>Number(r.paid)||0,n:1}];
-  const byBank={};all.forEach(x=>byBank[x.bank]=(byBank[x.bank]||0)+(Number(x.a)||0));
+  const cols=[{h:'تاريخ المناسبة',v:r=>r.ed},{h:'اليوم',v:r=>wd(r.ed)},{h:'المكان',v:r=>r.pl||''},{h:'رقم الزبون',v:r=>r.ph||''},{h:'تاريخ الاستلام',v:r=>r.date},{h:'الفرع',v:r=>r.branch},{h:'الحساب',v:r=>r.src==='cash'?'نقد':diffLabel('bank:'+r.bank)},{h:'الحالة',v:r=>r.st==='done'?'تم التسليم':r.st==='ref'?'مسترجع '+fm(r.rf.a):'مفتوح'},{h:'ملاحظة',v:r=>r.n||''},{h:'الإجمالي',v:r=>r.tot?Number(r.tot):'',n:1},{h:'الباقي',v:r=>r.rem!=null?r.rem:'',n:1},{h:'العربون',v:r=>Number(r.paid)||0,n:1}];
+  const byBank={};all.forEach(x=>{const k=x.src==='cash'?'cash':'bank:'+x.bank;byBank[k]=(byBank[k]||0)+(Number(x.paid)||0)});
   return {name:'عرابين-المناسبات-'+td,html:pdfHead('عرابين المناسبات',null,['القادمة',fm(sum(up))+' ر.س'])+pk([['بانتظار التسليم',sum(up)],['عددها',up.length],['الباقي على الزبائن',up.reduce((s,x)=>s+(x.rem||0),0)],['كل العرابين',sum(all)],['عددها',all.length]])+
    '<h2 data-b>بانتظار التسليم</h2>'+ptable(cols,up,['الإجمالي','','','','','','','','','','',sum(up)])+
    (past.length?'<h2 data-b>المسلّمة والملغية</h2>'+ptable(cols,past,['الإجمالي','','','','','','','','','','',sum(past)]):'')+
-   '<h2 data-b>حسب الحساب البنكي</h2>'+ptable([{h:'الحساب',v:r=>diffLabel('bank:'+r[0])},{h:'العرابين',v:r=>r[1],n:1}],Object.entries(byBank),['الإجمالي',sum(all)])+pfoot()}};
+   '<h2 data-b>حسب الحساب البنكي</h2>'+ptable([{h:'الحساب',v:r=>diffLabel(r[0])},{h:'العرابين',v:r=>r[1],n:1}],Object.entries(byBank),['الإجمالي',sum(all)])+pfoot()}};
 
 /* ================= التقرير المالي الشامل + التقرير الشامل للمستودع =================
    One data builder each; the screen and the PDF render the same numbers. */
@@ -4283,9 +4315,9 @@ async function fbCreateMember(un,pw,role,active){
 }
 /* what each account may write in Firestore (checked by the security rules): only the data its job needs */
 function memberW(u){if(u.role==='admin')return ['*'];const w=new Set(['audit']);const pm=u.perms||[],q=u.pp||{};
-  if(u.role==='partner'){w.add('auditS');if(q.spend>=2||q.boxes>=2){w.add('spend');w.add('spendS')}if(q.recv>=2)w.add('days')}
-  else if(u.role==='wh'){w.add('spend');if(pm.includes('daily'))w.add('days')}
-  else{w.add('days');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
+  if(u.role==='partner'){w.add('auditS');if(q.spend>=2||q.boxes>=2){w.add('spend');w.add('spendS')}if(q.recv>=2){w.add('days');w.add('deps')}}
+  else if(u.role==='wh'){w.add('spend');if(pm.includes('daily')){w.add('days');w.add('deps')}}
+  else{w.add('days');w.add('deps');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
   return [...w].sort()}
 const memberDoc=u=>({username:u.username.toLowerCase(),role:u.role,active:u.active!==false,w:memberW(u)});
 async function fbSyncMember(u){if(u.uid)await DB.doc('members/'+u.uid).set(memberDoc(u))}
@@ -4862,7 +4894,7 @@ function alertsList(){
   {const td=todayIso();(A.staff||[]).filter(s=>stStatus(s)==='leave'&&s.returnDate&&s.returnDate<td).forEach(s=>out.push({bad:true,t:'تجاوز تاريخ المباشرة — '+s.name,s:'كان المفروض يباشر '+s.returnDate+' — حدّث حالته',h:'staff'}));(A.staff||[]).filter(s=>stStatus(s)==='leave'&&s.returnDate===td).forEach(s=>out.push({bad:false,t:'يباشر اليوم — '+s.name,s:'بعد إجازة من '+s.leaveStart,h:'staff'}))}
   /* event-deposit reminders: today's and tomorrow's events */
   {const td=todayIso(),tm=(()=>{const d=new Date(td+'T00:00');d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),bs=myBranches();
-   A.days.filter(r=>bs.includes(r.branch)&&r.bankT).flatMap(depRows).filter(x=>x.st==='open'&&(x.ed===td||x.ed===tm)).sort((a,b)=>a.ed.localeCompare(b.ed)).forEach(x=>out.unshift({bad:x.ed===td,t:(x.ed===td?'🎉 اليوم مناسبة — ':'🎉 بكرة مناسبة — ')+'عربون '+fm(x.a)+' ر.س'+(x.rem?' · الباقي '+fm(x.rem):''),s:`مستلم بتاريخ ${x.date} · فرع ${x.branch} · الزبون ${x.ph}${x.pl?' · '+x.pl:''}${x.n?' · '+x.n:''}`,h:'deposits'}))}
+   depAll(bs).filter(x=>x.st==='open'&&(x.ed===td||x.ed===tm)).sort((a,b)=>a.ed.localeCompare(b.ed)).forEach(x=>out.unshift({bad:x.ed===td,t:(x.ed===td?'🎉 اليوم مناسبة — ':'🎉 بكرة مناسبة — ')+'عربون '+(x.src==='cash'?'نقدي ':'')+fm(x.paid)+' ر.س'+(x.rem?' · الباقي '+fm(x.rem):''),s:`مستلم بتاريخ ${x.date} · فرع ${x.branch} · الزبون ${x.ph}${x.pl?' · '+x.pl:''}${x.n?' · '+x.n:''}`,h:'deposits'}))}
   {const rt=A.days.filter(r=>r.returnedAt&&myBranches().includes(r.branch)&&!isAdmin()&&!canConfirmRecv(String(r.date).slice(0,7)));if(rt.length)out.push({bad:true,t:'يوميات مرجعة للتعديل',s:rt.map(r=>`${r.branch} ${String(r.date).slice(8)}${r.returnNote?' ('+r.returnNote+')':''}`).join('، '),h:'daily'})}
   {const rq=A.days.filter(r=>r.recvReq&&ME&&r.by===ME.username&&!r.received);if(rq.length)out.push({bad:true,t:'طلبات استلام تنتظر موافقتك',s:rq.map(r=>`${r.branch} ${String(r.date).slice(8)}: ${fm(r.recvReq.amt)} لـ ${nameOf(r.recvReq.by)}`).join('، '),h:'mywallet'})}
   {const ls=lateSalaries();if(ls.length)out.push({bad:true,t:'رواتب متأخرة',s:`${ls.length} موظف تجاوز يوم استحقاقه · ${fm(ls.reduce((a,p)=>a+p.left,0))} ر.س`,h:'payroll'});const ms=missingStaffPay();if(ms.length&&VM<=thisMonth()&&S.payroll.length===0)out.push({bad:false,t:'رواتب '+mName()+' ما انضافت',s:`${ms.length} موظف في قاعدة الموظفين`,h:'payroll'})}
@@ -5037,7 +5069,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({fixPartnerDup,depFind,depRows,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 /* number fields: iPhone's Arabic keyboard types «٫» or «,» and Arabic digits, which a type=number field silently drops.
    Every number field becomes a decimal text field that turns those into «.» and 0-9 as you type. */
 (function(){
