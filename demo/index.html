@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.95"><meta name="roshan-built" content="2026-12-07 18:45">
+<head><meta name="roshan-ver" content="1.0.96"><meta name="roshan-built" content="2026-12-07 18:56">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2040,8 +2040,8 @@ let DCI=null;function depIdx(){if(DCI)return DCI;const m={};const r2=v=>Math.rou
     if(cp){if(x.done)add(x.branch,x.done.date,'cash',cp,'🎉 عربون '+no);else if(x.rf)add(x.branch,x.rf.date,'cash',Math.max(0,cp-(Number(x.rf.a)||0)),'🎉 رسوم إلغاء '+no)}
     let back=x.rf?Math.max(0,(Number(x.rf.a)||0)-cp):0;
     acc.forEach(([k,v])=>{add(x.branch,x.date,k,v,'🎉 عربون '+no);if(back>0){const t=Math.min(back,v);back-=t;add(x.branch,x.rf.date,k,-t,'↩ استرجاع عربون '+no)}});
-    if(x.done&&x.done.m&&x.done.m!=='pos')add(x.branch,x.done.date,x.done.m,Number(x.done.a)||0,'🎉 باقي مناسبة '+no)});
-  (A.days||[]).forEach(r=>{if(r.bankT)Object.values(r.bankT).forEach(rs=>(rs||[]).forEach(x=>{if(x.k==='dep'&&x.done&&x.done.m&&x.done.m!=='pos')add(r.branch,x.done.date,x.done.m,Number(x.done.a)||0,'🎉 باقي مناسبة')}))});
+    if(x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,v])=>add(x.branch,x.done.date,k,v,'🎉 باقي مناسبة '+no))});
+  (A.days||[]).forEach(r=>{if(r.bankT)Object.values(r.bankT).forEach(rs=>(rs||[]).forEach(x=>{if(x.k==='dep'&&x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,v])=>add(r.branch,x.done.date,k,v,'🎉 باقي مناسبة'))}))});
   DCI=m;setTimeout(()=>{DCI=null},0);return m}
 {const _adj0=adjRow;adjRow=function(r){const o=_adj0(r);if(!r||r.__dep||!r.branch||!r.date)return o;const v=depIdx()[r.branch+'|'+r.date];if(!v)return o;
   const z=o===r?{...r,bank:{...(r.bank||{})}}:{...o,bank:{...(o.bank||{})}};const R=x=>Math.round(x*100)/100;
@@ -2066,8 +2066,11 @@ function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=my
 const depCashForm=depForm;
 function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';const br=CS?x.branch:f.r.branch;
   openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>${CS&&depCashPart(x)?`💵 العربون النقدي (${fm(depCashPart(x))}) ينضاف لنقد يومية يوم التسديد.<br>`:''}الباقي ينضاف مباشرة ليومية <b>فرع ${esc(br)}</b> في تاريخ التسديد بالطريقة اللي تختارها.`,
-    row:{a:rem,m:'cash',date:todayIso()},fields:[{k:'a',l:'المبلغ الباقي المستلم',t:'num'},{k:'m',l:'طريقة تسديد الباقي',t:'seg',w:1,o:()=>DEP_M()},{k:'date',l:'تاريخ التسديد',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{x.done={a:Number(o.a)||0,m:o.m||'cash',date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+viaLbl(o.m):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
+    row:{a:rem,m:'cash',date:todayIso()},fields:[{k:'m',l:'طريقة تسديد الباقي',t:'seg',w:1,o:()=>[...DEP_M(),['split','✂️ مقسّم']]},{k:'a',l:'المبلغ الباقي المستلم',t:'num',show:o=>o.m!=='split'},
+      ...DEP_VIA().map(([k,l])=>({k:'p_'+k,l:'الباقي — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.m==='split'})),{k:'date',l:'تاريخ التسديد',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
+    onSave:o=>{const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.m==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
+      if(o.m==='split'){const ks=Object.keys(sp);if(ks.length<=1){o.m=ks[0]||'cash';o.a=sp[ks[0]]||0}else o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}
+      x.done={a:Number(o.a)||0,m:o.m||'cash',split:o.m==='split'?sp:null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};audit('تسليم','العرابين','مناسبة '+(x.no?'#'+x.no:'')+' · عربون '+fm(paid)+(o.a?' · الباقي '+fm(o.a)+' '+(o.m==='split'?viaTxt({via:'split',split:sp}):viaLbl(o.m)):'')+' · '+(x.ph||''));commit('تم تسديد المناسبة ✓',CS?'deps':'days')}})}
 function depRefForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {r,b,x}=f;const paid=Number(x.a0??x.a)||0;
   if(f.cash){const via=x.via||'cash';return openForm({title:'إلغاء المناسبة واسترجاع العربون'+(x.no?' #'+x.no:''),hint:via==='split'?`عربون <b class="n">${fm(paid)}</b> ر.س مقسّم: ${esc(viaTxt(x))}.<br>الاسترجاع يطلع من النقد أول، والباقي ينخصم من الحسابات في يوم الاسترجاع.`:via==='cash'?`عربون نقدي <b class="n">${fm(paid)}</b> ر.س — فرع ${esc(x.branch)}.<br>العربون ما دخل الإيراد، فالاسترجاع ما يغيّر شي. لو احتفظت بجزء (رسوم إلغاء) ينضاف هالجزء لنقد يوم الاسترجاع.`:`عربون <b class="n">${fm(paid)}</b> ر.س وصل على ${esc(viaLbl(via))} بتاريخ ${esc(x.date)}.<br>المبلغ المسترجع ينخصم من نفس الحساب في يوم الاسترجاع. لو احتفظت بجزء (رسوم إلغاء) اكتب المسترجع فقط.`,
     row:{a:paid,date:todayIso()},fields:[{k:'a',l:'المبلغ المسترجع للزبون',t:'num',req:1,valid:v=>v>=0&&v<=paid+0.001?'':'المسترجع لازم يكون بين 0 و '+fm(paid)},{k:'date',l:'تاريخ الاسترجاع',t:'date',req:1},{k:'n',l:'سبب الإلغاء / ملاحظة',t:'text',w:1}],
@@ -2159,7 +2162,7 @@ V.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
     const tag=x.st==='done'?'✓ تم التسليم':x.st==='ref'?'↩ ملغي ومسترجع':days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'فات موعدها — ما تسلّم';
     const cls=x.st!=='open'?'done '+x.st:days===0?'today':days===1?'soon':days<0?'late':'';
     const money=`<div class="depm"><span>العربون<b class="n">${fm(x.paid)}</b></span>${x.tot?`<span>الإجمالي<b class="n">${fm(x.tot)}</b></span><span class="${x.st==='open'&&x.rem?'rem':''}">الباقي<b class="n">${fm(x.st==='done'?Math.max(0,(x.rem||0)-(Number(x.done.a)||0)):x.rem)}</b></span>`:''}${x.rf?`<span class="rf">المسترجع<b class="n">${fm(x.rf.a)}</b></span>`:''}</div>`;
-    const stl=x.done?`<small class="deps2">✓ سُلّم ${esc(wd(x.done.date))}${x.done.a?' · استلمنا الباقي '+fm(x.done.a)+' ر.س'+(x.done.m?' ('+esc(viaLbl(x.done.m))+')':''):''}${x.done.by?' · '+esc(nameOf(x.done.by)):''}${x.done.n?' · '+esc(x.done.n):''}</small>`:x.rf?`<small class="deps2">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(x.rf.date)}${x.rf.by?' · '+esc(nameOf(x.rf.by)):''}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:'';
+    const stl=x.done?`<small class="deps2">✓ سُلّم ${esc(wd(x.done.date))}${x.done.a?' · استلمنا الباقي '+fm(x.done.a)+' ر.س'+(x.done.m?' ('+esc(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}))+')':''):''}${x.done.by?' · '+esc(nameOf(x.done.by)):''}${x.done.n?' · '+esc(x.done.n):''}</small>`:x.rf?`<small class="deps2">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(x.rf.date)}${x.rf.by?' · '+esc(nameOf(x.rf.by)):''}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:'';
     const acts=x.st==='open'?`<div class="depa"><button type="button" class="btn sm pri" data-depdone="${esc(x.key)}">✓ ${x.rem?'تسديد الباقي والتسليم':'تم التسليم'}</button>${x.via&&(adm||x.by===ME.username)?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>`:''}${adm?`<button type="button" class="btn sm" data-depref="${esc(x.key)}">↩ إلغاء واسترجاع</button>`:''}</div>`:adm?`<div class="depa"><button type="button" class="btn sm" data-depundo="${esc(x.key)}">تراجع</button></div>`:'';
     return `<div class="depc ${cls}"><div class="deph"><b>🎉 ${esc(wd(x.ed))}</b><em>${tag}</em></div>${money}
      <div class="depb"><span>📍 ${esc(x.pl||'—')}</span><span>📞 <a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph||'—')}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</span>
