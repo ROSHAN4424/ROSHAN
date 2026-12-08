@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.103"><meta name="roshan-built" content="2026-12-08 21:35">
+<head><meta name="roshan-ver" content="1.0.104"><meta name="roshan-built" content="2026-12-08 21:40">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3091,9 +3091,10 @@ V.mywallet=()=>{if(isCustody())return custodyWallet();const w=myWalletData();con
    ${(()=>{const L=myWalletSpends();return L.length?`<div class="card"><header><h3>صرف من العهدة</h3><small>${fm(L.reduce((a,x)=>a+x.a,0))} ر.س</small></header><div class="wdays">${L.map(x=>`<div><span>${esc(x.n||WSP_L[x.k]||'')}<small> — ${esc(WSP_L[x.k]||'')} · ${esc(dl(String(x.at).slice(0,10)))} · من يومية ${esc(x.branch)} ${esc(String(x.date).slice(8))}</small></span><b class="n">${fm(x.a)}</b></div>`).join('')}</div></div>`:''})()}
    <div class="card"><header><h3>النقد اللي عندي</h3><small>${fm(w.tot)} ر.س</small></header><div class="wdays">${w.held.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}${r.received?'<small> — باقي من التسليم</small>':''}</span><b class="n">${fm(heldAmt(r))}</b></div>`).join('')||'<div class="empty">ما عندك نقد ✓</div>'}</div></div>
    <div class="card"><header><h3>اللي سلّمته</h3><small>${fm(w.gave)} ر.س</small></header><div class="wdays">${w.done.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — استلمه ${esc(nameOf(r.receivedBy||''))}</small></span><b class="n">${fm(r.recvAmt!=null?r.recvAmt:dayRem(r))}</b></div>`).join('')||'<div class="empty">ما سلّمت شي هالشهر</div>'}</div></div>`};
-PDF.mywallet=()=>{const w=myWalletData();const rows=[...w.held.map(r=>({d:r.date,b:r.branch,s:r.recvReq?'طلب استلام مرسل':'عندي',a:dayRem(r),who:''})),...w.done.map(r=>({d:r.date,b:r.branch,s:'سلّمته',a:r.recvAmt!=null?+r.recvAmt:dayRem(r),who:nameOf(r.receivedBy||'')}))].sort((a,b)=>String(a.d).localeCompare(b.d));
-  return {name:'محفظة-'+ME.username,html:pdfHead('محفظة '+(ME.name||ME.username),null,['عندي الحين',fm(w.tot)+' ر.س'])+pk([['النقد اللي عندي',w.tot],['سلّمته هالشهر',w.gave],['طلبات تنتظر الموافقة',w.req.length]])+
-   ptable([{h:'التاريخ',v:r=>r.d},{h:'الفرع',v:r=>r.b},{h:'الحالة',v:r=>r.s},{h:'المستلِم',v:r=>r.who},{h:'المبلغ',v:r=>r.a,n:1}],rows)+'<div class="sg" data-b><div>الموظف: '+esc(ME.name||'')+'</div><div>المسؤول</div></div>'+pfoot()}};
+PDF.mywallet=()=>{const w=myWalletData();const SP=myWalletSpends();const rows=[...w.held.map(r=>({d:r.date,b:r.branch,s:r.recvReq?'طلب استلام مرسل':'عندي',a:dayRem(r),who:''})),...w.done.map(r=>({d:r.date,b:r.branch,s:'سلّمته',a:r.recvAmt!=null?+r.recvAmt:dayRem(r),who:nameOf(r.receivedBy||'')}))].sort((a,b)=>String(a.d).localeCompare(b.d));
+  return {name:'محفظة-'+ME.username,html:pdfHead('محفظة '+(ME.name||ME.username),null,['عندي الحين',fm(w.tot)+' ر.س'])+pk([['النقد اللي عندي',w.tot],['سلّمته هالشهر',w.gave],['صرف من العهدة',SP.reduce((a,x)=>a+(Number(x.a)||0),0)],['طلبات تنتظر الموافقة',w.req.length]])+
+   '<h2 data-b>تسليم النقد</h2>'+ptable([{h:'التاريخ',v:r=>r.d},{h:'الفرع',v:r=>r.b},{h:'الحالة',v:r=>r.s},{h:'المستلِم',v:r=>r.who},{h:'المبلغ',v:r=>r.a,n:1}],rows,['الإجمالي','','','',rows.reduce((a,r)=>a+(Number(r.a)||0),0)])+
+   (SP.length?'<h2 data-b>صرف من العهدة</h2>'+ptable([{h:'وقت الصرف',v:x=>String(x.at||'').slice(0,10)},{h:'من يومية',v:x=>x.branch+' '+x.date},{h:'النوع',v:x=>WSP_L[x.k]||x.k||''},{h:'البيان',v:x=>x.n||''},{h:'المبلغ',v:x=>Number(x.a)||0,n:1}],SP,['الإجمالي','','','',SP.reduce((a,x)=>a+(Number(x.a)||0),0)]):'')+'<div class="sg" data-b><div>الموظف: '+esc(ME.name||'')+'</div><div>المسؤول</div></div>'+pfoot()}};
 
 /* ===== إجمالي كل الفروع: كل طريقة دفع — إيرادها من كل فرع ووين صُرف ===== */
 function allData(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRCF();const N=x=>Number(x)||0;const all=W.reduce((a,[,w])=>a+w.all,0);
