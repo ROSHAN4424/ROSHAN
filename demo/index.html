@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.102"><meta name="roshan-built" content="2026-12-07 20:16">
+<head><meta name="roshan-ver" content="1.0.103"><meta name="roshan-built" content="2026-12-08 21:35">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -3438,7 +3438,8 @@ const spPots=()=>canSpendAll()?POTS:POTS.filter(p=>p[0]==='wh');
 /* moves of one pot (manual ones + daily-slip warehouse cash for wh) */
 const spDaysR=()=>(A.days||[]).filter(d=>inRG(d.date));
 /* cash a branch slip hands to the warehouse is a transfer (custody), not an expense — except what the cashier paid for the warehouse himself from his wallet (late) */
-const whLate=d=>(Array.isArray(d.exps)?d.exps:[]).filter(x=>x.late&&x.c==='wh').reduce((a,x)=>a+(Number(x.a)||0),0);
+/* every «للمستودع» amount — in the slip or spent later from the cashier's custody — is cash handed to the warehouse card */
+const whLate=d=>0;
 const whXfer=d=>Math.max(0,Math.round(((Number(d.wh)||0)-whLate(d))*100)/100);
 /* a payment recorded for the books but not transferred yet (pend): counts in profit / salary / company dues, but the money is still in the card until «تم التحويل» */
 const isPend=r=>!!(r&&r.dir==='out'&&r.pend);
