@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.114"><meta name="roshan-built" content="2026-12-10 21:38">
+<head><meta name="roshan-ver" content="1.0.115"><meta name="roshan-built" content="2026-12-10 21:52">
 <meta charset="utf-8">
+<script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
+document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
 <title>ROSHAN</title>
@@ -2787,6 +2789,7 @@ function brandLogoUrl(){const b=brandOf((A&&A.biz&&A.biz.brand)||(()=>{try{retur
 function tintLogo(color,cb){if(BLOGO[color])return cb(BLOGO[color]);if(BLOGO_BUSY)return;let src;try{src=WM_P}catch(e){return}if(!src||src.startsWith('__'))return;BLOGO_BUSY=1;
   const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);BLOGO[color]=c.toDataURL('image/png');cb(BLOGO[color])}catch(e){}BLOGO_BUSY=0};im.onerror=()=>{BLOGO_BUSY=0};im.src=src}
 function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){try{k=localStorage.getItem('roshan-brand')}catch(e){}}}k=k||'roshan';
+  if(typeof ME!=='undefined'&&ME){const e0=document.getElementById('brandEarly');if(e0)e0.remove()}
   let el=document.getElementById('brandCss');if(!el){el=document.createElement('style');el.id='brandCss';document.head.append(el)}const b=brandOf(k);
   const css=()=>brandCss(b)+(b.p&&BLOGO[b.p]?`img.ahl{content:url("${BLOGO[b.p]}")}[data-theme=dark] img.ahl{content:normal}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) img.ahl{content:normal}}`:'');
   const tag=k+(b.p&&BLOGO[b.p]?'+l':'');if(el.dataset.k!==tag){el.dataset.k=tag;el.textContent=css()}
