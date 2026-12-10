@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="8695b5c295"><meta name="roshan-ver" content="1.0.106"><meta name="roshan-built" content="2026-12-10 17:45"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="282277701c"><meta name="roshan-ver" content="1.0.107"><meta name="roshan-built" content="2026-12-10 17:47"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2768,10 +2768,19 @@ const brandOf=k=>BRANDS.find(b=>b.k===k)||BRANDS[0];
 function brandCss(b){if(!b||!b.p)return '';const ld=a=>`light-dark(${a[0]},${a[1]})`;
   return `:root{--p:${b.p};--pd:${b.pd};--c1:${b.p};--gold:${b.g};--bg:${ld(b.bg)};--card:${ld(b.card)};--line:${ld(b.line)};--soft:${ld(b.soft)};--pl:${ld(b.pl)};--soft2:${ld(b.soft)}}
   .wcard.w0{background:linear-gradient(135deg,${b.h[0]},${b.h[1]} 60%,${b.h[2]})}.wcard.wall{background:linear-gradient(135deg,${b.pd} 0%,${b.p} 60%,${b.g} 150%)}
-  #login{background:radial-gradient(circle at 50% -10%,${b.h[2]} 0,${b.pd} 55%,#0b0a14 100%)}`}
+  #login,#intro{background:radial-gradient(circle at 50% -10%,${b.h[2]} 0,${b.pd} 55%,#0b0a14 100%)}
+  .smhero{background:radial-gradient(120% 120% at 100% 0,${b.h[2]} 0,${b.h[1]} 45%,${b.h[0]} 100%);box-shadow:0 14px 30px ${b.p}40}
+  .ivadd,.es-today:not(.wait),.cha.pri{background:linear-gradient(135deg,${b.h[0]},${b.h[1]} 60%,${b.h[2]})}.rvsum{background:linear-gradient(135deg,${b.h[0]},${b.h[1]})}.es-go{color:${b.p}}`}
+/* the ROSHAN wordmark, recoloured to the identity (light screens and reports) */
+const BLOGO={};let BLOGO_BUSY=0;
+function brandLogoUrl(){const b=brandOf((A&&A.biz&&A.biz.brand)||(()=>{try{return localStorage.getItem('roshan-brand')}catch(e){return null}})()||'roshan');return b.p&&BLOGO[b.p]||null}
+function tintLogo(color,cb){if(BLOGO[color])return cb(BLOGO[color]);if(BLOGO_BUSY)return;let src;try{src=WM_P}catch(e){return}if(!src||src.startsWith('__'))return;BLOGO_BUSY=1;
+  const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);BLOGO[color]=c.toDataURL('image/png');cb(BLOGO[color])}catch(e){}BLOGO_BUSY=0};im.onerror=()=>{BLOGO_BUSY=0};im.src=src}
 function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){try{k=localStorage.getItem('roshan-brand')}catch(e){}}}k=k||'roshan';
-  let el=document.getElementById('brandCss');if(!el){el=document.createElement('style');el.id='brandCss';document.head.append(el)}
-  if(el.dataset.k===k)return;el.dataset.k=k;const b=brandOf(k);el.textContent=brandCss(b);
+  let el=document.getElementById('brandCss');if(!el){el=document.createElement('style');el.id='brandCss';document.head.append(el)}const b=brandOf(k);
+  const css=()=>brandCss(b)+(b.p&&BLOGO[b.p]?`img.ahl{content:url("${BLOGO[b.p]}")}[data-theme=dark] img.ahl{content:normal}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) img.ahl{content:normal}}`:'');
+  const tag=k+(b.p&&BLOGO[b.p]?'+l':'');if(el.dataset.k!==tag){el.dataset.k=tag;el.textContent=css()}
+  if(b.p&&!BLOGO[b.p])tintLogo(b.p,()=>{el.dataset.k=k+'+l';el.textContent=css()});
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.pd||'#48089a';try{localStorage.setItem('roshan-brand',k)}catch(e){}}
 function brandPane(){const cur=(A.biz&&A.biz.brand)||'roshan';
   return `<div class="card"><header><h3>🎨 هوية البرنامج</h3><small>تتطبق على كل المستخدمين</small></header><div class="bd"><p class="hint" style="margin:0 0 12px">اختر ألوان البرنامج. التغيير يوصل لكل الموظفين والشركاء، في الوضع الفاتح والداكن.</p>
@@ -2843,7 +2852,7 @@ function pdfHead(title,sub,right){
   const en=PDF_EN[title]||PDF_EN[Object.keys(PDF_EN).find(k=>title.startsWith(k))]||'STATEMENT';
   const no='RSH-'+VM.replace('-','')+'-'+String(Math.abs([...title].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%900+100);
   const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
-  return `<div class="ih" data-b><div class="ilogo"><img src="${WM_P}" alt="ROSHAN"></div><div class="ittl"><div class="en">${esc(en)}</div><div class="ar">${esc(title)}</div></div></div>
+  return `<div class="ih" data-b><div class="ilogo"><img src="${(typeof brandLogoUrl==='function'&&brandLogoUrl())||WM_P}" alt="ROSHAN"></div><div class="ittl"><div class="en">${esc(en)}</div><div class="ar">${esc(title)}</div></div></div>
   <div class="ib" data-b><div class="ifrom"><b>${esc(S.shop||'حلويات روشان')}</b><div>${(S.biz||A.biz||{}).vat?'الرقم الضريبي: '+esc((S.biz||A.biz).vat):'برنامج حسابات روشان'}${(A.biz||{}).cr?' · س.ت '+esc(A.biz.cr):''}</div><div>${esc(sub||'الفترة: '+mName())}</div></div>
    ${right?`<div class="ibal"><small>${esc(right[0])}</small><b>${esc(right[1])}</b></div>`:''}</div>
   <div class="im" data-b><div class="imt"><span>رقم المستند</span><b dir="ltr">${no}</b></div><div class="imt"><span>الفترة</span><b>${esc(mName())}</b></div><div class="imt"><span>تاريخ الإصدار</span><b dir="ltr">${dd}</b></div><div class="imt"><span>المسؤول عن الشهر</span><b>${esc(monthOwner()||'—')}</b></div><div class="imt"><span>أعدّه</span><b>${esc(ME?ME.name:'')}</b></div></div>`}
