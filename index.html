@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="c9fc31f656"><meta name="roshan-ver" content="1.0.104"><meta name="roshan-built" content="2026-12-08 21:40"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="37726c4e1f"><meta name="roshan-ver" content="1.0.105"><meta name="roshan-built" content="2026-12-10 17:41"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -746,6 +746,9 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .dphide{display:none!important}.dpw label small{color:var(--mute);font-weight:500}.dpc{display:flex;flex-wrap:wrap;gap:8px}.dpc button{flex:1 1 30%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:700 14px var(--ff);color:var(--ink);cursor:pointer}.dpc button[aria-pressed=true]{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,var(--card));color:var(--p)}
 .dprs{display:grid;gap:8px;margin-top:10px}.dpr{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.dpr span{min-width:86px;font-weight:700;font-size:14px}.dpr input{flex:1;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;font:700 16px var(--ff)!important;text-align:left}.dpr i{font-style:normal;color:var(--mute);font-size:12px}.dpt{margin-top:6px;font-size:13.5px;color:var(--p);font-weight:600}
 .evwarn ul{margin:10px 0 0;padding-inline-start:18px;display:grid;gap:10px;font-size:14px;line-height:1.8}.evwarn p{margin:0;font-size:14.5px}.evwarn header h3{color:#b7791f}
+.brg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.brc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-family:var(--ff);cursor:pointer;text-align:start;position:relative}
+.brc[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}.brs{width:100%;height:64px;border-radius:12px;position:relative;margin-bottom:4px}.brs i{position:absolute;inset-inline-end:10px;bottom:10px;width:18px;height:18px;border-radius:50%;border:2px solid #fff}
+.brc b{font-size:14px}.brc small{color:var(--mute);font-size:11.5px}.brc em{position:absolute;top:16px;inset-inline-start:16px;font-style:normal;font-size:11px;font-weight:700;background:#fff;color:#111;border-radius:999px;padding:2px 8px}
 .pfnote{font-size:12.5px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
 .rgbar{display:flex;gap:6px;margin:0 0 12px}.rgchip{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:600 14px var(--ff);color:var(--ink);cursor:pointer;text-align:start}
 .rgchip .i{color:var(--p)}.rgchip span{flex:1}.rgchip em{font-style:normal;color:var(--mute);font-size:12px}.rgclr{width:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--mute);cursor:pointer;font-size:15px}
@@ -2493,7 +2496,7 @@ const LM={
 const ROLE=u=>u.role==='admin'?'مدير (أدمن)':u.role==='wh'?'أمين مستودع':u.role==='partner'?'شريك':'كاشير';
 const ROLE_PRESET={wh:['spend'],entry:['daily']};
 const CATS=[
- ['org','المنشأة','i-set'],['branches','الفروع والحسابات','i-br',['salesBranches','branches','paySources','bankAccounts']],
+ ['org','المنشأة','i-set'],['brand','هوية البرنامج','i-rp'],['branches','الفروع والحسابات','i-br',['salesBranches','branches','paySources','bankAccounts']],
  ['exp','المصروفات والمستودع','i-wh',['expenseItems','warehouseItems','otherNotes']],['emp','الموظفون والشركاء','i-pr',['employees','jobTitles','nationalities','partners']],
  ['debt','الديون والصناديق والتصاريح','i-doc',['creditorTypes','fundReasons','permitTypes']],['users','المستخدمون والصلاحيات','i-pr'],['audit','سجل التعديلات','i-arch'],['backup','النسخ والتصدير','i-dl'],['security','الأمان','i-key']];
 function listUse(k,val){let n=0;for(const [key,f] of LM[k].use){for(const r of (A[key]||[])){
@@ -2563,6 +2566,7 @@ V.setup=()=>{
   const t=CATS.some(c=>c[0]===tabState.set)?tabState.set:'org';const cat=CATS.find(c=>c[0]===t);
   let body='';
   if(cat[3])body=t==='emp'?empSettings():t==='exp'?expSettings():`<div class="lgrid">${cat[3].map(listCard).join('')}</div>`;
+  if(t==='brand')body=isAdmin()?brandPane():'<div class="card"><div class="bd">هوية البرنامج يغيّرها المدير فقط.</div></div>';
   if(t==='org')body=`<div class="card"><header><h3>بيانات المنشأة</h3></header><div class="bd sform">
      <div class="fl"><label for="shop">اسم المنشأة</label><input id="shop" value="${esc(A.shop)}"></div>
      <div class="fl"><label for="bzLegal">اسم المكلف (كما في شهادة الضريبة)</label><input id="bzLegal" value="${esc((A.biz||{}).legal||'')}"></div>
@@ -2748,6 +2752,34 @@ document.addEventListener('change',e=>{if(e.target.id!=='impMerge')return;if(!is
       IMPORTED=-1;importBackup(d);ensureFunds();ensureLists();audit('إضافة','النسخ الاحتياطي','دمج ملف: '+IMPORTED+' سجل');commit('تمت إضافة '+IMPORTED+' سجل بدون حذف أي شي ✓',...DATA_KEYS);e.target.value='';return}
     try{if(!d||(!d.staff&&!d.permits&&!d.biz&&!d.companies&&!d.fixedExp))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length,nc=(d.companies||[]).length,nf=(d.fixedExp||[]).length;
     if(nc+nf){if(!confirm(`الملف فيه ${nc} شركة و${nf} مصروف ثابت${n||m?` و${n} موظف و${m} تصريح`:''}. أضيفها؟ (ما ينمسح شي)`))return}else if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast(x&&x.message?'تعذّر الاستيراد: '+x.message:'الملف ما فيه موظفين ولا تصاريح ولا بيانات منشأة',5000)}e.target.value=''};rd.readAsText(f,'utf-8')},true);
+
+/* ===== هوية البرنامج: the admin picks the colours for everyone (saved with the business settings) ===== */
+const BRANDS=[
+ {k:'roshan',n:'روشان الأصلية',d:'البنفسجي الأساسي'},
+ {k:'violet',n:'بنفسجي ذهبي',d:'عصري بلمسة ذهبية',p:'#4F46E5',pd:'#3730A3',g:'#F59E0B',bg:['#F8FAFC','#0B1026'],card:['#ffffff','#141A36'],line:['#E5E7EF','#262E52'],soft:['#EEF0FD','#1C2346'],pl:['#EEF0FD','#22285A'],h:['#3730A3','#4F46E5','#7C73F0']},
+ {k:'navy',n:'كحلي ذهبي',d:'فخم ورسمي',p:'#284B70',pd:'#142B4A',g:'#C5A15B',bg:['#F5F7FA','#101923'],card:['#ffffff','#182533'],line:['#E3E8EF','#223244'],soft:['#EEF2F7','#1C2B3B'],pl:['#E8EEF6','#223244'],h:['#142B4A','#284B70','#3D6A96']},
+ {k:'blue',n:'أزرق عصري',d:'أزرق وتركوازي',p:'#0B63CE',pd:'#084C9E',g:'#14B8A6',bg:['#F5F8FC','#0A1424'],card:['#ffffff','#111E33'],line:['#E3EAF3','#1E2E48'],soft:['#EAF2FC','#16253D'],pl:['#E6F0FC','#17305A'],h:['#084C9E','#0B63CE','#3B8BEB']},
+ {k:'royal',n:'أزرق ملكي',d:'أزرق ساطع',p:'#2D5BFF',pd:'#1E40C8',g:'#FFB547',bg:['#F4F6FD','#0C1226'],card:['#ffffff','#141C38'],line:['#E3E8F7','#232D52'],soft:['#EBF0FF','#1A2347'],pl:['#E8EEFF','#1E2C66'],h:['#1E40C8','#2D5BFF','#6A8CFF']},
+ {k:'teal',n:'تركوازي كحلي',d:'هادئ ومريح',p:'#1F9E92',pd:'#2A3342',g:'#5FD0C4',bg:['#F3F8F8','#0E1517'],card:['#ffffff','#162024'],line:['#E0ECEC','#22323A'],soft:['#E6F4F3','#1A2A2E'],pl:['#E3F4F2','#183A3A'],h:['#2A3342','#1F6F6A','#1F9E92']},
+ {k:'green',n:'أخضر طبيعي',d:'أخضر زيتوني',p:'#3F7D5C',pd:'#2C5A42',g:'#C9A86A',bg:['#F4F7F5','#0E1712'],card:['#ffffff','#15211A'],line:['#E1EAE4','#223428'],soft:['#E9F2EC','#1A2A20'],pl:['#E6F1EA','#1F3A2A'],h:['#2C5A42','#3F7D5C','#6AA584']},
+ {k:'maroon',n:'عنّابي ذهبي',d:'فاخر ودافئ',p:'#7A2232',pd:'#5A1622',g:'#C5A15B',bg:['#FAF6F5','#170D10'],card:['#ffffff','#221418'],line:['#EFE3E3','#3A2228'],soft:['#F6EBEC','#2A181C'],pl:['#F5E6E8','#3A1A21'],h:['#5A1622','#7A2232','#A84455']},
+ {k:'bronze',n:'برونزي',d:'برتقالي دافئ',p:'#D9682A',pd:'#A84E1C',g:'#F0A35E',bg:['#FAF6F2','#17110D'],card:['#ffffff','#211812'],line:['#EFE4DA','#33261C'],soft:['#FBEFE5','#2A1E16'],pl:['#FCEBDD','#3A2414'],h:['#7A3A14','#D9682A','#F0A35E']}];
+const brandOf=k=>BRANDS.find(b=>b.k===k)||BRANDS[0];
+function brandCss(b){if(!b||!b.p)return '';const ld=a=>`light-dark(${a[0]},${a[1]})`;
+  return `:root{--p:${b.p};--pd:${b.pd};--c1:${b.p};--gold:${b.g};--bg:${ld(b.bg)};--card:${ld(b.card)};--line:${ld(b.line)};--soft:${ld(b.soft)};--pl:${ld(b.pl)};--soft2:${ld(b.soft)}}
+  .wcard.w0{background:linear-gradient(135deg,${b.h[0]},${b.h[1]} 60%,${b.h[2]})}.wcard.wall{background:linear-gradient(135deg,${b.pd} 0%,${b.p} 60%,${b.g} 150%)}
+  #login{background:radial-gradient(circle at 50% -10%,${b.h[2]} 0,${b.pd} 55%,#0b0a14 100%)}`}
+function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){try{k=localStorage.getItem('roshan-brand')}catch(e){}}}k=k||'roshan';
+  let el=document.getElementById('brandCss');if(!el){el=document.createElement('style');el.id='brandCss';document.head.append(el)}
+  if(el.dataset.k===k)return;el.dataset.k=k;const b=brandOf(k);el.textContent=brandCss(b);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.pd||'#48089a';try{localStorage.setItem('roshan-brand',k)}catch(e){}}
+function brandPane(){const cur=(A.biz&&A.biz.brand)||'roshan';
+  return `<div class="card"><header><h3>🎨 هوية البرنامج</h3><small>تتطبق على كل المستخدمين</small></header><div class="bd"><p class="hint" style="margin:0 0 12px">اختر ألوان البرنامج. التغيير يوصل لكل الموظفين والشركاء، في الوضع الفاتح والداكن.</p>
+   <div class="brg">${BRANDS.map(b=>{const P=b.p||'#5418c4',PD=b.pd||'#48089a',G=b.g||'#d4b06a';return `<button type="button" class="brc" data-brand="${b.k}" aria-pressed="${cur===b.k}">
+     <span class="brs" style="background:linear-gradient(135deg,${PD},${P} 60%,${G} 140%)"><i style="background:${G}"></i></span><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${cur===b.k?'<em>✓ الحالية</em>':''}</button>`}).join('')}</div></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-brand]');if(!b)return;if(!isAdmin())return toast('للمدير فقط');const k=b.dataset.brand;
+  A.biz={...(A.biz||{}),brand:k};applyBrand(k);audit('تعديل','الإعدادات','هوية البرنامج: '+brandOf(k).n);commit('تم تغيير الهوية ✓')});
+try{applyBrand()}catch(e){}
 
 /* ---------- export ---------- */
 let dlNS=null;
@@ -5065,7 +5097,7 @@ function quickSheet(){
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-q]');if(!b)return;$('#ovl').innerHTML='';it[+b.dataset.q][4]()};
 }
 $('#tabbar').addEventListener('click',e=>{if(e.target.closest('#fab')){e.preventDefault();quickSheet()}});
-function render(){
+function render(){try{typeof applyBrand==='function'&&applyBrand()}catch(e){}
   if(!ME)return;
   let v=cur();if(!can(v)){v=firstAllowed();if(location.hash!=='#'+v){history.replaceState(null,'','#'+v)}}
   const act=document.activeElement;const aid=act&&act.id,pos=act&&act.selectionStart;
