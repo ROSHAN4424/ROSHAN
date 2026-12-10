@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.115"><meta name="roshan-built" content="2026-12-10 21:52">
+<head><meta name="roshan-ver" content="1.0.116"><meta name="roshan-built" content="2026-12-10 22:54">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -2057,7 +2057,8 @@ function evPartsOf(x){if(!x||x.rf)return [];const no=x.no||'';const out=depParts
   if(x.done&&x.done.m&&x.done.m!=='pos')depParts({via:x.done.m,split:x.done.split,a:x.done.a}).forEach(([k,a])=>out.push({id:x.id,p:'r',k,a,no,lbl:'الباقي'}));return out}
 const evKey=l=>l.id+'|'+l.p+'|'+l.k;
 function evLinked(skipDay){const m={};(A.days||[]).forEach(r=>{if(skipDay&&r.branch===skipDay.branch&&r.date===skipDay.date)return;(r.evL||[]).forEach(l=>{m[evKey(l)]={date:r.date,branch:r.branch}})});return m}
-function evFree(br,kinds,skipDay,taken){const L=evLinked(skipDay);return (A.deps||[]).filter(x=>x.branch===br&&!x.rf).flatMap(evPartsOf).filter(p=>kinds.includes(p.k)&&!L[evKey(p)]&&!(taken||[]).includes(evKey(p)))}
+/* only the events of that day: the deposit and remainder join the daily of the event date (a remainder paid on another day joins that day) */
+function evFree(br,kinds,skipDay,taken){const L=evLinked(skipDay),d=skipDay&&skipDay.date;return (A.deps||[]).filter(x=>x.branch===br&&!x.rf).flatMap(x=>evPartsOf(x).filter(p=>!d||x.ed===d||(p.p==='r'&&x.done&&x.done.date===d))).filter(p=>kinds.includes(p.k)&&!L[evKey(p)]&&!(taken||[]).includes(evKey(p)))}
 /* one compact picker for «where did the money arrive»: tap one or more ways, type the amount under each.
    It drives the form's own fields (the way, the amount, and the split amounts), which stay hidden. */
 function dpWidget(segK,aK,title){const f=$('#mf');if(!f)return;const seg=f.querySelector(`.seg[data-k="${segK}"]`),ai=f.querySelector(`[data-k="${aK}"]`);if(!seg||!ai)return;
