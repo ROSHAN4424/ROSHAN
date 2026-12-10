@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="ea154fe0c9"><meta name="roshan-ver" content="1.0.112"><meta name="roshan-built" content="2026-12-10 21:30"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="ee7858d3f9"><meta name="roshan-ver" content="1.0.113"><meta name="roshan-built" content="2026-12-10 21:34"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -1320,7 +1320,7 @@ async function startDb(force){
     const onlySess=loaded&&snap.docChanges().length&&snap.docChanges().every(c=>c.doc.id.startsWith('sess_'));
     applySnapshot(snap);if(loaded)lvlHeal(snap);if(onlySess){typeof edBanner==='function'&&edBanner();return}
     if(!snap.metadata.fromCache){clearTimeout(timer);if(!loaded)setSync('متصل — الحفظ تلقائي','ok')}
-    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(()=>{privacyMigrate();typeof fixPartnerDup==='function'&&setTimeout(()=>{fixPartnerDup();typeof syncMembersW==='function'&&syncMembersW()},2500)},1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
+    if(!snap.metadata.fromCache&&!MIGR){MIGR=true;setTimeout(()=>{privacyMigrate();typeof fixPartnerDup==='function'&&setTimeout(()=>{fixPartnerDup();typeof syncMembersW==='function'&&syncMembersW();typeof brandPubSync==='function'&&brandPubSync()},2500)},1500)}if(!loaded&&(!snap.metadata.fromCache||snap.size)){boot()}else if(loaded){refreshSession();if(ME&&!document.getElementById('ov'))render()}
   },e=>{/* a staff account asking for everything after the rules changed: ask again for the shared docs only */
     if(e.code==='permission-denied'&&!QFILT&&!force){try{UNSUB&&UNSUB()}catch(_){}clearTimeout(timer);startDb(true);return}
     clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
@@ -2797,12 +2797,14 @@ function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){
 let BICON_K=null;
 function brandIcon(b){const k=b.k;if(BICON_K===k)return;BICON_K=k;const ln=document.querySelector('link[rel=apple-touch-icon]'),mf=document.querySelector('link[rel=manifest]');
   if(ln)ln.href=b.p?`icon-${k}-180.png`:'icon-192.png';if(mf)mf.href=b.p?`manifest-${k}.json`:'manifest.json'}
+let BPUB=0;function brandPubSync(){if(BPUB||typeof FB_ON==='undefined'||!FB_ON||!isAdmin()||typeof DB==='undefined')return;BPUB=1;const k=(A.biz&&A.biz.brand)||'roshan';
+  DB.doc('pub/brand').get().then(d=>{if(!d.exists||d.data().k!==k)return DB.doc('pub/brand').set({k,at:new Date().toISOString()})}).catch(()=>{})}
 function brandPane(){const cur=(A.biz&&A.biz.brand)||'roshan';
   return `<div class="card"><header><h3>🎨 هوية البرنامج</h3><small>تتطبق على كل المستخدمين</small></header><div class="bd"><p class="hint" style="margin:0 0 12px">اختر ألوان البرنامج. التغيير يوصل لكل الموظفين والشركاء، في الوضع الفاتح والداكن.</p>
    <div class="brg">${BRANDS.map(b=>{const P=b.p||'#5418c4',PD=b.pd||'#48089a',G=b.g||'#d4b06a';return `<button type="button" class="brc" data-brand="${b.k}" aria-pressed="${cur===b.k}">
      <span class="brs" style="background:linear-gradient(135deg,${PD},${P} 60%,${G} 140%)"><i style="background:${G}"></i></span><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${cur===b.k?'<em>✓ الحالية</em>':''}</button>`}).join('')}</div></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-brand]');if(!b)return;if(!isAdmin())return toast('للمدير فقط');const k=b.dataset.brand;
-  A.biz={...(A.biz||{}),brand:k};applyBrand(k);audit('تعديل','الإعدادات','هوية البرنامج: '+brandOf(k).n);commit('تم تغيير الهوية ✓')});
+  A.biz={...(A.biz||{}),brand:k};applyBrand(k);try{if(typeof FB_ON!=='undefined'&&FB_ON&&typeof DB!=='undefined')DB.doc('pub/brand').set({k,at:new Date().toISOString()})}catch(e){}audit('تعديل','الإعدادات','هوية البرنامج: '+brandOf(k).n);commit('تم تغيير الهوية ✓')});
 try{applyBrand()}catch(e){}
 
 /* ---------- export ---------- */
@@ -4404,6 +4406,7 @@ async function fbStart(){
     if(user){if(signingUp)return;$('#splash').hidden=false;fbStop();startDb();return}
     fbStop();ME=null;
     try{const d=await DB.doc('pub/setup').get();FB_SETUP=d.exists}catch(e){FB_SETUP=true}
+    try{const bd=await DB.doc('pub/brand').get();const bk=bd.exists&&bd.data().k;if(bk&&typeof applyBrand==='function')applyBrand(bk)}catch(e){}
     setSync('متصل','ok');showLogin();
   });
 }
