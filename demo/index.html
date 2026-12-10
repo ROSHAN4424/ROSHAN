@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.107"><meta name="roshan-built" content="2026-12-10 17:47">
+<head><meta name="roshan-ver" content="1.0.108"><meta name="roshan-built" content="2026-12-10 17:48">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2765,11 +2765,19 @@ const BRANDS=[
  {k:'maroon',n:'عنّابي ذهبي',d:'فاخر ودافئ',p:'#7A2232',pd:'#5A1622',g:'#C5A15B',bg:['#FAF6F5','#170D10'],card:['#ffffff','#221418'],line:['#EFE3E3','#3A2228'],soft:['#F6EBEC','#2A181C'],pl:['#F5E6E8','#3A1A21'],h:['#5A1622','#7A2232','#A84455']},
  {k:'bronze',n:'برونزي',d:'برتقالي دافئ',p:'#D9682A',pd:'#A84E1C',g:'#F0A35E',bg:['#FAF6F2','#17110D'],card:['#ffffff','#211812'],line:['#EFE4DA','#33261C'],soft:['#FBEFE5','#2A1E16'],pl:['#FCEBDD','#3A2414'],h:['#7A3A14','#D9682A','#F0A35E']}];
 const brandOf=k=>BRANDS.find(b=>b.k===k)||BRANDS[0];
+/* card colours in harmony with the identity: neighbours of its main hue, plus its accent */
+const hexHsl=x=>{const n=parseInt(x.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s*100,l*100]};
+const tone=(h,s,dl=0)=>{h=((h%360)+360)%360;s=Math.max(22,Math.min(78,s));const L=x=>Math.max(14,Math.min(70,x+dl));return `linear-gradient(135deg,hsl(${h} ${s}% ${L(22)}%),hsl(${h} ${s}% ${L(36)}%) 60%,hsl(${h} ${s-8}% ${L(54)}%))`};
+function brandCards(b){const [H,S]=hexHsl(b.p),[G,GS]=hexHsl(b.g);const t=(dh,ds=0,dl=0)=>tone(H+dh,S+ds,dl),gold=tone(G,GS-10,4);
+  const map={w1:t(16,-8,4),w2:gold,w3:t(-16,0,-2),w5:t(28,-12,8),wcash:t(0,-32,-2),bx1:t(-26,0,2),bx2:t(14,-18,6),bx3:t(-8,6,-4),wpd:tone(G-12,GS-22,-4),wme:t(-10,-14,6),wdep:gold};
+  return Object.entries(map).map(([k,v])=>`.wcard.${k}{background:${v}}`).join('')}
 function brandCss(b){if(!b||!b.p)return '';const ld=a=>`light-dark(${a[0]},${a[1]})`;
   return `:root{--p:${b.p};--pd:${b.pd};--c1:${b.p};--gold:${b.g};--bg:${ld(b.bg)};--card:${ld(b.card)};--line:${ld(b.line)};--soft:${ld(b.soft)};--pl:${ld(b.pl)};--soft2:${ld(b.soft)}}
   .wcard.w0{background:linear-gradient(135deg,${b.h[0]},${b.h[1]} 60%,${b.h[2]})}.wcard.wall{background:linear-gradient(135deg,${b.pd} 0%,${b.p} 60%,${b.g} 150%)}
   #login,#intro{background:radial-gradient(circle at 50% -10%,${b.h[2]} 0,${b.pd} 55%,#0b0a14 100%)}
   .smhero{background:radial-gradient(120% 120% at 100% 0,${b.h[2]} 0,${b.h[1]} 45%,${b.h[0]} 100%);box-shadow:0 14px 30px ${b.p}40}
+  ${brandCards(b)}
   .ivadd,.es-today:not(.wait),.cha.pri{background:linear-gradient(135deg,${b.h[0]},${b.h[1]} 60%,${b.h[2]})}.rvsum{background:linear-gradient(135deg,${b.h[0]},${b.h[1]})}.es-go{color:${b.p}}`}
 /* the ROSHAN wordmark, recoloured to the identity (light screens and reports) */
 const BLOGO={};let BLOGO_BUSY=0;
