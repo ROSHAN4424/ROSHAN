@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.111"><meta name="roshan-built" content="2026-12-10 18:03">
+<head><meta name="roshan-ver" content="1.0.112"><meta name="roshan-built" content="2026-12-10 21:30">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2795,13 +2795,8 @@ function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){
   try{brandIcon(b)}catch(e){}}
 /* home-screen icon in the identity colours (used when the app is added to the home screen) */
 let BICON_K=null;
-function brandIcon(b){const k=b.k;if(BICON_K===k)return;BICON_K=k;const ln=document.querySelector('link[rel=apple-touch-icon]'),mf=document.querySelector('link[rel=manifest]');if(!ln&&!mf)return;
-  if(!b.p){if(ln)ln.href='icon-192.png';if(mf)mf.href='manifest.json';return}
-  const draw=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,b.pd);g.addColorStop(1,b.p);x.fillStyle=g;x.fillRect(0,0,n,n);
-    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.round(n*.62)}px system-ui,-apple-system,'Segoe UI',Arial,sans-serif`;x.fillText('R',n/2,n*.53);return c.toDataURL('image/png')};
-  const i512=draw(512),i192=draw(192);if(ln)ln.href=i512;
-  if(mf){const base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');const man={name:'ROSHAN',short_name:'ROSHAN',start_url:base,scope:base,display:'standalone',background_color:b.pd,theme_color:b.pd,dir:'rtl',lang:'ar',icons:[{src:i192,sizes:'192x192',type:'image/png'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
-    mf.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}))}}
+function brandIcon(b){const k=b.k;if(BICON_K===k)return;BICON_K=k;const ln=document.querySelector('link[rel=apple-touch-icon]'),mf=document.querySelector('link[rel=manifest]');
+  if(ln)ln.href=b.p?`icon-${k}-180.png`:'icon-192.png';if(mf)mf.href=b.p?`manifest-${k}.json`:'manifest.json'}
 function brandPane(){const cur=(A.biz&&A.biz.brand)||'roshan';
   return `<div class="card"><header><h3>🎨 هوية البرنامج</h3><small>تتطبق على كل المستخدمين</small></header><div class="bd"><p class="hint" style="margin:0 0 12px">اختر ألوان البرنامج. التغيير يوصل لكل الموظفين والشركاء، في الوضع الفاتح والداكن.</p>
    <div class="brg">${BRANDS.map(b=>{const P=b.p||'#5418c4',PD=b.pd||'#48089a',G=b.g||'#d4b06a';return `<button type="button" class="brc" data-brand="${b.k}" aria-pressed="${cur===b.k}">
