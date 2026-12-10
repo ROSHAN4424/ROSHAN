@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="37726c4e1f"><meta name="roshan-ver" content="1.0.105"><meta name="roshan-built" content="2026-12-10 17:41"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<head><meta name="roshan-build" content="8695b5c295"><meta name="roshan-ver" content="1.0.106"><meta name="roshan-built" content="2026-12-10 17:45"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2830,6 +2830,9 @@ td{padding:7px 8px;border-bottom:1px solid #eeebf5;color:#111;text-align:center}
 .rem{display:flex;justify-content:space-between;background:#6b2fb3;color:#fff;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700}.rem b{direction:ltr}
 .ft{margin-top:26px;color:#8a87a3;font-size:10.5px;border-top:1px solid #eeebf5;padding-top:8px;text-align:center}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}.sgn div{display:grid;gap:3px}.sgn span{color:#6b6888;font-size:12px}.sgn b{font-size:15px;color:#1c1a2e}.sgn b i{font-style:normal;font-weight:500;color:#9a97b3;font-size:13px}.sgn small{font-size:11.5px;color:#6b6888}.sg div{border-top:1px solid #9a97b3;padding-top:6px;font-size:12px;color:#4b4866}`;
+/* reports follow the app identity chosen by the admin */
+function pdfCss(){let b=null;try{b=typeof brandOf==='function'?brandOf((A.biz&&A.biz.brand)||'roshan'):null}catch(e){}if(!b||!b.p)return PDF_CSS;
+  return PDF_CSS.split('#6b2fb3').join(b.p).split('#f3eefb').join(b.soft[0]).split('#f4f1fc').join(b.soft[0]).split('#e3def2').join(b.line[0]).split('#243057').join(b.pd)}
 const pblank=x=>x==null||(typeof x==='number'?isNaN(x):String(x).trim()==='');
 const pcell=(c,x)=>c.n?(pblank(x)?'0':typeof x==='number'||!isNaN(Number(x))?fm(Number(x)):esc(x)):(pblank(x)?'-':typeof x==='number'?fm(x):esc(x));
 const ptable=(cols,rows,foot)=>`<table><thead><tr data-b>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-b>${cols.map(c=>`<td class="${c.n?'n':''}">${pcell(c,c.v(r))}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr data-b>${cols.map((c,i)=>`<td class="${c.n?'n':''}">${pcell(c,foot[i])}</td>`).join('')}</tr></tfoot>`:''}</table>`;
@@ -2904,7 +2907,7 @@ async function exportPdf(kind,asImg,ret){
   document.body.append(fr);
   try{
     await Promise.all(PDF_LIBS.map(loadJs));
-    const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="${LANG}" dir="${LANG==='en'?'ltr':'rtl'}"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet"><style>${PDF_CSS}${LANG==='en'?'body{direction:ltr}td.n,th.n{text-align:center}.ilogo{text-align:right}.ittl,.ittl .en{text-align:left}.ibal,.ibal small,.ibal b{text-align:right}':''}</style></head><body><div class="pg">${trStr(doc.html)}</div></body></html>`);d.close();
+    const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="${LANG}" dir="${LANG==='en'?'ltr':'rtl'}"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet"><style>${pdfCss()}${LANG==='en'?'body{direction:ltr}td.n,th.n{text-align:center}.ilogo{text-align:right}.ittl,.ittl .en{text-align:left}.ibal,.ibal small,.ibal b{text-align:right}':''}</style></head><body><div class="pg">${trStr(doc.html)}</div></body></html>`);d.close();
     await new Promise(r=>setTimeout(r,150));try{await d.fonts.ready}catch(e){}
     await Promise.all([...d.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
     const body=d.body,H=body.scrollHeight;fr.style.height=H+'px';
@@ -5212,7 +5215,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({V,PDF,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({V,PDF,pdfCss,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 /* number fields: iPhone's Arabic keyboard types «٫» or «,» and Arabic digits, which a type=number field silently drops.
    Every number field becomes a decimal text field that turns those into «.» and 0-9 as you type. */
 (function(){
