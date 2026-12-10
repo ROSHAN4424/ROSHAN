@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.109"><meta name="roshan-built" content="2026-12-10 17:54">
+<head><meta name="roshan-ver" content="1.0.110"><meta name="roshan-built" content="2026-12-10 17:58">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#48089a">
@@ -2789,7 +2789,17 @@ function applyBrand(k){if(k===undefined){k=(A&&A.biz&&A.biz.brand)||null;if(!k){
   const css=()=>brandCss(b)+(b.p&&BLOGO[b.p]?`img.ahl{content:url("${BLOGO[b.p]}")}[data-theme=dark] img.ahl{content:normal}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) img.ahl{content:normal}}`:'');
   const tag=k+(b.p&&BLOGO[b.p]?'+l':'');if(el.dataset.k!==tag){el.dataset.k=tag;el.textContent=css()}
   if(b.p&&!BLOGO[b.p])tintLogo(b.p,()=>{el.dataset.k=k+'+l';el.textContent=css()});
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.pd||'#48089a';try{localStorage.setItem('roshan-brand',k)}catch(e){}}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.pd||'#48089a';try{localStorage.setItem('roshan-brand',k)}catch(e){}
+  try{brandIcon(b)}catch(e){}}
+/* home-screen icon in the identity colours (used when the app is added to the home screen) */
+let BICON_K=null;
+function brandIcon(b){const k=b.k;if(BICON_K===k)return;BICON_K=k;const ln=document.querySelector('link[rel=apple-touch-icon]'),mf=document.querySelector('link[rel=manifest]');if(!ln&&!mf)return;
+  if(!b.p){if(ln)ln.href='icon-192.png';if(mf)mf.href='manifest.json';return}
+  const draw=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,b.pd);g.addColorStop(1,b.p);x.fillStyle=g;x.fillRect(0,0,n,n);
+    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.round(n*.62)}px system-ui,-apple-system,'Segoe UI',Arial,sans-serif`;x.fillText('R',n/2,n*.53);return c.toDataURL('image/png')};
+  const i512=draw(512),i192=draw(192);if(ln)ln.href=i512;
+  if(mf){const base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');const man={name:'ROSHAN',short_name:'ROSHAN',start_url:base,scope:base,display:'standalone',background_color:b.pd,theme_color:b.pd,dir:'rtl',lang:'ar',icons:[{src:i192,sizes:'192x192',type:'image/png'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    mf.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}))}}
 function brandPane(){const cur=(A.biz&&A.biz.brand)||'roshan';
   return `<div class="card"><header><h3>🎨 هوية البرنامج</h3><small>تتطبق على كل المستخدمين</small></header><div class="bd"><p class="hint" style="margin:0 0 12px">اختر ألوان البرنامج. التغيير يوصل لكل الموظفين والشركاء، في الوضع الفاتح والداكن.</p>
    <div class="brg">${BRANDS.map(b=>{const P=b.p||'#5418c4',PD=b.pd||'#48089a',G=b.g||'#d4b06a';return `<button type="button" class="brc" data-brand="${b.k}" aria-pressed="${cur===b.k}">
@@ -5232,7 +5242,7 @@ else if(window.claude&&claude.use){
   claude.use('downloads').then(d=>{dlNS=d},()=>{});
   claude.use('assets').then(d=>{ASSETS=d||null},()=>{});
 }else loadLocal();
-window.__roshanDbg=()=>({V,PDF,pdfCss,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
+window.__roshanDbg=()=>({V,PDF,pdfCss,brandIcon,brandOf,fixPartnerDup,depFind,depRows,depAll,adjRow,openSlip,L,xferForm,spOutForm,isPend,pnl,allData,cashData,walletData,spBalAll,pdBal,coLedger,dayRem,POTS,BOXES:typeof BOXES!=='undefined'?BOXES:[],boxPot:typeof boxPot==='function'?boxPot:null,recvLeft,recvLeftForm,recvEditForm,approveHandover,myWalletData,pendingCash,heldAmt,recvBlock,featOn,privacyMigrate,logout,commit,audit,setVM:v=>{VM=v;tabState.rng=null;refreshView()},me:()=>ME,U:()=>USERS,ARCH,PDF_CSS,srcAvail,RG,myBranches,spPot,salOf,PDF,ld:(s,ym)=>leaveDeduction(s,ym),A,S,R:report(S),ME,users:USERS.length,closed:isClosed,tab:tabState,VM,owner:monthOwner});
 /* number fields: iPhone's Arabic keyboard types «٫» or «,» and Arabic digits, which a type=number field silently drops.
    Every number field becomes a decimal text field that turns those into «.» and 0-9 as you type. */
 (function(){
