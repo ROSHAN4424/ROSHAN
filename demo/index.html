@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.144"><meta name="roshan-built" content="2026-12-12 01:17">
+<head><meta name="roshan-ver" content="1.0.145"><meta name="roshan-built" content="2026-12-12 01:22">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -779,6 +779,8 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .shbar{display:grid;gap:8px;margin:8px 0}.shgo2{width:100%;min-height:46px;border:1.5px dashed var(--line);background:var(--card)}
 .shed{display:inline-flex;gap:6px;margin-inline-start:8px;vertical-align:middle;flex-wrap:wrap}.shm .shed{display:flex;margin:6px 0 0}
 .askm{font:600 15px/1.8 var(--ff);margin:8px 2px 14px}.askb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.askb .btn{min-height:48px}
+.qlopts{margin-top:14px}.qlor{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:4px 0 10px}.qlor::before,.qlor::after{content:'';flex:1;height:1px;background:var(--line)}
+.qlob{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;justify-content:center;background:var(--soft);border:1px solid var(--line);color:var(--ink)}.qlob span:not(.qloi){display:grid;text-align:start}.qlob small{color:var(--mute);font-weight:500}.qloi{font-size:22px}.qlo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qlhint{margin:10px 2px 0;font-size:13px;line-height:1.7;color:var(--mute)}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -5074,6 +5076,17 @@ function passAsk(cb){$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div c
       else{const u=findUser(ME.username);ok=!!u&&(await hash(p,u.salt))===u.hash}}catch(e){ok=false}
     b.disabled=false;if(!ok){$('#qlPe').textContent='كلمة المرور غير صحيحة';return}cb(p)};
   setTimeout(()=>$('#qlPw').focus(),50)}
+
+/* --- the sign-in form also offers quick sign-in: back to the code / Face ID if this phone has it, or how to turn it on --- */
+function qlOpts(){const f=$('#fIn');if(!f)return;let el=$('#qlOpts');if(!el){el=document.createElement('div');el.id='qlOpts';el.className='qlopts';const r=$('#toRec');(r&&r.parentNode===f?r:f.lastElementChild).before(el)}
+  if(!qlOK()){el.innerHTML='';return}const ql=qlGet(),L=qlFaceLabel();
+  el.innerHTML=ql?`<div class="qlor"><span>أو</span></div><button type="button" class="btn qlob" id="qlBack"><span class="qloi">${ql.fid?'🙂':'🔢'}</span><span><b>الدخول السريع${ql.fid?' — '+L+' أو الرمز':' بالرمز'}</b><small>${esc(ql.name||ql.un)}</small></span></button>`
+   :`<div class="qlor"><span>أو</span></div><div class="qlo2"><button type="button" class="btn qlob" data-qlhow="face"><span class="qloi">🙂</span><b>${L}</b></button><button type="button" class="btn qlob" data-qlhow="pin"><span class="qloi">🔢</span><b>رمز سريع</b></button></div><p class="qlhint" id="qlHint" hidden></p>`;
+  const bk=$('#qlBack');if(bk)bk.onclick=()=>{try{sessionStorage.removeItem('ql-face-tried')}catch(e){}qlScreen()};
+  el.querySelectorAll('[data-qlhow]').forEach(b=>b.onclick=()=>{const h=$('#qlHint');h.hidden=false;h.textContent=`تفعّل ${b.dataset.qlhow==='face'?L:'الرمز السريع'} مرة وحدة على هذا الجوال: ادخل الحين باسم المستخدم وكلمة المرور، وبعد الدخول يطلع لك تفعيل الرمز و${L}. المرة الجاية تدخل بدون كلمة المرور.`;
+    try{localStorage.removeItem('roshan-ql-off');Object.keys(localStorage).filter(k=>k.startsWith('roshan-ql-no-')).forEach(k=>localStorage.removeItem(k))}catch(e){}$('#lUser').focus()})}
+{const _s=showLogin;showLogin=function(){_s();try{qlOpts()}catch(e){}}}
+{const _f=showForm;showForm=function(id){_f(id);if(id==='fIn')try{qlOpts()}catch(e){}}}
 
 /* ================= support funds (صناديق الدعم) ================= */
 let ASSETS=null;
