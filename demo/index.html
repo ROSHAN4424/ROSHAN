@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.133"><meta name="roshan-built" content="2026-12-11 20:44">
+<head><meta name="roshan-ver" content="1.0.134"><meta name="roshan-built" content="2026-12-11 20:51">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -764,6 +764,8 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .ndt{margin:12px 0}.ndr{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.ndr i{flex:none;width:8px;height:8px;border-radius:50%;background:#e0a800}.ndr.bad i{background:#d33}.ndr span{flex:1;min-width:0;display:grid}.ndr b{font-size:14px}.ndr small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ndr em{font-style:normal;color:var(--mute)}.ndmore{width:100%;min-height:40px;margin-top:6px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font:700 13px var(--ff);cursor:pointer}
 .budbar{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.18);color:inherit;text-align:start}.budt{display:flex;justify-content:space-between;font:700 12.5px var(--ff)}.budtr{height:7px;border-radius:9px;background:rgba(255,255,255,.3);margin:6px 0 2px;overflow:hidden}.budtr i{display:block;height:100%;border-radius:9px;background:#fff}.budbar.warn .budtr i{background:#ffd34d}.budbar.over .budtr i{background:#ff6b5b}.budbar.over .budt b{color:#ffd9d4}.budbar small{font-size:11.5px;opacity:.9}
 .budset{display:block;width:100%;margin-top:10px;min-height:40px;border:1.5px dashed rgba(255,255,255,.5);border-radius:12px;background:transparent;color:inherit;font:700 13px var(--ff);cursor:pointer}
+.mtd{display:block;margin:12px 0;padding:14px 16px;color:var(--ink);text-decoration:none}.mtdh{display:flex;flex-direction:column}.mtdh span{font:800 15px var(--ff)}.mtdh small{color:var(--mute);font-size:12px}.mtdv{display:flex;align-items:baseline;gap:6px;margin:8px 0}.mtdv b{font-size:28px}.mtdv b.bad{color:#c62828}.mtdv span{color:var(--mute)}
+.mtdg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mtdg span{display:grid;gap:2px;padding:8px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}.mtdg b{font-size:14px;color:var(--ink)}.mtdg .smdl{font-size:11px}.mtdn{display:block;margin-top:6px;color:var(--mute);font-size:11.5px}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -4084,7 +4086,7 @@ V.summary=()=>{const D=smData(),{C,Q,cmp}=D;const t=C.tot,q=Q.tot;const nm=Strin
   const today=todayIso(),missing=D.mode==='d'&&D.anchor===today?D.brs.filter(b=>!(A.days||[]).some(r=>r.date===today&&r.branch===b)):[];
   const box=t.box,pend=(A.days||[]).filter(r=>r.recvReq&&!r.received).length;
   const pots=typeof spPot==='function'&&can('spend')?POTS.map(p=>({p,x:spPot(p[0])})):[];
-  return `<div class="smhd"><div><small>${esc(dayLblFull(todayIso()))}</small><h2>مرحباً${nm?'، '+esc(nm):''} 👋</h2></div><button class="btn sm" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>${needToday()}${typeof depHomeCard==='function'?depHomeCard():''}
+  return `<div class="smhd"><div><small>${esc(dayLblFull(todayIso()))}</small><h2>مرحباً${nm?'، '+esc(nm):''} 👋</h2></div><button class="btn sm" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>${needToday()}${mtdCard()}${typeof depHomeCard==='function'?depHomeCard():''}
   <div class="smctl"><div class="smseg" role="tablist">${BD_MODES.map(([k,l])=>`<button type="button" role="tab" aria-selected="${D.mode===k}" data-smm="${k}">${l}</button>`).join('')}</div>
    <button type="button" class="smdate" data-rgopen="sm"><svg class="i"><use href="#i-cal"/></svg><span>${esc(D.R.from===D.R.to?D.R.from:D.R.from+' - '+D.R.to)}</span><small>${esc(D.R.label)}</small></button>
    <div class="smrow"><button type="button" class="smcmp ${cmp?'on':''}" data-smc aria-pressed="${cmp}"><i></i>مقارنة</button>
@@ -4119,6 +4121,20 @@ PDF.summary=()=>{const D=smData(),t=D.C.tot,q=D.Q.tot;const cols=[['sales','صا
 function needToday(){if(!fullHome())return '';const a=alertsList(),n=a.length;if(!n)return '';const sh=a.slice(0,4);
   return `<div class="card ndt"><header><h3>يحتاجك اليوم</h3><small>${n}</small></header>${sh.map((x,i)=>`<a class="ndr ${x.bad?'bad':''}" href="#${x.h}" ${x.act?`data-ai="${i}"`:''}><i></i><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><em>‹</em></a>`).join('')}${n>4?`<button type="button" class="ndmore" data-ndall>عرض الكل (${n})</button>`:''}</div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ndall]'))followSheet('al')});
+
+/* backup reminder: when the admin last downloaded a full backup (kept with the data, so any phone knows) */
+function bkLast(){return (A.biz&&A.biz.lastBackup)||lsGet('roshan-lastbk')||null}
+function bkMark(){const t=new Date().toISOString();lsSet('roshan-lastbk',t);if(isAdmin()){A.biz={...(A.biz||{}),lastBackup:t};try{commit('')}catch(e){}}}
+function bkNow(){bkMark();saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}));toast('تم تنزيل النسخة الاحتياطية ✓ — احفظها في ملفاتك أو Drive')}
+/* home: this month's profit so far vs the same days of last month */
+function mtdCard(){if(!fullHome()||!can('profit')||typeof pnl!=='function')return '';const ym=thisMonth();if(VM!==ym)return '';
+  const d=new Date().getDate(),dd=String(d).padStart(2,'0'),pm=shiftYm(ym,-1),pe=Math.min(d,Number(ymEnd(pm).slice(8)));
+  const o=pnl({from:ym+'-01',to:ym+'-'+dd,label:''}),q=pnl({from:pm+'-01',to:pm+'-'+String(pe).padStart(2,'0'),label:''});
+  const dl=(a,b)=>{if(!b)return '';const p=Math.round((a-b)/Math.abs(b)*100);return `<em class="smdl ${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</em>`};
+  return `<a class="card mtd" href="#profit"><div class="mtdh"><span>ربح ${esc(ymName(ym))} لين اليوم</span><small>مقارنة بأول ${d} ${d===1?'يوم':d<11?'أيام':'يوم'} من ${esc(ymName(pm))}</small></div>
+   <div class="mtdv"><b class="n ${o.net<0?'bad':''}">${fm(Math.round(o.net))}</b><span>ر.س</span>${dl(o.net,q.net)}</div>
+   <div class="mtdg"><span>المبيعات<b class="n">${fm(Math.round(o.sales))}</b>${dl(o.sales,q.sales)}</span><span>المصروفات<b class="n">${fm(Math.round(o.costsNet))}</b>${dl(o.costsNet,q.costsNet)}</span><span>الشهر الماضي<b class="n">${fm(Math.round(q.net))}</b></span></div>
+   <small class="mtdn">تقريبي — الإيجار والرواتب تنسدد في أيام مختلفة كل شهر</small></a>`}
 
 /* ================= الصناديق: crisis / eid / season — fed by linked fixed expenses, spent from directly ================= */
 const BOXES=[['crisis','صندوق الأزمات','🛟','bx1'],['eid','صندوق الأعياد','🎉','bx2'],['season','صندوق الموسم','🌙','bx3']];
@@ -5297,6 +5313,7 @@ function alertsList(){
     const paid=(A.spend||[]).some(r=>r.pot==='fixed'&&r.dir==='out'&&r.fxId===f.id&&String(r.date).slice(0,7)===ym);if(paid)return;
     out.push({bad:d>pd,t:(d>pd?'⏰ متأخر: ':'⏰ قرّب موعد: ')+f.name,s:d>pd?`كان موعده يوم ${pd} — ${fm(f.amount)} ر.س ما انسدد`:d===pd?`موعده اليوم — ${fm(f.amount)} ر.س`:`موعده يوم ${pd} (بعد ${pd-d} ${pd-d===1?'يوم':'أيام'}) — ${fm(f.amount)} ر.س`,h:'spend',act:()=>spOutForm('fixed',f.id)})})}
   if(isAdmin()){POTS.filter(p=>spBudget(p[0])).forEach(p=>{const b=spBudget(p[0]),u=spMonthUsed(p[0]),pc=Math.round(u/b*100);if(pc>=80)out.push({bad:pc>=100,t:`🎯 ${p[1]}: ${pc>=100?'تجاوزت':'وصلت'} ${pc}% من الميزانية`,s:`صرفت ${fm(u)} من ${fm(b)} ر.س هالشهر`,h:'spend',act:()=>{tabState.sp=p[0];render();scrollTo(0,0)}})})}
+  if(isAdmin()){const l=bkLast(),days=l?Math.floor((Date.now()-new Date(l))/864e5):null;if(days==null||days>=7)out.push({bad:days!=null&&days>=14,t:'💾 حمّل نسخة احتياطية',s:days==null?'ما نزّلت نسخة احتياطية من قبل — بضغطة وحدة':`آخر نسخة قبل ${days} يوم`,h:'more',act:bkNow})}
   missingSlips().forEach(m=>out.push({bad:m.days.length>2,t:'يوميات ناقصة — '+m.branch,s:`${m.days.length} يوم بدون يومية: ${m.days.slice(0,8).join('، ')}${m.days.length>8?'…':''}`,h:'daily',act:()=>openSlip(m.branch,Number(String(m.days[0]).replace(/\D.*$/,''))||1)}));
   Object.entries(pendingCash()).forEach(([b,o])=>out.push({bad:true,t:'نقد لم يُستلم — '+b,s:`${o.n} يومية بمبلغ ${fm(o.sum)} ر.س · أقدمها ${o.oldest}`,h:'branches',act:()=>{tabState.branch=b;render()}}));
   if(isAdmin()&&!monthOwner(VM)&&VM<=thisMonth())out.push({bad:false,t:'حدد المسؤول عن '+mName(),s:'اختر الشريك المسؤول عن متابعة الشهر',h:'home'});
@@ -5465,7 +5482,7 @@ view.addEventListener('click',e=>{
   else if(a==='xlsx')exportXlsx();else if(a==='addVat')F.vatIn.add({day:dToday()});else if(a==='vatXlsx')exportVatXlsx();
   else if(a==='pdf')exportSheet(cur());
   else if(a==='img'){xpProgress(XP_NAME[cur()]||'',' img');exportPdf(cur(),true,true).then(r=>r?xpResult(r,'img'):($('#ovl').innerHTML=''))}
-  else if(a==='json'){saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}))}
+  else if(a==='json'){bkMark();saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}))}
   else if(a==='saveGen'){A.shop=$('#shop').value.trim()||A.shop;const v=$('#bzVat').value.replace(/\D/g,'');if(v&&!/^3\d{13}3$/.test(v))toast('تنبيه: الرقم الضريبي السعودي 15 رقم يبدأ وينتهي بـ 3');
     A.biz={...(A.biz||{}),vat:v,legal:($('#bzLegal')||{value:''}).value.trim(),vatFrom:($('#bzVatFrom')||{value:''}).value,crMain:($('#bzCrMain')||{value:''}).value.trim(),cr:$('#bzCr').value.trim(),rate:Number($('#bzRate').value)||15,addr:$('#bzAddr').value.trim(),phone:$('#bzPhone').value.trim()};audit('تعديل','الإعدادات','بيانات المنشأة');commit('تم الحفظ')}
   else if(a==='saveFees'){A.cardFees=(A.cardFees||DEF_FEES).map(x=>({...x,pct:Number(document.querySelector(`[data-fee="${x.k}|pct"]`).value)||0,fix:Number(document.querySelector(`[data-fee="${x.k}|fix"]`).value)||0}));audit('تعديل','الإعدادات','رسوم البطاقات');commit('تم حفظ الرسوم','days')}
