@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.142"><meta name="roshan-built" content="2026-12-12 01:02">
+<head><meta name="roshan-ver" content="1.0.143"><meta name="roshan-built" content="2026-12-12 01:12">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -777,6 +777,7 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .shc{margin:12px 0;padding-bottom:12px}.shc>*:not(header){margin-inline:14px}.shw{display:grid;gap:8px;padding:10px 12px;margin-top:10px;border-radius:12px;background:#fff6dc}.shw small{display:block;color:var(--mute);font-size:12px}.shw span{display:flex;gap:6px;flex-wrap:wrap}.shm{margin-top:8px;font-size:13px;color:var(--mute)}.shm .bad,.shstrip .bad{color:#c62828}.shm .good,.shstrip .good{color:#1b7f4b}.shgo{display:block;width:calc(100% - 28px);margin-top:10px}
 .shstrip{display:grid;gap:4px;margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:12.5px}
 .shbar{display:grid;gap:8px;margin:8px 0}.shgo2{width:100%;min-height:46px;border:1.5px dashed var(--line);background:var(--card)}
+.shed{display:inline-flex;gap:6px;margin-inline-start:8px;vertical-align:middle;flex-wrap:wrap}.shm .shed{display:flex;margin:6px 0 0}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -2320,10 +2321,11 @@ const shWaiting=()=>!ME?[]:(A.shifts||[]).filter(x=>x.st==='pend'&&x.from!==ME.u
 function shiftCard(){if(!ME||!can('daily'))return '';const w=shWaiting(),mine=(A.shifts||[]).filter(x=>x.from===ME.username&&x.date===todayIso());
   return `<div class="card shc"><header><h3>🔄 تسليم الوردية</h3></header>
    ${w.map(x=>`<div class="shw"><div><b>${esc(x.fromN||x.from)} يسلّمك ${fm(x.a)} ر.س</b><small>فرع ${esc(x.branch)} · ${esc(drTime(x.at))}${x.note?' · '+esc(x.note):''}</small></div><span><button type="button" class="btn sm pri" data-shok="${esc(x.id)}">✓ استلمته كامل</button><button type="button" class="btn sm" data-shdiff="${esc(x.id)}">المبلغ مختلف</button></span></div>`).join('')}
-   ${mine.map(x=>`<div class="shm">${x.st==='pend'?'⏳':'✓'} سلّمت ${fm(x.a)} ر.س — ${x.st==='pend'?'بانتظار الكاشير اللي بعدك':`استلمه ${esc(x.toN||x.to||'')}${x.diff?` · فرق <b class="${x.diff<0?'bad':'good'}">${fm(x.diff)}</b>`:''}`}</div>`).join('')}
+   ${mine.map(x=>`<div class="shm">${x.st==='pend'?'⏳':'✓'} سلّمت ${fm(x.a)} ر.س — ${x.st==='pend'?'بانتظار الكاشير اللي بعدك':`استلمه ${esc(x.toN||x.to||'')}${x.diff?` · فرق <b class="${x.diff<0?'bad':'good'}">${fm(x.diff)}</b>`:''}`}${x.st==='pend'?'<span class="shed"><button type="button" class="btn sm" data-shedit="${esc(x.id)}">تعديل</button><button type="button" class="btn sm" data-shdel="${esc(x.id)}">إلغاء التسليم</button></span>':''}</div>`).join('')}
+   ${(A.shifts||[]).filter(x=>x.st==='ok'&&x.to===ME.username&&shToday(x.okAt)).map(x=>`<div class="shm">✓ استلمت من ${esc(x.fromN||x.from)} ${fm(x.got)} ر.س <span class="shed"><button type="button" class="btn sm" data-shundo="${esc(x.id)}">تراجع عن الاستلام</button></span></div>`).join('')}
    <button type="button" class="btn shgo" data-shgive>🔄 سلّم ورديتي</button></div>`}
 function shDayStrip(br,date){const L=shRows(br,date);if(!L.length)return '';
-  return `<div class="shstrip">${L.map(x=>`<span>🔄 ${esc(x.fromN||x.from)} ← ${esc(x.toN||x.to||'…')} · <b class="n">${fm(x.a)}</b>${x.st==='pend'?' · بانتظار الاستلام':x.diff?` · فرق <b class="${x.diff<0?'bad':'good'}">${fm(x.diff)}</b>`:' ✓'}</span>`).join('')}</div>`}
+  return `<div class="shstrip">${L.map(x=>`<span>🔄 ${esc(x.fromN||x.from)} ← ${esc(x.toN||x.to||'…')} · <b class="n">${fm(x.a)}</b>${x.st==='pend'?' · بانتظار الاستلام':x.diff?` · فرق <b class="${x.diff<0?'bad':'good'}">${fm(x.diff)}</b>`:' ✓'}${isAdmin()?`<span class="shed">${x.st==='ok'?`<button type="button" class="btn sm" data-shundo="${esc(x.id)}">إعادة فتح</button>`:`<button type="button" class="btn sm" data-shedit="${esc(x.id)}">تعديل</button>`}<button type="button" class="btn sm" data-shdel="${esc(x.id)}">حذف</button></span>`:''}</span>`).join('')}</div>`}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
   if(t.closest('[data-shgive]')){if(!guard())return;const bs=myBranches();if(!bs.length)return;
     if(shRows(null,todayIso()).some(x=>x.from===ME.username&&x.st==='pend')){toast('عندك تسليم ينتظر الاستلام');return}
@@ -2340,7 +2342,21 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 /* in the daily itself (cashier, today): confirm a handover waiting for this branch, or hand over my shift */
 function shBar(br,date){if(!ME||isAdmin()||!can('daily')||date!==todayIso())return '';const w=shWaiting().filter(x=>x.branch===br),mine=(A.shifts||[]).find(x=>x.from===ME.username&&x.branch===br&&x.date===date&&x.st==='pend');
   return `<div class="shbar">${w.map(x=>`<div class="shw"><div><b>${esc(x.fromN||x.from)} يسلّمك ${fm(x.a)} ر.س</b><small>${esc(drTime(x.at))}${x.note?' · '+esc(x.note):''}</small></div><span><button type="button" class="btn sm pri" data-shok="${esc(x.id)}">✓ استلمته كامل</button><button type="button" class="btn sm" data-shdiff="${esc(x.id)}">المبلغ مختلف</button></span></div>`).join('')}
-   ${mine?`<div class="shm">⏳ سلّمت ${fm(mine.a)} ر.س — بانتظار الكاشير اللي بعدك</div>`:`<button type="button" class="btn shgo2" data-shgive>🔄 سلّم ورديتي للكاشير اللي بعدي</button>`}</div>`}
+   ${mine?(x=>`<div class="shm">⏳ سلّمت ${fm(x.a)} ر.س — بانتظار الكاشير اللي بعدك<span class="shed"><button type="button" class="btn sm" data-shedit="${esc(x.id)}">تعديل</button><button type="button" class="btn sm" data-shdel="${esc(x.id)}">إلغاء التسليم</button></span></div>`)(mine):`<button type="button" class="btn shgo2" data-shgive>🔄 سلّم ورديتي للكاشير اللي بعدي</button>`}</div>`}
+
+/* fixing a handover: the giver edits or cancels it until it is received; the receiver can undo the same day; the admin can reopen or delete any */
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('[data-shedit],[data-shdel],[data-shundo]');if(!b)return;
+  const id=b.dataset.shedit||b.dataset.shdel||b.dataset.shundo,x=(A.shifts||[]).find(y=>y.id===id);if(!x||!guard())return;const adm=isAdmin();
+  if(b.dataset.shedit){if(!(adm||(x.from===ME.username&&x.st==='pend')))return toast('ما تقدر تعدّل — انستلم التسليم');
+    openForm({title:'تعديل التسليم',row:{a:x.a,note:x.note||''},fields:[{k:'a',l:'النقد اللي تسلّمه (ر.س)',t:'num',req:1},{k:'note',l:'ملاحظة (اختياري)',t:'text',w:1}],
+      onSave:o=>{const old=x.a;x.a=SPN(o.a);x.note=o.note||null;x.editedAt=new Date().toISOString();audit('تعديل تسليم وردية','فرع '+x.branch,`${fm(old)} → ${fm(x.a)}`);commit('تم تعديل التسليم ✓','shifts')}});return}
+  if(b.dataset.shdel){if(!(adm||(x.from===ME.username&&x.st==='pend')))return toast('ما تقدر تلغي — انستلم التسليم، كلّم المدير');
+    if(!confirm(adm?'تحذف هذا التسليم نهائياً؟':'تلغي التسليم؟ ينشال وما يوصل للكاشير اللي بعدك.'))return;A.shifts=A.shifts.filter(y=>y!==x);audit('إلغاء تسليم وردية','فرع '+x.branch,fm(x.a));commit('تم إلغاء التسليم','shifts');return}
+  if(b.dataset.shundo){if(!(adm||(x.to===ME.username&&shToday(x.okAt))))return toast('التراجع متاح لنفس اليوم بس — كلّم المدير');
+    if(!confirm('ترجّع التسليم لـ«بانتظار الاستلام»؟ وبعدها تأكده من جديد بالمبلغ الصحيح.'))return;x.st='pend';['to','toN','got','diff','okAt'].forEach(k=>delete x[k]);audit('تراجع عن استلام وردية','فرع '+x.branch,fm(x.a));commit('رجع التسليم بانتظار الاستلام','shifts')}
+});
+
+const shToday=t=>!!t&&new Date(t).toDateString()===new Date().toDateString();
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
