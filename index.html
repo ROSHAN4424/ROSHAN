@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="2f20740cb8"><meta name="roshan-ver" content="1.0.159"><meta name="roshan-built" content="2026-12-12 02:48"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="c9c5db16a3"><meta name="roshan-ver" content="1.0.160"><meta name="roshan-built" content="2026-12-12 02:57"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4663,6 +4663,7 @@ V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...
    ${L.map(([l,v])=>`<div class="pr neg"><span>− ${esc(l)}</span><b class="n">${fm(v)}</b><i style="width:${(v/mx*100).toFixed(1)}%"></i></div>`).join('')}
    <div class="pr tot"><span>إجمالي المصروفات</span><b class="n">${fm(o.costsNet)}</b></div>
    <div class="pr fin ${o.net>=0?'ok':'bad'}"><span>${o.net>=0?'صافي الربح':'صافي الخسارة'}</span><b class="n">${fm(o.net)}</b></div></div></div>
+  ${pnlVsWalletCard(o,R)}
   <div class="card"><header><h3>للعلم — ما تدخل في الحساب</h3></header><div class="pnl">
    ${o.boxIn?`<div class="pr"><span>منها محوّل للصناديق (انحسب مصروف وقت التحويل)</span><b class="n">${fm(o.boxIn)}</b></div>`:''}
    ${o.boxSpent?`<div class="pr"><span>صُرف من الصناديق هالفترة (محسوب من قبل — ما ينخصم مرة ثانية)</span><b class="n">${fm(o.boxSpent)}</b></div>`:''}
@@ -4743,6 +4744,28 @@ PDF.cashvar=()=>{const R=RG(),rows=(A.days||[]).filter(d=>myBranches().includes(
    if(sh.length)h+='<h2 data-b>فروقات التسليم بين الورديات</h2>'+ptable([{h:'التاريخ',v:x=>x.date},{h:'الفرع',v:x=>x.branch},{h:'سلّم',v:x=>x.fromN||x.from},{h:'استلم',v:x=>x.toN||x.to},{h:'المكتوب',v:x=>SPN(x.a),n:1},{h:'المستلم فعلاً',v:x=>SPN(x.got),n:1},{h:'الفرق (على المسلّم)',v:x=>x.diff,n:1}],sh,['الإجمالي','','','','','',r2s(sh.reduce((a,x)=>a+x.diff,0))])}
   if(!L.length)h+='<div class="note" data-b>ما فيه يوميات في هذي الفترة.</div>';
   return {name:'العجز-والفائض-'+R.from,html:h+pfoot()}};
+
+/* why the profit differs from what is left in the wallet: the wallet counts money as gone when it leaves (moved to a card, handed to the warehouse,
+   taken by a partner); the profit counts it only when it is actually spent. Every line here is one of those, and the last line closes the gap exactly. */
+function pnlVsWallet(o,R){if(typeof allData!=='function')return null;const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));if(!brs.length)return null;
+  const D=allData(brs),N=x=>Number(x)||0,inR=d=>String(d).slice(0,10)>=R.from&&String(d).slice(0,10)<=R.to,potL=k=>((typeof POTS!=='undefined'?POTS:[]).find(p=>p[0]===k)||[])[1]||k;
+  const srcs=new Set(WSRCF().map(x=>x[0]));const pots={};
+  (A.spend||[]).filter(x=>inR(x.date)).forEach(x=>{if(x.dir==='in'&&srcs.has(x.src))pots[x.pot]=(pots[x.pot]||0)+N(x.amt);
+    else if(x.dir==='out'&&!String(x.pot).startsWith('box:'))pots[x.pot]=(pots[x.pot]||0)-N(x.amt)});
+  /* money that came into a card from the card itself (direct pay creates matching in-rows): only the wallet part counts */
+  let pd=0;(A.days||[]).filter(d=>inR(d.date)&&brs.includes(d.branch)).forEach(d=>pd+=N(adjRow(d).pd));
+  const L=[];Object.entries(pots).forEach(([k,v])=>{v=r2s(v);if(Math.abs(v)>0.009)L.push([v>0?'باقي في بطاقة «'+potL(k)+'» ما انصرف':'انصرف من بطاقة «'+potL(k)+'» أكثر من اللي انحوّل لها هالفترة',v,v>0?'انحسب خارج من المحفظة، بس للحين ما صار مصروف':'من رصيد سابق أو سداد مسجّل ينتظر التحويل'])});
+  if(o.whXfer)L.push(['عهدة المستودع من اليوميات',r2s(o.whXfer),'تنحسب مصروف لما يصرفها أمين المستودع']);
+  if(pd)L.push(['سحبيات وديون الشركاء من النقد',r2s(pd),'طلعت من النقد، بس ما هي مصروف على المحل']);
+  {const sd=r2s(o.sales-D.all);if(Math.abs(sd)>0.009)L.push(['مبيعات ما تظهر في المحفظة',sd,'وسائل دفع مخفية من المحفظة أو فروع ما تظهر فيها'])}
+  const diff=r2s(o.net-D.rem),sum=r2s(L.reduce((a,x)=>a+x[1],0)),rest=r2s(diff-sum);if(Math.abs(rest)>0.009)L.push(['فروقات أخرى (رسوم الشبكة وغيرها)',rest,'']);
+  return {net:o.net,rem:D.rem,diff,L}}
+function pnlVsWalletCard(o,R){const x=pnlVsWallet(o,R);if(!x||GF().b.length)return '';
+  return `<div class="card"><header><h3>ليش الربح يختلف عن المتبقي في المحفظة؟</h3></header><div class="pnl">
+   <div class="pr hd"><span>صافي الربح</span><b class="n">${fm(x.net)}</b></div>
+   ${x.L.map(([l,v,h])=>`<div class="pr ${v>0?'neg':''}"><span>${v>0?'−':'+'} ${esc(l)}${h?`<small> — ${esc(h)}</small>`:''}</span><b class="n">${fm(Math.abs(v))}</b></div>`).join('')}
+   <div class="pr tot"><span>= المتبقي في المحفظة</span><b class="n">${fm(x.rem)}</b></div></div>
+   <p class="hint" style="margin:0 16px 12px">المحفظة تحسب الفلوس راحت أول ما تطلع منها، والربح يحسبها بس لما تنصرف فعلاً.</p></div>`}
 
 /* ================= التقرير المالي الشامل + التقرير الشامل للمستودع =================
    One data builder each; the screen and the PDF render the same numbers. */
