@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.147"><meta name="roshan-built" content="2026-12-12 01:44">
+<head><meta name="roshan-ver" content="1.0.148"><meta name="roshan-built" content="2026-12-12 02:02">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -787,6 +787,11 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .fl1{margin:12px 0;padding-bottom:8px}.fl1 header b{font-size:16px}.flr{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.flr span{flex:1;display:grid;gap:2px;font-weight:700;font-size:14px}.flr small{font-weight:500;color:var(--mute);font-size:12px}.flr .good{color:#1b7f4b}.flr .bad{color:#c62828}.flr.neg b{color:#c62828}.flr.muted{opacity:.75}
 .flok header{background:#e8f4ec}.flbad header{background:#fdecea}.flhint{padding:8px 16px 0;color:var(--mute);font-size:12px}
 .sprsv.dpay{background:#e8f4ec;color:#1b6b3f}
+.card>header.colh{cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}.colc{flex:none;width:26px;height:26px;margin-inline-start:6px;border-radius:50%;background:var(--soft);display:inline-grid;place-items:center;transition:transform .25s}.colc::before{content:'';width:7px;height:7px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg) translate(1px,-1px)}
+.card.col>:not(header){display:none!important}.card.col{padding-bottom:0}.card.col>header{border-bottom:0}.card:not(.col)>header .colc{transform:rotate(180deg)}
+.card.colopen>:not(header){animation:colIn .28s ease}@keyframes colIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.lhide{display:none!important}.lmore{display:block;text-align:center}.lmore button{width:calc(100% - 24px);margin:8px 12px 4px;min-height:40px;border:1px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--p);font:800 13px var(--ff);cursor:pointer}tr.lmore{display:table-row}tr.lmore td{text-align:center;padding:0;border:0}
+.colall{display:flex;justify-content:flex-end;margin:-4px 0 6px}.colall button{border:0;background:none;color:var(--p);font:800 13px var(--ff);padding:6px 4px;cursor:pointer}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -5624,6 +5629,7 @@ function render(){try{typeof applyBrand==='function'&&applyBrand()}catch(e){}try
   const act=document.activeElement;const aid=act&&act.id,pos=act&&act.selectionStart;
   buildNav();{const bv=$('#bVat');if(bv){bv.hidden=!can('vat');bv.classList.toggle('on',v==='vat')}}
   $('#view').innerHTML=hubTabs(v)+V[v]();if(typeof actFill==='function'&&FB_ON&&isAdmin())setTimeout(actFill,0);document.body.dataset.v=v;{const ph=$('#view .ph')||$('#view .dsum');if(ph&&PDF[v]&&!ph.querySelector('[data-act=pdf]')){const b=document.createElement('button');b.type='button';b.className='btn sm pdfchip';b.dataset.act='pdf';b.innerHTML='<svg class="i"><use href="#i-dl"/></svg>تصدير';const act=ph.querySelector(':scope>div:not(:first-child)');(act||ph).appendChild(b)}}
+  try{colEnhance(v)}catch(e){}
   $('#mBar').innerHTML=monthBar();$('#lockBar').hidden=!isClosed(VM);$('#lockBar').innerHTML=isClosed(VM)?`🔒 شهر ${esc(mName())} مقفل ومؤرشف${isAdmin()?' — أنت مدير وتقدر تعدّل، وأي تعديل يتسجّل':' — للعرض فقط'}`:'';
   $('#bMe').textContent=(ME.name||'?').trim()[0];
   
@@ -5769,6 +5775,29 @@ function srchOpen(){$('#pop').innerHTML='';$('#ovl').innerHTML=`<div class="ov s
   $('#srQ').addEventListener('input',paint);setTimeout(()=>$('#srQ').focus(),50);
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-sri]');if(!b)return;const x=L[+b.dataset.sri];$('#ovl').innerHTML='';try{x.fn()}catch(er){}}}
 $('#bSrch').onclick=e=>{e.stopPropagation();srchOpen()};
+
+/* ---- fold & show more: any card in a page folds from its title (remembered per page), long lists show 5 rows with «عرض الكل», and «طي الكل / فتح الكل» at the top ---- */
+const COL_SKIP=new Set(['daily','setup','help']);
+function colGet(){try{return JSON.parse(localStorage.getItem('roshan-col')||'{}')||{}}catch(e){return {}}}
+function colSet(o){try{localStorage.setItem('roshan-col',JSON.stringify(o))}catch(e){}}
+function colEnhance(v){const view=$('#view');if(!view||COL_SKIP.has(v))return;const st=colGet();
+  const cards=[...view.querySelectorAll('.card')].filter(c=>!c.closest('form,#slip,.slip,.nocol')&&c.querySelector(':scope>header>h3')&&c.children.length>1);
+  cards.forEach(c=>{const h=c.querySelector(':scope>header'),t=h.querySelector('h3').textContent.trim(),key=v+'|'+t;c.dataset.colk=key;h.classList.add('colh');
+    if(!h.querySelector('.colc'))h.insertAdjacentHTML('beforeend','<span class="colc" aria-hidden="true"></span>');h.setAttribute('role','button');h.setAttribute('aria-expanded',st[key]?'false':'true');h.tabIndex=0;c.classList.toggle('col',!!st[key])});
+  /* long lists */
+  view.querySelectorAll('.wdays,.sprows,.spmvs,.card table tbody,.rsvlist').forEach(L=>{if(L.closest('form,#slip,.nocol'))return;const kids=[...L.children].filter(x=>!x.classList.contains('lmore'));const lim=L.tagName==='TBODY'?8:5;if(kids.length<=lim+1)return;
+    const key=v+'|L|'+(L.closest('.card')?.dataset.colk||'')+'|'+kids.length,open=!!st[key];kids.forEach((k,i)=>k.classList.toggle('lhide',!open&&i>=lim));
+    const btn=document.createElement(L.tagName==='TBODY'?'tr':'div');btn.className='lmore';btn.dataset.lk=key;const lab=open?'عرض أقل ⌃':`عرض الكل (${kids.length}) ⌄`;
+    btn.innerHTML=L.tagName==='TBODY'?`<td colspan="20"><button type="button">${lab}</button></td>`:`<button type="button">${lab}</button>`;L.appendChild(btn)});
+  /* fold all / open all */
+  const ph=view.querySelector('.ph');if(ph&&cards.length>=3&&!view.querySelector('.colall')){const allC=cards.every(c=>c.classList.contains('col'));ph.insertAdjacentHTML('afterend',`<div class="colall"><button type="button" data-colall="${allC?'open':'fold'}">${allC?'⌄ فتح الكل':'⌃ طي الكل'}</button></div>`)}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const lm=t.closest('.lmore button');if(lm){const r=lm.closest('.lmore'),st=colGet();if(st[r.dataset.lk])delete st[r.dataset.lk];else st[r.dataset.lk]=1;colSet(st);const y=scrollY;render();scrollTo(0,y);return}
+  const ca=t.closest('[data-colall]');if(ca){const st=colGet(),fold=ca.dataset.colall==='fold';document.querySelectorAll('#view .card[data-colk]').forEach(c=>{if(fold)st[c.dataset.colk]=1;else delete st[c.dataset.colk]});colSet(st);const y=scrollY;render();scrollTo(0,y);return}
+  const h=t.closest('#view .card>header.colh');if(!h||t.closest('button,a,input,select,label,[data-act]'))return;const c=h.parentElement,k=c.dataset.colk,st=colGet();
+  const now=!c.classList.contains('col');c.classList.toggle('col',now);h.setAttribute('aria-expanded',now?'false':'true');if(now)st[k]=1;else delete st[k];colSet(st);
+  if(!now){c.classList.add('colopen');setTimeout(()=>c.classList.remove('colopen'),300)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#view .card>header.colh')){e.preventDefault();e.target.click()}});
 
 }
 </script>
