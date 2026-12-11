@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.136"><meta name="roshan-built" content="2026-12-11 21:22">
+<head><meta name="roshan-ver" content="1.0.137"><meta name="roshan-built" content="2026-12-11 21:29">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -1396,8 +1396,9 @@ function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.a
 async function logout(msg){try{if(typeof sessStop==='function')sessStop()}catch(e){}if(FB_ON){
   try{if(typeof actEnd==='function')await Promise.race([actEnd(),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   ME=null;try{if(typeof flush==='function'&&typeof dirty!=='undefined'&&dirty.size)await Promise.race([flush(),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  try{await AUTHN.signOut()}catch(e){}$('#pop').innerHTML='';$('#ovl').innerHTML='';showLogin();if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);
-  setTimeout(()=>{try{if(AUTHN.currentUser){AUTHN.signOut().finally(()=>location.reload())}}catch(e){location.reload()}},2500);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
+  const uid0=AUTHN.currentUser&&AUTHN.currentUser.uid;try{await Promise.race([AUTHN.signOut(),new Promise(r=>setTimeout(r,2000))])}catch(e){}$('#pop').innerHTML='';$('#ovl').innerHTML='';showLogin();if(msg)setTimeout(()=>$('#lErr').textContent=msg,300);
+  /* only if the same account is still signed in (not a new sign-in typed meanwhile) */
+  setTimeout(()=>{try{const cu=AUTHN.currentUser;if(cu&&cu.uid===uid0&&!ME)location.reload()}catch(e){}},4000);return}ME=null;lsSet('roshan-session',null);try{localStorage.removeItem('roshan-session')}catch(e){}$('#pop').innerHTML='';showLogin();if(msg)$('#lErr').textContent=msg}
 function showForm(id){['fSign','fIn','fRec','fKey'].forEach(x=>$('#'+x).hidden=x!==id)}
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#splash').hidden=true;
   if(FB_ON?!FB_SETUP:!USERS.length)showForm('fSign');else showForm('fIn');
@@ -4693,7 +4694,10 @@ async function fbLogin(un,p,er){
   /* fast path: the username login most accounts use; only look up a linked recovery email if that fails */
   let last=null;
   LAST_PW={key,p,t:Date.now()};
-  try{await AUTHN.signInWithEmailAndPassword(fbEmail(un),p);busy(false);return}catch(x){last=x}
+  /* a slow network never leaves the button spinning: after 15 s say so (the sign-in keeps going and still opens the app if it lands) */
+  const TO=new Promise((_,rj)=>setTimeout(()=>rj({code:'slow'}),15000));
+  try{await Promise.race([AUTHN.signInWithEmailAndPassword(fbEmail(un),p),TO]);busy(false);return}catch(x){last=x}
+  if(last&&last.code==='slow'){busy(false);er.textContent='الاتصال بطيء — انتظر شوي أو تأكد من الإنترنت وجرّب مرة ثانية';return}
   if(/user-not-found|wrong-password|invalid-credential|invalid-login/.test(last.code||'')){
     try{const d=await DB.doc('logins/'+key).get({source:'server'});const em=d.exists&&(d.data()||{}).email;
       if(em){try{await AUTHN.signInWithEmailAndPassword(em,p);busy(false);return}catch(x){last=x}}}catch(e){}}
