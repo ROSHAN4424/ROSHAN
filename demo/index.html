@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.128"><meta name="roshan-built" content="2026-12-11 11:23">
+<head><meta name="roshan-ver" content="1.0.129"><meta name="roshan-built" content="2026-12-11 11:33">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -2879,7 +2879,7 @@ const PDF_CSS=`*{box-sizing:border-box}body{margin:0;background:#fff;color:#1c1a
 .ibal{text-align:left}.ibal small{display:block;font-weight:700;font-size:14px;color:#111;text-align:left}.ibal b{display:block;font-size:30px;font-weight:700;color:#243057;direction:ltr;text-align:left;margin-top:2px}
 .im{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:2px solid #9a97b3;border-bottom:1px solid #e3def2;padding:10px 0;margin-bottom:20px}.imt span{display:block;font-size:11.5px;color:#55536e}.imt b{font-size:13.5px;color:#111}
 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.kp div{border:1px solid #e3def2;border-inline-start:3px solid #6b2fb3;border-radius:6px;padding:8px 10px}.kp span{display:block;font-size:11px;color:#6c6a85}.kp b{font-size:16px;direction:ltr;display:block;text-align:right}
-h2{font-size:15px;color:#6b2fb3;margin:20px 0 8px}h3{font-size:13.5px;color:#243057;margin:18px 0 6px;padding-inline-start:8px;border-inline-start:3px solid #6b2fb3}.note{font-size:12px;line-height:1.7;color:#555;background:#f4f1fc;border-radius:8px;padding:8px 12px;margin:8px 0}.mhd{display:flex;justify-content:space-between;align-items:center;background:#6b2fb3;color:#fff;border-radius:10px;padding:12px 16px;margin:0 0 12px;font-size:17px;font-weight:800}.mhd small{font-size:12px;font-weight:600;opacity:.9}.sub{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#243057;background:#f3eefb;border-radius:6px;padding:6px 10px;margin:12px 0 4px}
+h2{font-size:15px;color:#6b2fb3;margin:20px 0 8px}h3{font-size:13.5px;color:#243057;margin:18px 0 6px;padding-inline-start:8px;border-inline-start:3px solid #6b2fb3}.note{font-size:12px;line-height:1.7;color:#555;background:#f4f1fc;border-radius:8px;padding:8px 12px;margin:8px 0}.pl tr.sc td{background:#f3eefb;color:#6b2fb3;font-weight:800}.pl tr.tt td{font-weight:800;border-top:1.5px solid #c9bde6}.pl tr.gt td{font-weight:800;font-size:14px;background:#6b2fb3;color:#fff}.mhd{display:flex;justify-content:space-between;align-items:center;background:#6b2fb3;color:#fff;border-radius:10px;padding:12px 16px;margin:0 0 12px;font-size:17px;font-weight:800}.mhd small{font-size:12px;font-weight:600;opacity:.9}.sub{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#243057;background:#f3eefb;border-radius:6px;padding:6px 10px;margin:12px 0 4px}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}th{background:#6b2fb3;color:#fff;text-align:center;padding:8px 8px;font-weight:700;border-inline-start:2px solid #fff}th:first-child{border-inline-start:0}
 td{padding:7px 8px;border-bottom:1px solid #eeebf5;color:#111;text-align:center}td.n,th.n{text-align:center;direction:ltr;white-space:nowrap}td.n{font-weight:600}tfoot td{font-weight:700;background:#f3eefb;border-top:2px solid #6b2fb3;border-bottom:0}
 .slip{border:1px solid #e3def2;border-radius:12px;padding:6px 16px;margin-bottom:10px}.slip .r{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3def2;font-size:14px}.slip .r b{direction:ltr}.slip .t{font-weight:700;background:#f4f1fc;margin:0 -16px;padding:7px 16px}
@@ -4253,14 +4253,15 @@ function pnl(R){const N=x=>Number(x)||0,inR=d=>String(d)>=R.from&&String(d)<=R.t
   const gb=GF().b.length?gfB(brs):null;o.gb=gb;
   (A.days||[]).filter(d=>inR(d.date)&&(!gb||gb.includes(d.branch))).forEach(d0=>{const r=adjRow(d0),b=bdRow(d0);o.n++;o.sales+=b.sales;o.cash+=b.cash;o.bank+=b.bank;o.cards+=b.cards;o.fees+=b.fees;
     const xf=whXfer(d0);o.whXfer=(o.whXfer||0)+xf;['wh','gas','fuel','other'].forEach(k=>o.brExp[k]+=N(r[k])-(k==='wh'?xf:0));expRowsOf(d0).filter(e=>e.c==='pd').forEach(e=>o.pd[e.t==='draw'?'draw':'buy']+=N(e.a));
-    const x=o.byBr[d0.branch]=o.byBr[d0.branch]||{sales:0,exp:0};x.sales+=b.sales;x.exp+=N(r.wh)-xf+N(r.gas)+N(r.fuel)+N(r.other);
+    const x=o.byBr[d0.branch]=o.byBr[d0.branch]||{sales:0,exp:0,fees:0};x.sales+=b.sales;x.exp+=N(r.wh)-xf+N(r.gas)+N(r.fuel)+N(r.other);x.fees+=b.fees;
+    expRowsOf(d0).filter(e=>e.c==='pd').forEach(e=>{const q=(o.pdBy=o.pdBy||{})[e.p||'—']=(o.pdBy||{})[e.p||'—']||{draw:0,buy:0};q[e.t==='draw'?'draw':'buy']+=N(e.a)});
     const m=String(d0.date).slice(0,7),mm=o.months[m]=o.months[m]||{sales:0,cost:0};mm.sales+=b.sales;mm.cost+=N(r.wh)-xf+N(r.gas)+N(r.fuel)+N(r.other)+b.fees});
   (A.spend||[]).filter(x=>x.dir==='out'&&inR(x.date)).forEach(x=>{const a=N(x.amt),m=String(x.date).slice(0,7),mm=o.months[m]=o.months[m]||{sales:0,cost:0};
     /* the shop's boxes are its own expense: the monthly amount moved into a box counts as spent then;
        paying from the box later is just using money already counted */
     if(x.pot==='fixed'&&x.fund)o.boxIn+=a;
     if(String(x.pot).startsWith('box:')){o.boxSpent=(o.boxSpent||0)+a;return}o.pots[x.pot]=(o.pots[x.pot]||0)+a;
-    if(x.pend)o.pendT=(o.pendT||0)+a;const v=N(x.vat);if(v>0&&x.vatMode!=='excl')o.inVat+=v;mm.cost+=a});
+    if(x.pend){o.pendT=(o.pendT||0)+a;(o.pendBy=o.pendBy||{})[x.pot]=((o.pendBy||{})[x.pot]||0)+a}const v=N(x.vat);if(v>0&&x.vatMode!=='excl')o.inVat+=v;mm.cost+=a});
   o.brExpT=Object.values(o.brExp).reduce((a,v)=>a+v,0);o.potsT=Object.values(o.pots).reduce((a,v)=>a+v,0);
   /* VAT is left out of the profit on purpose (owner's choice): sales and costs as paid */
   o.outVat=o.sales*15/115;o.netSales=o.sales;
@@ -4315,11 +4316,39 @@ V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...
      <p class="hint" style="margin:0 16px 12px">«عليه» = ديونه وسحبياته اللي ما انسددت لين نهاية الفترة + اللي انخصم من أرباح هالفترة. ${isAdmin()&&sp.some(x=>x.open>0.009&&x.share>0)?'<button type="button" class="linkb" data-settle>خصم الديون من الأرباح الحين</button>':''}</p></div>`})()}
   ${ms.length>1?`<div class="card"><header><h3>شهر بشهر</h3></header><div class="pnl">${ms.map(([m,x])=>{const ns=x.sales;const c=x.cost;const n=ns-c;return `<div class="pr"><span>${esc(ymName(m))}<small> — مبيعات ${fm(x.sales)} · مصروف ${fm(c)}</small></span><b class="n ${n>=0?'good':'bad'}">${fm(n)}</b></div>`}).join('')}</div></div>`:''}
   <div class="card"><header><h3>المبيعات حسب الفرع</h3></header><div class="pnl">${Object.entries(o.byBr).map(([b,x])=>`<div class="pr"><span>فرع ${esc(b)}<small> — مصروفاته اليومية ${fm(x.exp)}</small></span><b class="n">${fm(x.sales)}</b></div>`).join('')||'<div class="empty">ما فيه يوميات</div>'}</div></div>`};
-PDF.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);
-  return {name:'صافي-الأرباح-'+R.from,html:pdfHead('صافي الأرباح — '+R.label,null,[o.net>=0?'صافي الربح':'صافي الخسارة',fm(o.net)+' ر.س'])+pk([['إجمالي المبيعات',o.sales],['إجمالي المصروفات',o.costsNet],['صافي الربح',o.net]])+
-   '<h2 data-b>الحساب</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['إجمالي المبيعات',o.sales],...L.map(([l,v])=>[l,-v]),['صافي الربح',o.net]])+
-   (pnlSplit(o,R).length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'عليه ديون/سحبيات',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],pnlSplit(o,R),['الإجمالي','100%',o.net,pnlSplit(o,R).reduce((a,x)=>a+x.owe,0),pnlSplit(o,R).reduce((a,x)=>a+x.due,0)]):'')+
-   '<h2 data-b>للعلم</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],[['منها محوّل للصناديق (محسوب مصروف)',o.boxIn],['صُرف من الصناديق (محسوب من قبل)',o.boxSpent||0],['من المصروفات: مسجّل وبانتظار التحويل',o.pendT||0],['نقد مسلّم لعهدة المستودع (تحويل)',o.whXfer||0],['سحبيات الشركاء',o.pd.draw],['مشتريات الشركاء من المحل',o.pd.buy],['صافي الربح بعد السحبيات',o.afterDraw],['فواتير شركات غير مسددة',o.unpaid]])+pfoot()}};
+PDF.profit=()=>{const R=RG(),o=pnl(R),N=x=>Number(x)||0;
+  /* the month before, for comparison */
+  const pm=(()=>{const [y,m]=R.from.slice(0,7).split('-').map(Number),d=new Date(y,m-2,1),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {from:ym+'-01',to:ymEnd(ym),label:ymName?ymName(ym):ym}})();const q=pnl(pm),hasP=q.n>0||q.potsT>0;
+  const potL=k=>(POTS.find(p=>p[0]===k)||[0,k])[1];
+  const L=o=>({wh0:N(o.brExp.wh),gas:N(o.brExp.gas),fuel:N(o.brExp.fuel),oth:N(o.brExp.other),fees:N(o.fees),wh:N(o.pots.wh),dly:N(o.pots.dly),fix:N(o.pots.fixed)-N(o.boxIn),pay:N(o.pots.pay),co:N(o.pots.co),box:N(o.boxIn)});
+  const a=L(o),b=L(q),op=x=>x.wh0+x.gas+x.fuel+x.oth+x.fees+x.wh+x.dly,fx=x=>x.fix+x.pay+x.co;
+  const S1=o.sales,S0=q.sales,opP=S1-op(a),opQ=S0-op(b),bfP=opP-fx(a),bfQ=opQ-fx(b);
+  const pc=v=>S1?(Math.round(v/S1*1000)/10)+'%':'—',ch=(v,w)=>{if(!hasP)return '';const d=r2s(v-w);return d===0?'—':(d>0?'▲ ':'▼ ')+fm(Math.abs(d))};
+  const row=(t,v,w,cls,neg)=>`<tr data-b class="${cls||''}"><td style="text-align:start">${t}</td><td class="n">${neg&&v?'−'+fm(v):fm(v)}</td><td class="n">${cls==='tt'||cls==='gt'||!neg?pc(v):pc(v)}</td>${hasP?`<td class="n">${neg&&w?'−'+fm(w):fm(w)}</td><td class="n">${ch(v,w)}</td>`:''}</tr>`;
+  const ln=(t,k,neg=1)=>a[k]||b[k]?row(t,a[k],b[k],'',neg):'';
+  const sec=t=>`<tr data-b class="sc"><td colspan="${hasP?5:3}" style="text-align:start">${t}</td></tr>`;
+  const calc=`<table class="pl"><thead><tr data-b><th style="text-align:start">البند</th><th class="n">${esc(R.label)}</th><th class="n">% من المبيعات</th>${hasP?`<th class="n">${esc(pm.label)}</th><th class="n">التغيّر</th>`:''}</tr></thead><tbody>
+    ${row('<b>إجمالي المبيعات</b>',S1,S0,'tt')}
+    ${sec('١. مصاريف التشغيل')}${ln('سحبيات المستودع من نقد الفروع','wh0')}${ln('غاز','gas')}${ln('بنزين','fuel')}${ln('مصروفات أخرى في الفروع','oth')}${ln('رسوم الشبكة (مدى والبطاقات)','fees')}${ln('مصروفات المستودع (العهدة)','wh')}${ln('المصروفات اليومية','dly')}
+    ${row('<b>الربح التشغيلي</b>',opP,opQ,'tt')}
+    ${sec('٢. المصروفات الثابتة والرواتب والشركات')}${ln('مصروفات ثابتة شهرية (بدون الصناديق)','fix')}${ln('الرواتب','pay')}${ln('الشركات والموردين','co')}
+    ${row('<b>صافي الربح قبل الادخار</b>',bfP,bfQ,'tt')}
+    ${a.box||b.box?sec('٣. الادخار')+ln('تحويل للصناديق','box'):''}
+    ${row('<b>صافي الربح</b>',o.net,q.net,'gt')}</tbody></table>`;
+  const pend=Object.entries(o.pendBy||{}).filter(x=>x[1]);
+  const brs=Object.entries(o.byBr).map(([b,x])=>({b,s:x.sales,e:x.exp+x.fees,p:x.sales-x.exp-x.fees})).sort((x,y)=>y.s-x.s);
+  const sp=pnlSplit(o,R).map(r=>({...r,draw:N(((o.pdBy||{})[r.p]||{}).draw),buy:N(((o.pdBy||{})[r.p]||{}).buy)}));
+  const top=(A.spend||[]).filter(x=>x.dir==='out'&&!String(x.pot).startsWith('box:')&&String(x.date)>=R.from&&String(x.date)<=R.to).sort((x,y)=>SPN(y.amt)-SPN(x.amt)).slice(0,10);
+  return {name:'صافي-الأرباح-'+R.from,html:pdfHead('صافي الأرباح — '+R.label,null,[o.net>=0?'صافي الربح':'صافي الخسارة',fm(o.net)+' ر.س'])+
+   pk([['إجمالي المبيعات',S1],['إجمالي المصروفات',o.costsNet],['صافي الربح',o.net],['هامش الربح',(Math.round(o.margin*10)/10)+'%']])+
+   '<h2 data-b>حساب الربح</h2>'+calc+
+   (pend.length?`<div class="note" data-b>🔒 من المصروفات أعلاه <b>${fm(o.pendT)} ر.س</b> مسجّلة وبانتظار التحويل (${pend.map(([k,v])=>esc(potL(k))+' '+fm(v)).join('، ')}) — محسوبة على الشهر لأنها مستحقة عليه.</div>`:'')+
+   (o.boxIn?`<div class="note" data-b>💰 التحويل للصناديق (${fm(o.boxIn)} ر.س) ادخار للمحل — محسوب من المصروفات، والصرف من الصناديق بعدين ما ينحسب مرة ثانية.</div>`:'')+
+   (brs.length>1?'<h2 data-b>ربح كل فرع (قبل المصروفات المشتركة)</h2>'+ptable([{h:'الفرع',v:r=>r.b},{h:'المبيعات',v:r=>r.s,n:1},{h:'مصاريفه المباشرة',v:r=>r.e,n:1},{h:'الربح المباشر',v:r=>r.p,n:1},{h:'% من المبيعات',v:r=>r.s?(Math.round(r.p/r.s*1000)/10)+'%':'—'}],brs,['الإجمالي',S1,brs.reduce((t,r)=>t+r.e,0),brs.reduce((t,r)=>t+r.p,0),''])+`<div class="note" data-b>المصروفات المشتركة (المستودع، اليومية، الثابتة، الرواتب، الشركات، الصناديق): <b>${fm(r2s(a.wh+a.dly+fx(a)+a.box))} ر.س</b>.</div>`:'')+
+   (sp.length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'سحب هالشهر',v:r=>r.draw,n:1},{h:'مشتريات هالشهر',v:r=>r.buy,n:1},{h:'الباقي عليه',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],sp,['الإجمالي','100%',o.net,sp.reduce((t,x)=>t+x.draw,0),sp.reduce((t,x)=>t+x.buy,0),sp.reduce((t,x)=>t+x.owe,0),sp.reduce((t,x)=>t+x.due,0)])+
+     '<div class="note" data-b>المستحق له = حصته − الباقي عليه. السحبيات والمشتريات اللي انسددت ما تنخصم من حصته.</div>':'')+
+   (top.length?'<h2 data-b>أعلى 10 مصروفات في الفترة</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'البطاقة',v:r=>potL(r.pot)},{h:'البيان',v:r=>spWho(r)||r.desc||'—'},{h:'المبلغ',v:r=>SPN(r.amt),n:1},{h:'% من المبيعات',v:r=>pc(SPN(r.amt))}],top):'')+
+   (o.unpaid?`<div class="note" data-b>فواتير شركات غير مسددة: <b>${fm(o.unpaid)} ر.س</b> — ما تدخل في الربح لين تنسدد.</div>`:'')+pfoot()}};
 
 PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
   const up=all.filter(x=>x.st==='open').sort((a,b)=>a.ed.localeCompare(b.ed)),past=all.filter(x=>x.st!=='open').sort((a,b)=>b.ed.localeCompare(a.ed));
