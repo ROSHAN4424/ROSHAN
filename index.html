@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="86bcb6de5d"><meta name="roshan-ver" content="1.0.148"><meta name="roshan-built" content="2026-12-12 02:02"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="e974e7c024"><meta name="roshan-ver" content="1.0.149"><meta name="roshan-built" content="2026-12-12 02:19"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -2544,7 +2544,9 @@ function accMore(){document.querySelectorAll('#view .mgrp').forEach(g=>{if(g.has
   const d=document.createElement('details');d.className='mgrp acc';d.dataset.acc=key;{const st=(tabState.acc||{})[key];if(st||(st==null&&g.hasAttribute('data-open')))d.open=true}
   const sm=document.createElement('summary');sm.innerHTML=`<span>${esc(t)}</span><small>${g.querySelectorAll(':scope>.mrow,:scope>.mfr').length} خيار</small>`;h.remove();
   const b=document.createElement('div');b.className='accb';while(g.firstChild)b.appendChild(g.firstChild);d.append(sm,b);g.replaceWith(d)})}
-document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.acc[data-acc]')){tabState.acc=tabState.acc||{};tabState.acc[d.dataset.acc]=d.open}},true);
+/* open/closed groups are remembered on this phone, not only until the app closes */
+try{tabState.acc=JSON.parse(localStorage.getItem('roshan-acc')||'{}')||{}}catch(e){tabState.acc={}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.acc[data-acc]')){tabState.acc=tabState.acc||{};tabState.acc[d.dataset.acc]=d.open;try{localStorage.setItem('roshan-acc',JSON.stringify(tabState.acc))}catch(x){}}},true);
 
 /* ===== ملخص موظف الإدخال: today first, then the week, then the month — not a copy of "محفظتي" ===== */
 function entrySummary(){const hr=new Date().getHours(),bs=myBranches(),today=todayIso(),me=ME.username;
@@ -3302,13 +3304,13 @@ function walletDetail(b){const w=walletData(b);const mx=Math.max(1,...Object.val
   return `<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-wback>‹ المحافظ</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير المحفظة</button></div>${rgChip()}
    <div class="wcard w0 big"><div class="wtop"><span>المحفظة المالية</span><svg class="i"><use href="#i-wallet"/></svg></div><b class="wname">فرع ${esc(b)}</b>
     <div class="wbal"><small>إيرادات ${esc(RG().label)}</small><b class="n">${fm(w.all)}<small class="cur">ر.س</small></b><small>${w.n} يومية${w.fees?' · رسوم الشبكة '+fm(w.fees)+' ر.س':''}</small></div></div>
-   <div class="wvsrcs">${w.src.map(([k,l,ic])=>{const rows=w.days.filter(x=>w.val(x.r,k)).sort((a,c)=>String(c.d.date).localeCompare(a.d.date));return `<div class="wvsrc ${open===k?'on':''}">
-     <button type="button" class="wsh" data-wsrc="${esc(k)}" aria-expanded="${open===k}"><span class="wic">${ic}</span><span class="wst"><b>${esc(l)}</b><small>${rows.length} يوم · ${fm(w.all?w.tot[k]/w.all*100:0,1)}%</small></span><b class="n">${fm(w.tot[k])}</b><em>‹</em></button>
+   <div class="wvsrcs">${w.src.map(([k,l,ic])=>{const rows=w.days.filter(x=>w.val(x.r,k)).sort((a,c)=>String(c.d.date).localeCompare(a.d.date));return `<div class="wvsrc ${wOpenHas(k)?'on':''}">
+     <button type="button" class="wsh" data-wsrc="${esc(k)}" aria-expanded="${wOpenHas(k)}"><span class="wic">${ic}</span><span class="wst"><b>${esc(l)}</b><small>${rows.length} يوم · ${fm(w.all?w.tot[k]/w.all*100:0,1)}%</small></span><b class="n">${fm(w.tot[k])}</b><em>‹</em></button>
      <div class="wbar"><i style="width:${w.tot[k]/mx*100}%"></i></div>
-     ${open===k?`<div class="wdays">${rows.map(x=>`<div><span>${esc(dl(x.d.date))}${x.d.diffSrc&&diffKey(x.d)===k&&diffSigned(x.d)?` <small class="${diffSigned(x.d)<0?'bad':'ok'}">${diffSigned(x.d)<0?'عجز':'فايض'} ${fm(Math.abs(diffSigned(x.d)))}</small>`:''}</span><b class="n">${fm(w.val(x.r,k))}</b>${(x.r.depNotes||[]).filter(t=>t.k===k).map(t=>`<small class="wdn">${esc(t.t)} · ${fm(t.a)}</small>`).join('')}</div>`).join('')||'<div class="empty">ما فيه مبالغ</div>'}</div>`:''}</div>`}).join('')}</div>`}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-wbr]');if(c){tabState.wBr=c.dataset.wbr;tabState.wSrc=null;render();scrollTo(0,0);return}
+     ${wOpenHas(k)?`<div class="wdays">${rows.map(x=>`<div><span>${esc(dl(x.d.date))}${x.d.diffSrc&&diffKey(x.d)===k&&diffSigned(x.d)?` <small class="${diffSigned(x.d)<0?'bad':'ok'}">${diffSigned(x.d)<0?'عجز':'فايض'} ${fm(Math.abs(diffSigned(x.d)))}</small>`:''}</span><b class="n">${fm(w.val(x.r,k))}</b>${(x.r.depNotes||[]).filter(t=>t.k===k).map(t=>`<small class="wdn">${esc(t.t)} · ${fm(t.a)}</small>`).join('')}</div>`).join('')||'<div class="empty">ما فيه مبالغ</div>'}</div>`:''}</div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-wbr]');if(c){tabState.wBr=c.dataset.wbr;render();scrollTo(0,0);return}
   if(e.target.closest('[data-wback]')){tabState.wBr=null;render();return}
-  const s=e.target.closest('[data-wsrc]');if(s){tabState.wSrc=tabState.wSrc===s.dataset.wsrc?null:s.dataset.wsrc;render()}});
+  const s=e.target.closest('[data-wsrc]');if(s){const o=wOpenGet(),k=s.dataset.wsrc;if(o[k])delete o[k];else o[k]=1;wOpenSet(o);const y=scrollY;render();scrollTo(0,y)}});
 
 /* ===== wallet report: one branch, or all branches combined ===== */
 function walletRows(brs){const out=[];brs.forEach(b=>{const w=walletData(b);w.days.forEach(({d,r})=>{const o={date:d.date,branch:b,diff:diffSigned(d)};let t=0;w.src.forEach(([k])=>{o[k]=w.val(r,k);t+=o[k]});o.total=t;o.fees=cardFees({cardFees:A.cardFees||[]},d,(+d.mada||0)+(+d.madaDriver||0));out.push(o)})});return out.sort((a,b)=>String(a.date).localeCompare(b.date)||String(a.branch).localeCompare(b.branch))}
@@ -3374,9 +3376,9 @@ function allDetail(brs){const D=allData(brs);const open=tabState.wSrc;
    <div class="wcard wall big"><div class="wtop"><span>إجمالي كل الفروع</span><span class="wic2">🏢</span></div><b class="wname">${D.W.map(([b])=>esc(b)).join(' + ')}</b>
     <div class="wbal"><small>إيرادات ${esc(RG().label)}</small><b class="n">${fm(D.all)}<small class="cur">ر.س</small></b><small>${D.n} يومية</small></div>
     <div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(D.all)}</b></span><span><small>المصروف منها</small><b class="n">${fm(D.used)}</b></span><span><small>المتبقي</small><b class="n">${fm(D.rem)}</b></span></div></div>
-   <div class="wvsrcs">${D.M.map(m=>`<div class="wvsrc ${open===m.k?'on':''}">
-     <button type="button" class="wsh" data-wsrc="${esc(m.k)}" aria-expanded="${open===m.k}"><span class="wic">${m.ic}</span><span class="wst"><b>${esc(m.l)}</b><small>${D.W.map(([b],i)=>esc(b)+' '+fm(m.per[i].v)).join(' + ')}</small></span><span class="wcol"><b class="n">${fm(m.t)}</b><small>متبقي ${fm(m.rem)}</small></span><em>‹</em></button>
-     ${open===m.k?`<div class="wab"><h5>الإيراد من الفروع</h5>${m.per.map(x=>`<div class="wal"><span>فرع ${esc(x.b)}</span><i><u style="width:${m.t?x.v/m.t*100:0}%"></u></i><b class="n">${fm(x.v)}</b></div>`).join('')}
+   <div class="wvsrcs">${D.M.map(m=>`<div class="wvsrc ${wOpenHas(m.k)?'on':''}">
+     <button type="button" class="wsh" data-wsrc="${esc(m.k)}" aria-expanded="${wOpenHas(m.k)}"><span class="wic">${m.ic}</span><span class="wst"><b>${esc(m.l)}</b><small>${D.W.map(([b],i)=>esc(b)+' '+fm(m.per[i].v)).join(' + ')}</small></span><span class="wcol"><b class="n">${fm(m.t)}</b><small>متبقي ${fm(m.rem)}</small></span><em>‹</em></button>
+     ${wOpenHas(m.k)?`<div class="wab"><h5>الإيراد من الفروع</h5>${m.per.map(x=>`<div class="wal"><span>فرع ${esc(x.b)}</span><i><u style="width:${m.t?x.v/m.t*100:0}%"></u></i><b class="n">${fm(x.v)}</b></div>`).join('')}
       <div class="wal tot"><span>الإجمالي</span><i></i><b class="n">${fm(m.t)}</b></div>
       <h5>وين صُرف</h5>${m.uses.map(u=>`<div class="wal out"><span>${esc(u.l)}</span><i><u style="width:${m.t?Math.min(100,u.v/m.t*100):0}%"></u></i><b class="n">− ${fm(u.v)}</b></div>`).join('')||'<div class="wal"><span>ما صُرف منه شي هالشهر</span></div>'}
       <div class="wal tot ${m.rem<0?'neg':''}"><span>المتبقي</span><i></i><b class="n">${fm(m.rem)}</b></div></div>`:''}</div>`).join('')}</div>`}
@@ -3477,6 +3479,11 @@ function pdOpenSync(){if(!isAdmin()||typeof FB_ON==='undefined'||!FB_ON||typeof 
 function pdLeftFor(p,extra){const base=(FB_ON&&!isAdmin())?(PDOPEN?(+PDOPEN[p]||0):null):((pdBal(null,null)[p]||{}).rem||0);if(base==null)return null;
   const mine=new Set((extra||[]).map(x=>x.id));const wait=(A.days||[]).flatMap(r=>(Array.isArray(r.pdR)?r.pdR:[]).filter(x=>!x.ok&&x.p===p&&!mine.has(x.id))).reduce((a,x)=>a+(+x.a||0),0)+(extra||[]).filter(x=>!x.ok&&x.p===p).reduce((a,x)=>a+(+x.a||0),0);
   return Math.max(0,r2s(base-wait))}
+
+/* which money sources are expanded in the wallet: several can stay open, and they stay open next time */
+function wOpenGet(){try{return JSON.parse(localStorage.getItem('roshan-wopen')||'{}')||{}}catch(e){return {}}}
+function wOpenSet(o){try{localStorage.setItem('roshan-wopen',JSON.stringify(o))}catch(e){}}
+const wOpenHas=k=>!!wOpenGet()[k];
 
 /* ================= VAT: purchase invoices register + VAT return ================= */
 const vatRate=()=>Number((A.biz||{}).rate??15)||15;
