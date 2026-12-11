@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.130"><meta name="roshan-built" content="2026-12-11 11:57">
+<head><meta name="roshan-ver" content="1.0.131"><meta name="roshan-built" content="2026-12-11 12:13">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -2988,7 +2988,9 @@ async function exportPdf(kind,asImg,ret){
       /* the "prepared by" line sits at the bottom of the last page instead of taking a page of its own */
       if(el.classList&&el.classList.contains('ft')){cur.append(el);if(!fits()){el.remove();el.style.cssText+=';position:absolute;left:48px;right:48px;bottom:26px;margin:0';cur.parentNode.append(el)}return}
       if(el.hasAttribute&&el.hasAttribute('data-pb')&&cur.childElementCount)newPage();
-      cur.append(el);if(fits())return;el.remove();
+      const room=AV-cur.scrollHeight;cur.append(el);if(fits())return;el.remove();
+      /* a long table goes on filling this page (header repeated on the next), instead of leaving a big gap */
+      if(el.tagName==='TABLE'&&room>200&&el.tBodies[0]&&el.tBodies[0].rows.length>=5)return splitTable(el);
       /* not enough room: start a new page (taking any heading along) if the block fits on a page of its own */
       const hadMore=[...cur.children].some(x=>!isHead(x));
       if(hadMore){carry();cur.append(el);if(fits())return;el.remove()}
@@ -2999,7 +3001,7 @@ async function exportPdf(kind,asImg,ret){
     function splitTable(t){const th=t.tHead,tf=t.tFoot,rows=[...(t.tBodies[0]?t.tBodies[0].rows:[])];
       const shell=()=>{const n=t.cloneNode(false);if(th)n.append(th.cloneNode(true));const tb=d.createElement('tbody');n.append(tb);cur.append(n);return tb};
       let tb=shell();if(!fits()&&cur.childElementCount>1){tb.parentNode.remove();carry();tb=shell()}
-      for(const r of rows){tb.append(r);if(!fits()&&tb.rows.length>1){r.remove();newPage();tb=shell();tb.append(r)}}
+      for(const r of rows){tb.append(r);if(!fits()&&tb.rows.length>1){r.remove();const lr=tb.rows[tb.rows.length-1],mv=lr&&lr.classList.contains('sc')&&tb.rows.length>1?lr:null;if(mv)mv.remove();newPage();tb=shell();if(mv)tb.append(mv);tb.append(r)}}
       if(tf){tb.parentNode.append(tf);if(!fits()&&tb.rows.length>1){tf.remove();const last=tb.rows[tb.rows.length-1];last.remove();newPage();tb=shell();tb.append(last);tb.parentNode.append(tf)}}}
     newPage();blocks.forEach(place);
     /* the footer line goes at the end; drop empty trailing pages */
