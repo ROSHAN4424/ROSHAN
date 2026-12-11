@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.158"><meta name="roshan-built" content="2026-12-12 02:45">
+<head><meta name="roshan-ver" content="1.0.159"><meta name="roshan-built" content="2026-12-12 02:48">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4168,7 +4168,7 @@ function srcFlow(){const R=RG(),inP=d=>{d=String(d).slice(0,10);return d>=R.from
     const byCard={};out.forEach(x=>byCard[x.card]=r2s((byCard[x.card]||0)+x.a));
     const byBr={};inc.filter(x=>x.b).forEach(x=>byBr[x.b]=r2s((byBr[x.b]||0)+x.a));
     return {k,l,inc,out,fee:r2s(fee),sales,pdIn,incT,outT,open,close,free,inCards,rsv,rsvT,byCard,byBr,left:k==='cash'?cashData(brs).pend:0}}).filter(s=>s.incT||s.outT||Math.abs(s.close)>0.009||Math.abs(s.open)>0.009)}
-PDF.srcflow=()=>{const fk=tabState.flowK==='cashg'?'cash':tabState.flowK;const F=srcFlow().filter(s=>!fk||s.k===fk),T=f=>r2s(F.reduce((a,s)=>a+f(s),0)),ic=k=>k==='cash'?'💵':k==='mada'?'💳':'🏦',nm=s=>s.l.replace(/^تحويل /,'');
+PDF.srcflow=()=>{{const fb=tabState.flowB&&myBranches().includes(tabState.flowB)?tabState.flowB:null;if(tabState.flowK==='cashg'||fb)return PDF.flowb(tabState.flowK||'cashg',fb)}const fk=tabState.flowK==='cashg'?'cash':tabState.flowK;const F=srcFlow().filter(s=>!fk||s.k===fk),T=f=>r2s(F.reduce((a,s)=>a+f(s),0)),ic=k=>k==='cash'?'💵':k==='mada'?'💳':'🏦',nm=s=>s.l.replace(/^تحويل /,'');
   let h=pdfHead('تقرير وسائل الدفع',null,['المتبقي في كل الوسائل',fm(T(s=>s.close))+' ر.س'])+
    pk([['الوارد',T(s=>s.incT)],['المصروف',T(s=>s.outT)],['المتبقي',T(s=>s.close)],...(T(s=>s.rsvT)?[['منه محجوز لسداد',T(s=>s.rsvT)]]:[])])+
    '<h2 data-b>الملخص حسب وسيلة الدفع</h2>'+ptable([{h:'الوسيلة',v:s=>nm(s)},{h:'رصيد سابق',v:s=>s.open,n:1},{h:'الوارد',v:s=>s.incT,n:1},{h:'المصروف',v:s=>s.outT,n:1},{h:'المتبقي',v:s=>s.close,n:1},{h:'محجوز',v:s=>s.rsvT,n:1},{h:'المتاح',v:s=>r2s(s.close-s.rsvT),n:1}],F,['الإجمالي',T(s=>s.open),T(s=>s.incT),T(s=>s.outT),T(s=>s.close),T(s=>s.rsvT),T(s=>s.close-s.rsvT)]);
@@ -4274,7 +4274,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* choose one payment way (cash, a bank, mada) and see it in full */
 function flowPick(){const L=spSplitSrcs(),k=tabState.flowK||'',bs=myBranches().filter(b=>salesBranches(S).includes(b)),fb=tabState.flowB||'';
   const brRow=bs.length>1?`<div class="flpick flbr"><span>الفرع:</span>${[['','كل الفروع'],...bs.map(b=>[b,'فرع '+b])].map(([x,l])=>`<button type="button" data-flowb="${esc(x)}" aria-pressed="${x===fb}">${esc(l)}</button>`).join('')}</div>`:'';
-  return brRow+`<div class="flpick">${[...(fb?[]:[['','الكل']]),['cashg','النقد'],...L.map(([x,l])=>[x,l.replace(/^تحويل /,'')])].map(([x,l])=>`<button type="button" data-flowk="${esc(x)}" aria-pressed="${x===k}">${esc(l)}</button>`).join('')}</div>`}
+  return `<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button type="button" class="btn sm pri" data-srcxp>⬇️ تصدير</button></div>`+brRow+`<div class="flpick">${[...(fb?[]:[['','الكل']]),['cashg','النقد'],...L.map(([x,l])=>[x,l.replace(/^تحويل /,'')])].map(([x,l])=>`<button type="button" data-flowk="${esc(x)}" aria-pressed="${x===k}">${esc(l)}</button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-flowk],[data-flowb]');if(!b)return;if(b.dataset.flowb!=null){tabState.flowB=b.dataset.flowb||null;if(tabState.flowB&&!tabState.flowK)tabState.flowK='cashg'}else tabState.flowK=b.dataset.flowk||null;render()});
 function flowOne(k){const s=srcFlow().find(x=>x.k===k),R=RG(),nm=spSrcL(k).replace(/^تحويل /,''),ic=k==='cash'?'💵':k==='mada'?'💳':'🏦';
   const head=`<div class="ph"><div><h2>وسائل الدفع — ${esc(nm)}</h2><p>${esc(R.label)} — الإيرادات والمصروف بالتفصيل، وكم الباقي ووين مكانه.</p></div><button type="button" class="btn" data-srcxp><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>${rgChip('g',1)}${flowPick()}`;
@@ -4333,6 +4333,30 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
   if(b=t.closest('[data-spretf]')){e.stopPropagation();if(!isAdmin())return;spRetForm(b.dataset.spretf);return}
   if(b=t.closest('[data-spret]')){if(!isAdmin())return;const r=(A.spend||[]).find(x=>x.id===b.dataset.spret);if(!r)return;
     askSheet(`تحذف الإرجاع (${fm(-SPN(r.amt))} ر.س إلى ${esc(spSrcL(r.src).replace('تحويل ',''))})؟ يرجع المبلغ للبطاقة.`,'حذف الإرجاع',()=>{A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف إرجاع',(POTS.find(x=>x[0]===r.pot)||[0,''])[1],fm(-SPN(r.amt)));commit('انحذف الإرجاع','spend')})}},true);
+
+/* PDF for the branch / «النقد» views of the payment-methods page */
+function flowbH(k,b){const R=RG(),N=SPN,inP=d=>String(d).slice(0,10)>=R.from&&String(d).slice(0,10)<=R.to,nm=k==='cashg'?'النقد':spSrcL(k).replace(/^تحويل /,''),bs=b?[b]:myBranches(),bl=b?'فرع '+b:'كل الفروع';
+  const days=(A.days||[]).filter(d=>bs.includes(d.branch)&&inP(d.date)).sort((x,y)=>String(x.date).localeCompare(y.date));
+  const dcol={h:'التاريخ',v:r=>dl2(r.d.date)+(b?'':' — فرع '+r.d.branch)};
+  if(k==='cash'){const L=days.filter(d=>d.received).map(d=>({d,a:d.recvAmt!=null?N(d.recvAmt):dayRem(d)})).filter(x=>x.a);const t=r2s(L.reduce((a,x)=>a+x.a,0)),lf=r2s(days.filter(d=>!d.received).reduce((a,d)=>a+Math.max(0,dayRem(d)),0));
+    return pdfHead(bl+' — النقد المستلم',null,['المستلم',fm(t)+' ر.س'])+pk([['المستلم',t],['عند الفرع ما انستلم',lf]])+'<h2 data-b>النقد المستلم حسب اليوم</h2>'+ptable([dcol,{h:'استلمه',v:r=>r.d.recvBy?nameOf(r.d.recvBy):''},{h:'المبلغ',v:r=>r.a,n:1}],L,['الإجمالي','',t])}
+  if(k!=='cashg'){const amt=d=>{const r=adjRow(d);return k==='mada'?N(r.mada)+N(r.madaDriver):N((r.bank||{})[k.slice(5)])};const L=days.map(d=>({d,a:amt(d)})).filter(x=>x.a);const t=r2s(L.reduce((a,x)=>a+x.a,0));
+    return pdfHead(bl+' — '+nm,null,['الإيرادات',fm(t)+' ر.س'])+'<h2 data-b>إيرادات '+esc(nm)+' حسب اليوم</h2>'+ptable([dcol,{h:'المبلغ',v:r=>r.a,n:1}],L,['الإجمالي',t])+'<div class="note" data-b>المبالغ تدخل حساب المحل مباشرة، والصرف منها مشترك لكل الفروع.</div>'}
+  const cats={};let gross=0,rec=0,left=0,pdr=0;const G=[];
+  days.forEach(d=>{const r=adjRow(d);if(N(r.cash))G.push({d,a:N(r.cash)});gross+=N(r.cash);pdr+=typeof pdRecvOf==='function'?pdRecvOf(d):0;expRowsOf(d).forEach(e=>{if(e.c==='pd'&&e.t!=='draw'&&e.t!=='buy'&&!e.p)return;const a=N(e.a);if(!a)return;const c=(EXC.find(x=>x[0]===e.c)||[0,'🧾','أخرى'])[2];(cats[c]=cats[c]||[]).push({d,a,n:e.n||e.p||''})});
+    if(d.received)rec+=d.recvAmt!=null?N(d.recvAmt):dayRem(d);else left+=Math.max(0,dayRem(d))});
+  const exT=r2s(Object.values(cats).flat().reduce((a,x)=>a+x.a,0));gross=r2s(gross);rec=r2s(rec);left=r2s(left);pdr=r2s(pdr);const hand=r2s(gross+pdr-exT),diff=r2s(hand-rec-left);
+  let h=pdfHead(bl+' — النقد',null,['للتسليم',fm(hand)+' ر.س'])+pk([['نقد المبيعات',gross],[b?'صرف الفرع':'صرف الفروع',exT],...(pdr?[['سداد ديون',pdr]]:[]),['للتسليم',hand]]);
+  h+='<h2 data-b>① نقد المبيعات</h2>'+ptable([dcol,{h:'الكاشير',v:r=>r.d.by?nameOf(r.d.by):''},{h:'المبلغ',v:r=>r.a,n:1}],G,['الإجمالي','',gross]);
+  const CE=Object.entries(cats).sort((a,c)=>c[1].reduce((s,x)=>s+x.a,0)-a[1].reduce((s,x)=>s+x.a,0));
+  h+='<h2 data-b>② المصروف من نقد '+(b?'الفرع':'الفروع')+' قبل التسليم</h2>';
+  if(CE.length){h+=ptable([{h:'البند',v:r=>r[0]},{h:'عدد',v:r=>r[1].length,n:1},{h:'المبلغ',v:r=>r[1].reduce((s,x)=>s+x.a,0),n:1}],CE,['الإجمالي',CE.reduce((s,c)=>s+c[1].length,0),exT]);
+    CE.forEach(([c,L])=>{h+='<h3 data-b>'+esc(c)+'</h3>'+ptable([dcol,{h:'البيان',v:r=>r.n},{h:'المبلغ',v:r=>r.a,n:1}],L.slice().sort((x,y)=>String(x.d.date).localeCompare(y.d.date)),['الإجمالي','',r2s(L.reduce((s,x)=>s+x.a,0))])})}
+  else h+='<div class="note" data-b>ما انصرف شي من النقد.</div>';
+  const W=[...(pdr?[['منه سداد ديون شركاء',pdr]]:[]),['سلّمته الفروع واستلمته',rec],['عند الفرع ما انستلم',left],...(Math.abs(diff)>0.009?[['فرق',diff]]:[])];
+  h+='<h2 data-b>③ الباقي ووين مكانه</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'المبلغ',v:r=>r[1],n:1}],W,['للتسليم',hand]);
+  return h}
+PDF.flowb=(k,b)=>{const nm=k==='cashg'?'النقد':k==='cash'?'النقد-المستلم':spSrcL(k).replace(/^تحويل /,'');return {name:'تقرير-وسائل-الدفع-'+(b?'فرع-'+b+'-':'')+nm.replace(/\s+/g,'-'),html:flowbH(k,b)+pfoot()}};
 
 /* ================= الملخص: the first screen — day / week / month, compare, branch filter, charts ================= */
 const SM_PAL=['#6d3df0','#12a36f','#f0a030','#e5484d','#2f6fed','#c03fb0'];
