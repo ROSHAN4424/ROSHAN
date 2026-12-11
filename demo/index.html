@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.139"><meta name="roshan-built" content="2026-12-11 21:51">
+<head><meta name="roshan-ver" content="1.0.140"><meta name="roshan-built" content="2026-12-11 22:01">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -773,6 +773,7 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .whq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whqb{display:grid;gap:2px;text-align:start;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.whqb small{color:var(--mute);font-weight:500;font-size:12px}.whqb.rep{grid-column:1/-1;background:var(--soft)}.whunp{display:block;color:var(--ink);text-decoration:none}
 .ckl .ckr{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;cursor:pointer}.ckl .ckr input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--p)}.ckh{font-size:12.5px;color:var(--mute);margin:8px 0 0}.ckh.bad{color:#c62828;font-weight:700}
 .mydf{margin:12px 0;padding-bottom:10px}.mydf .mydg,.mydf .wdays,.mydf .wok{margin-inline:14px}.mydg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.mydg span{display:grid;gap:2px;padding:10px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--mute)}.mydg b{font-size:17px;color:var(--ink)}.mydg .bad b{color:#c62828}.mydg .good b{color:#1b7f4b}
+.drb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;color:#7a5200;font:700 13px/1.6 var(--ff)}.drb.on{background:#e8f4ec;color:#1b6b3f}.drb span{display:flex;gap:6px}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -1833,7 +1834,10 @@ V.daily=()=>{
   const bs=myBranches();if(!bs.length)return '<div class="empty">لا يوجد فرع مسموح لحسابك</div>';
   const br=bs.includes(tabState.dBr)?tabState.dBr:bs[0];tabState.dBr=br;
   const n=monthInfo(S).days;let day=tabState.dDay||Math.min(new Date().getDate(),n);if(day>n)day=n;tabState.dDay=day;
-  const r=S.days.find(d=>d.branch===br&&Number(d.day)===day)||{};const saved=!!r.id;const ro=saved&&!canEditDay(r);const cc=saved&&canConfirmRecv(VM);
+  const r0=S.days.find(d=>d.branch===br&&Number(d.day)===day)||{};const saved=!!r0.id;const ro=saved&&!canEditDay(r0);const cc=saved&&canConfirmRecv(VM);
+  /* a draft left on this phone: a new day opens with it straight away; a saved day asks first */
+  const dk=drKey(br,day),dr=ro?null:drGet(dk,r0),useDr=!!dr&&(!saved||tabState.drUse===dk);const r=useDr?{...r0,...dr.d,id:r0.id,day:r0.day}:r0;
+  setTimeout(()=>{DR_K=ro?null:dk;try{DR0=useDr?null:JSON.stringify(slipRead())}catch(e){DR0=null}},0);
   const v=k=>r[k]==null||r[k]===''?'':r[k];
   const inp=(k,lbl,extra='')=>`<label class="sr2"><span>${lbl}</span><input data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(v(k))}" placeholder="0" ${extra}></label>`;
   const banks=bankList(r);
@@ -1845,7 +1849,7 @@ V.daily=()=>{
    <div class="dsum"><div><b>${esc(dayInfo(day))}</b><span class="dst ${saved?'ok':''}">${saved?'✓ محفوظة':'جديدة — لم تُحفظ'}</span></div>${saved&&(r.edited||r.by)?`<small>آخر تعديل: ${esc(nameOf(r.edited||r.by))}</small>`:''}
     <select id="dDay" class="dpick" aria-label="اختر اليوم">${Array.from({length:n},(_,i)=>i+1).map(d=>`<option value="${d}" ${d===day?'selected':''}>${done.includes(d)?'✓ ':''}${dayInfo(d)}</option>`).join('')}</select></div>
   </div>
-  ${saved?lockBanner(r,ro,cc):''}<div id="edwho"></div>
+  ${saved?lockBanner(r,ro,cc):''}${dr?(useDr?`<div class="drb on">📝 ${saved?'رجّعنا مسودتك':'كمّلنا من مسودتك'} (${esc(drTime(dr.at))}) — ما انحفظت للحين، اضغط حفظ لما تخلص <button type="button" class="btn sm" data-drdel>تجاهل المسودة</button></div>`:`<div class="drb">📝 فيه تعديلات ما انحفظت على هذي اليومية (${esc(drTime(dr.at))}) <span><button type="button" class="btn sm pri" data-druse>استرجاع</button><button type="button" class="btn sm" data-drdel>تجاهل</button></span></div>`):''}<div id="edwho"></div>
   <form id="slip" class="slip ${ro?'ro':''}" autocomplete="off"><fieldset class="slipf" ${ro?'disabled':''}>
    ${slipStore(r)}
    <div class="rvt">
@@ -1949,7 +1953,7 @@ function slipSave(){
   if(!isAdmin()&&!canConfirmRecv(date.slice(0,7))){o.returnedBy=null;o.returnedAt=null;o.returnNote=null}
   Object.assign(r,o,{edited:ME.username,editedAt:new Date().toISOString()});delete r.day;
   audit(isNew?'إضافة':'تعديل','اليومية',`${tabState.dBr} — ${date} — ${fm(c.total)} ر.س`);
-  commit('تم حفظ يومية '+tabState.dBr+' — '+tabState.dDay,'days');if(myEdit)edSet(null);
+  drDel(drKey(tabState.dBr,tabState.dDay));DR0=null;commit('تم حفظ يومية '+tabState.dBr+' — '+tabState.dDay,'days');if(myEdit)edSet(null);
 }
 
 /* match / receive toggles inside the slip */
@@ -2287,6 +2291,24 @@ function depWalletCard(brs,here){try{if(!feat('deposits')||!can('deposits'))retu
     <div class="wbal"><small>إجمالي مبالغ المناسبات</small><b class="n">${fm(tot)}<small class="cur">ر.س</small></b><small>${nx?'أقرب مناسبة '+esc(nx.ed)+(nx.pl?' · '+esc(nx.pl):''):'ما فيه مناسبات قادمة'}${late?' · '+late+' فات موعدها':''}</small></div>
     <div class="wmini"><span>العرابين<b class="n">${fm(dep)}</b></span><span>الباقي<b class="n">${fm(rem)}</b></span>${cash?`<span>نقد عند الكاشير<b class="n">${fm(cash)}</b></span>`:''}</div>
     ${here?'':'<button type="button" class="wdadd" data-depcash="">＋ مناسبة جديدة</button>'}</a>`.replace(here?/^<a class="wcard wdep" href="#deposits">([\s\S]*)<\/a>$/:/^$/,'<div class="wcard wdep big">$1</div>')}catch(e){return ''}}
+
+/* ---- daily drafts: whatever is typed is kept on this phone until the daily is saved ---- */
+let DR0=null,DR_K=null,DR_T=0;
+const drKey=(br,day)=>'roshan-dr-'+(ME&&ME.username||'')+'-'+br+'-'+dateFromDay(day);
+function drGet(k,rec){try{const x=JSON.parse(localStorage.getItem(k)||'null');if(!x||!x.d)return null;
+  const st=rec&&(rec.editedAt||rec.at);if(st&&String(st)>x.at){localStorage.removeItem(k);return null}return x}catch(e){return null}}
+function drDel(k){try{localStorage.removeItem(k)}catch(e){}}
+const drTime=t=>{const d=new Date(t);return isNaN(d)?'':(d.toDateString()===new Date().toDateString()?'اليوم ':d.toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})};
+function drWrite(){const f=$('#slip');if(!f||!DR_K||f.classList.contains('ro')||!location.hash.startsWith('#daily'))return;let cur;try{cur=JSON.stringify(slipRead())}catch(e){return}
+  if(cur===DR0){drDel(DR_K);return}try{localStorage.setItem(DR_K,JSON.stringify({at:new Date().toISOString(),d:JSON.parse(cur)}))}catch(e){}}
+function drSave(){clearTimeout(DR_T);DR_T=setTimeout(()=>{DR_T=0;drWrite()},500)}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&(e.target.closest('#slip')||e.target.closest('#ov')))drSave()},true));
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  if(e.target.closest('[data-druse]')){tabState.drUse=drKey(tabState.dBr,tabState.dDay);render();return}
+  if(e.target.closest('[data-drdel]')){drDel(drKey(tabState.dBr,tabState.dDay));tabState.drUse=null;DR0=null;render();toast('انحذفت المسودة');return}
+  if(document.getElementById('slip')&&e.target.closest('#ov,#slip'))drSave()});
+window.addEventListener('pagehide',()=>{if(DR_T){clearTimeout(DR_T);DR_T=0;drWrite()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&DR_T){clearTimeout(DR_T);DR_T=0;drWrite()}});
 
 /* ================= interactive "Roshan financial status" hero on the home screen ================= */
 const FIN_P=[['m','هذا الشهر',1],['q','٣ شهور',3],['h','٦ شهور',6],['y','١٢ شهر',12]];
