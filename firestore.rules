@@ -43,7 +43,7 @@ service cloud.firestore {
         doc == 'sess_' + request.auth.uid
         || (doc == 'companies' && mem().role == 'wh')
         || (mem().keys().hasAll(['w']) && doc.matches('^[A-Za-z]+[.].+$') && (doc.split('[.]')[0] in mem().w))
-        || (!mem().keys().hasAll(['w']) && doc.matches('^(days|deps|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$'))));
+        || (!mem().keys().hasAll(['w']) && doc.matches('^(days|deps|shifts|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$'))));
     }
     // sign-in / sign-out log: each user writes only their own record; only the admin reads them
     match /act/{uid} {

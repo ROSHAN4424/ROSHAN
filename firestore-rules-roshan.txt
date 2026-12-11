@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function mem() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data; }
+    function isMember() { return signed() && exists(/databases/$(database)/documents/members/$(request.auth.uid)) && mem().active != false; }
+    function isAdmin() { return isMember() && mem().role == 'admin'; }
+    function setupDone() { return exists(/databases/$(database)/documents/pub/setup); }
+    // owner + partners read everything; every other account reads only documents marked lvl == 'p'
+    function fullRead() { return isMember() && (mem().role == 'admin' || mem().role == 'partner'); }
+
+    // public flag only (is the first admin created?)
+    match /pub/{d} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // one record per login: role + active. Only the admin changes it.
+    match /members/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin());
+      allow create: if signed() && ((!setupDone() && request.auth.uid == uid && request.resource.data.role == 'admin') || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+    // username -> login email lookup used on the sign-in screen.
+    // Single lookups only (no listing), and nobody can take over another user's entry.
+    match /logins/{un} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() || (signed() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || (signed() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+    // app data
+    match /kv/{doc} {
+      // salaries, partner debts, staff file, partner shares and the owner's log are lvl 's': owner + partners only
+      allow read: if fullRead() || (isMember() && (resource == null || resource.data.lvl == 'p'));
+      // admin writes everything. Each staff account writes only the monthly data its job needs
+      // (the list "w" in its member record, set by the admin): entry = days, warehouse = spend, partner = what the owner allowed.
+      // staff may never write a private ('s') doc: not by name, and not by overwriting one with a 'p' copy
+      allow write: if isAdmin() || (isMember() && (mem().role == 'partner' || (
+          request.resource.data.lvl == 'p'
+          && !doc.matches('^(payroll|partnerDebts|debtMoves|staff|auth|secure|spendS|auditS)([.].*)?$')
+          && (resource == null || resource.data.get('lvl', 'p') == 'p'))) && (
+        doc == 'sess_' + request.auth.uid
+        || (doc == 'companies' && mem().role == 'wh')
+        || (mem().keys().hasAll(['w']) && doc.matches('^[A-Za-z]+[.].+$') && (doc.split('[.]')[0] in mem().w))
+        || (!mem().keys().hasAll(['w']) && doc.matches('^(days|deps|shifts|audit|spend|warehouse|whIn|expenses|partnerDebts|debtMoves|fundMoves|payroll|vatIn)[.].+$'))));
+    }
+    // sign-in / sign-out log: each user writes only their own record; only the admin reads them
+    match /act/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signed() && request.auth.uid == uid;
+    }
+    // anything else: closed
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
