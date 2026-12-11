@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="80b184c2b6"><meta name="roshan-ver" content="1.0.126"><meta name="roshan-built" content="2026-12-11 11:14"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="b3f665617c"><meta name="roshan-ver" content="1.0.127"><meta name="roshan-built" content="2026-12-11 11:17"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -756,6 +756,7 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .sprsv{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff4e0;color:#8a5200;font:600 13px/1.7 var(--ff)}
 .sppend[data-sprsv]{cursor:pointer}.rsvby{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.rsvby span{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;background:var(--soft);font:600 13px var(--ff)}.rsvby span.bad{background:#fdecea;color:#a1271b}
 .rsvrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.rsvt{display:grid;gap:2px;min-width:0}.rsvt small{color:var(--mute)}.rsvt em{font:600 12.5px var(--ff);font-style:normal;color:var(--p)}.rsvt em.bad{color:#a1271b}.rsva{display:grid;justify-items:end;gap:6px;flex:none}.rsva span{display:flex;gap:6px}
+.rpopts{display:grid;gap:8px;margin-top:10px}.rpo{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:700 15px var(--ff);cursor:pointer;text-align:start}.rpo em{font-style:normal;color:var(--mute)}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -2342,31 +2343,33 @@ document.addEventListener('click',e=>{
 });
 /* ================= reports hub: every report in one place ================= */
 /* reports: [id, icon, title, description, permission, kind, setup] */
-const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b));return [
- ['الملخص والإيرادات',[['finrep','i-chart','التقرير المالي الشامل','الإيرادات والمصروفات والسيولة والالتزامات والصناديق والديون — كل شي','finrep','finrep',()=>{}],['sm_d','i-chart','ملخص اليوم','المبيعات وطرق الدفع وحسب الفرع','summary','summary',()=>{tabState.smM='d';tabState.smD=null}],
-   ['sm_m','i-chart','ملخص الشهر','الشهر كامل يوم بيوم مع الفروع','summary','summary',()=>{tabState.smM='m';tabState.smD=VM===thisMonth()?todayIso():ymEnd(VM)}],
-   ...(brs.length>1?[['w_all','i-wallet','التقرير الشامل لكل الفروع','كل طريقة دفع ووين صُرف مبلغها','wallet','wallet',()=>{tabState.wBr='__all'}]]:[]),
-   ...brs.map(b=>['w_'+b,'i-wallet','محفظة فرع '+b,'الإيرادات يوم بيوم لكل مصدر','wallet','wallet',()=>{tabState.wBr=b}]),
-   ['mywallet','i-wallet','محفظتي','المبالغ اللي عندك ووين راحت','mywallet','mywallet',()=>{}],
-   ['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','recvR','recv',()=>{}],
-   ['match','i-ex','مطابقة فودكس','المطابق وغير المطابق والعجز والفايض','wallet','match',()=>{}]]],
- ['المناسبات',[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ وحسب الحساب','deposits','deposits',()=>{}]]],
- ['الأرباح',[['profit','i-chart','صافي الأرباح وتوزيعها على الشركاء','المبيعات ناقص كل المصروفات','profit','profit',()=>{}]]],
- ['المصروفات',[['whrep','i-spend','التقرير الشامل للمستودع','الوارد والمصروف حسب المصدر والصنف وديون الموردين','whrep','whrep',()=>{tabState.sp='wh'}],['sp_all','i-spend','المصروفات — كل البطاقات','الإيرادات والمصروف والمتبقي لكل بطاقة','spend','spend',()=>{tabState.sp=null}],
-   ...POTS.map(p=>['sp_'+p[0],'i-spend',p[1],'الإيرادات ومصادرها وكل الحركات','spend','spend',()=>{tabState.sp=p[0]}]).filter(x=>canSpendAll()||x[0]==='sp_wh')]],
- ['الصناديق',[['bx_all','i-fund','الصناديق — كلها','الإيراد والمصروف والرصيد لكل صندوق','boxes','boxes',()=>{tabState.bx=null}],
-   ...BOXES.map(b=>['bx_'+b[0],'i-fund',b[1],'مصادر الإيراد وكل الحركات والرصيد','boxes','boxes',()=>{tabState.bx=b[0]}])]],
- ['الإدارة',[['companies','i-db','الشركات والموردين','الرقم الضريبي والسجل ونوع التوريد','companies','companies',()=>{}],
-   ['fixedexp','i-cal','المصروفات الثابتة','المبالغ والمسدد والمتبقي','fixedexp','fixedexp',()=>{}],
-   ['salaries','i-users','الموظفين والرواتب','الرواتب والإضافي والحسم والوثائق','salaries','salaries',()=>{}],
-   ['cars','i-cal','السيارات','الأوراق والمنتهي والقريب من الانتهاء','cars','cars',()=>{}]]],
- ['الضريبة',[['tax','i-tax','إقرار ضريبة القيمة المضافة','الربع الحالي: الإقرار وتحليل الإيرادات والمشتريات','tax','tax',()=>{}]]]]};
+/* reports: one line per report; a report with variants (branch, card, box…) asks which one when you tap it
+   item: [key, icon, title, description, view needed, pdf kind, setup, options?] — options: [[label, setup]] */
+const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b)),money=isAdmin()||isPartner()||canEd('spend');
+  const potsOk=POTS.filter(p=>canSpendAll()||p[0]==='wh');return [
+ ['⭐ الأساسية',[['finrep','i-chart','التقرير المالي الشامل','الإيرادات والمصروفات والسيولة والالتزامات والصناديق والديون — كل شي','finrep','finrep',()=>{}],
+   ['sm','i-chart','الملخص','المبيعات وطرق الدفع — لليوم أو للشهر كامل','summary','summary',()=>{},[['ملخص اليوم',()=>{tabState.smM='d';tabState.smD=VM===thisMonth()?todayIso():ymEnd(VM)}],['ملخص الشهر — يوم بيوم مع الفروع',()=>{tabState.smM='m';tabState.smD=VM===thisMonth()?todayIso():ymEnd(VM)}]]],
+   ...(money?[['srcflow','i-wallet','تقرير وسائل الدفع','النقد والبنوك ومدى: الوارد ووين انصرف والمتبقي','wallet','srcflow',()=>{}]]:[]),
+   ['wal','i-wallet','المحافظ','إيرادات الفروع يوم بيوم لكل مصدر','wallet','wallet',()=>{},[...(brs.length>1?[['كل الفروع — التقرير الشامل',()=>{tabState.wBr='__all'}]]:[]),...brs.map(b=>['محفظة فرع '+b,()=>{tabState.wBr=b}])]],
+   ['profit','i-chart','صافي الأرباح وتوزيعها','المبيعات ناقص كل المصروفات وحصة كل شريك','profit','profit',()=>{}]]],
+ ['💵 النقد والمطابقة',[['recv','i-cash','تسليم واستلام المبالغ','النقد المستلم ومين سلّم ومين استلم','recvR','recv',()=>{}],
+   ['match','i-ex','مطابقة فودكس','المطابق وغير المطابق والعجز والفايض','wallet','match',()=>{}],
+   ...(!isAdmin()?[['mywallet','i-wallet','محفظتي','المبالغ اللي عندك ووين راحت','mywallet','mywallet',()=>{}]]:[])]],
+ ['🧾 المصروفات والصناديق',[['sp','i-spend','المصروفات','الإيرادات والمصروف والمتبقي — كل البطاقات أو بطاقة وحدة','spend','spend',()=>{},[...(canSpendAll()?[['كل البطاقات',()=>{tabState.sp=null}]]:[]),...potsOk.map(p=>[p[2]+' '+p[1],()=>{tabState.sp=p[0]}])]],
+   ['whrep','i-spend','التقرير الشامل للمستودع','الوارد والمصروف حسب المصدر والصنف وديون الموردين','whrep','whrep',()=>{tabState.sp='wh'}],
+   ['bx','i-fund','الصناديق','الإيراد والمصروف والرصيد — كلها أو صندوق واحد','boxes','boxes',()=>{},[['كل الصناديق',()=>{tabState.bx=null}],...BOXES.map(b=>[b[2]+' '+b[1],()=>{tabState.bx=b[0]}])]]]],
+ ['📋 أخرى',[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ','deposits','deposits',()=>{}],
+   ['tax','i-tax','إقرار ضريبة القيمة المضافة','الربع الحالي: الإقرار وتحليل الإيرادات والمشتريات','tax','tax',()=>{}]],1]]};
 function reportsList(){
-  const rows=RPT().map(([g,items])=>{const its=items.filter(x=>can(x[4]));if(!its.length)return '';
-    return `<details class="acc" data-acc="rp-${esc(g)}" ${(tabState.acc||{})['rp-'+g]!==false?'open':''}><summary><span>${g}</span><small>${its.length} تقرير</small></summary><div class="accb">${its.map(([k,ic,t,d])=>`<button type="button" class="rpi" data-rpt="${esc(k)}"><svg class="i"><use href="#${ic}"/></svg><span><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="btn sm">تصدير</span></button>`).join('')}</div></details>`}).join('');
+  const rows=RPT().map(([g,items,closed])=>{const its=items.filter(x=>can(x[4])&&(!x[7]||x[7].length));if(!its.length)return '';const st=(tabState.acc||{})['rp-'+g];
+    return `<details class="acc" data-acc="rp-${esc(g)}" ${st===true||(st==null&&!closed)?'open':''}><summary><span>${g}</span><small>${its.length} ${its.length>2?'تقارير':'تقرير'}</small></summary><div class="accb">${its.map(([k,ic,t,d,,,,o])=>`<button type="button" class="rpi" data-rpt="${esc(k)}"><svg class="i"><use href="#${ic}"/></svg><span><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="btn sm">${o&&o.length>1?'اختر ‹':'تصدير'}</span></button>`).join('')}</div></details>`}).join('');
   return rows||'<div class="empty">ما فيه تقارير مسموحة لحسابك</div>';
 }
-function runReport(k){const it=RPT().flatMap(g=>g[1]).find(x=>x[0]===k);if(!it||!can(it[4]))return;it[6]();exportSheet(it[5])}
+function runReport(k){const it=RPT().flatMap(g=>g[1]).find(x=>x[0]===k);if(!it||!can(it[4]))return;const o=it[7];
+  if(o&&o.length>1){$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet" role="dialog" aria-label="${esc(it[2])}"><div class="grab"></div><div class="rhead"><svg class="i"><use href="#${it[1]}"/></svg><div><h3>${esc(it[2])}</h3><small>اختر التقرير — ${esc(RG().label)}</small></div></div>
+     <div class="rpopts">${o.map(([l],i)=>`<button type="button" class="rpo" data-rpo="${i}"><span>${esc(l)}</span><em>‹</em></button>`).join('')}</div></div></div>`;
+    $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-rpo]');if(!b)return;$('#ovl').innerHTML='';it[6]();o[+b.dataset.rpo][1]();exportSheet(it[5])};return}
+  it[6]();if(o&&o.length===1)o[0][1]();exportSheet(it[5])}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpt]');if(b){e.preventDefault();runReport(b.dataset.rpt);return}});
 /* ================= role-based home ================= */
 const fullHome=()=>!!ME&&(isAdmin()||(ME.perms||[]).includes('home')||(isPartner()&&pp('summary')>0));
@@ -3768,7 +3771,7 @@ function coForm(id){if(!canCo())return;const r=id?coOf(id):null;
    onSave:o=>{A.companies=A.companies||[];if(r){Object.assign(r,o);audit('تعديل','الشركات',o.name)}else{A.companies.push({...o,id:uid('co')});audit('إضافة','الشركات',o.name)}commit('تم الحفظ','companies')},
    onDel:r&&canDel()?()=>{A.companies=A.companies.filter(x=>x.id!==id);audit('حذف','الشركات',r.name);commit('تم الحذف','companies')}:null})}
 V.companies=()=>{const L0=(A.companies||[]).slice().sort((a,b)=>String(a.name).localeCompare(b.name,'ar'));
-  return `<div class="ph"><div><h2>الشركات</h2><p>معلومات الشركات والموردين — تظهر كقائمة في بطاقات المصروفات. ما تدخل في أي حسبة.</p></div><div><button class="btn pri" data-co=""><svg class="i"><use href="#i-plus"/></svg>شركة جديدة</button></div></div>
+  return `<div class="ph"><div><h2>الشركات</h2><p>معلومات الشركات والموردين — تظهر كقائمة في بطاقات المصروفات. ما تدخل في أي حسبة.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button><button class="btn pri" data-co=""><svg class="i"><use href="#i-plus"/></svg>شركة جديدة</button></div></div>
   ${SUPPLY.map(s=>{const g=L0.filter(c=>(SUPPLY.includes(c.supply)?c.supply:'أخرى')===s);return g.length?`<div class="mgrp"><h4>${esc(s)} <small>${g.length}</small></h4>${g.map(c=>`<button type="button" class="mrow" data-co="${esc(c.id)}"><span class="mi">🏭</span><span class="mt"><b>${esc(c.name)}</b><small>${[c.vatNo?'ض '+c.vatNo:'بدون رقم ضريبي',c.crNo?'س.ت '+c.crNo:'',c.phone||''].filter(Boolean).map(esc).join(' · ')}</small></span>${can('costmt')?`<span class="costb" data-cost="${esc(c.id)}" role="button">📄 كشف</span>`:''}<span class="mch">‹</span></button>`).join('')}</div>`:''}).join('')||'<div class="empty card">ما فيه شركات بعد — أضف أول شركة</div>'}`};
 /* ---- المزيد: المصروفات الثابتة ---- */
 function fxForm(id){if(!isAdmin())return;const r=id?fxOf(id):null;const tx=o=>!!o.taxable;
@@ -3777,7 +3780,7 @@ function fxForm(id){if(!isAdmin())return;const r=id?fxOf(id):null;const tx=o=>!!
    onSave:o=>{if(!o.taxable){o.offName=o.vatNo=o.crNo=null}A.fixedExp=A.fixedExp||[];if(r){Object.assign(r,o);audit('تعديل','المصروفات الثابتة',o.name)}else{A.fixedExp.push({...o,id:uid('fx')});audit('إضافة','المصروفات الثابتة',o.name)}commit('تم الحفظ','fixedExp')},
    onDel:r&&canDel()?()=>{A.fixedExp=A.fixedExp.filter(x=>x.id!==id);audit('حذف','المصروفات الثابتة',r.name);commit('تم الحذف','fixedExp')}:null})}
 V.fixedexp=()=>{const L0=(A.fixedExp||[]);const tot=L0.reduce((a,f)=>a+SPN(f.amount),0);
-  return `<div class="ph"><div><h2>المصروفات الثابتة</h2><p>القائمة فقط — ما تدخل مبالغها في أي حسبة. السداد يكون من بطاقة "مصروفات ثابتة شهرية".</p></div><div><button class="btn pri" data-fx=""><svg class="i"><use href="#i-plus"/></svg>مصروف ثابت</button></div></div>
+  return `<div class="ph"><div><h2>المصروفات الثابتة</h2><p>القائمة فقط — ما تدخل مبالغها في أي حسبة. السداد يكون من بطاقة "مصروفات ثابتة شهرية".</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button><button class="btn pri" data-fx=""><svg class="i"><use href="#i-plus"/></svg>مصروف ثابت</button></div></div>
   <div class="kpis">${kpi('الإجمالي الشهري',tot,L0.length+' مصروف','main')}${kpi('الخاضع للضريبة',L0.filter(f=>f.taxable).reduce((a,f)=>a+SPN(f.amount),0))}</div>
   <div class="mgrp">${L0.map(f=>`<button type="button" class="mrow" data-fx="${esc(f.id)}"><span class="mi">🗓</span><span class="mt"><b>${esc(f.name)} ${f.taxable?tag('خاضع للضريبة','p'):tag('غير خاضع','')}${f.fund&&bxOf(f.fund)?' '+tag('→ '+bxOf(f.fund)[1],'g'):''}</b><small>${f.taxable?esc([f.offName,f.vatNo?'ض '+f.vatNo:'',f.crNo?'س.ت '+f.crNo:''].filter(Boolean).join(' · ')):''}${f.payDay?' · يوم '+f.payDay:''}</small></span><b class="n">${fm(f.amount)}</b><span class="mch">‹</span></button>`).join('')||'<div class="empty">ما فيه مصروفات ثابتة بعد</div>'}</div>`};
 /* ---- المزيد: الموظفين والرواتب ---- */
@@ -3788,7 +3791,7 @@ const DOCF=[['iqamaEnd','الإقامة'],['workPermitEnd','رخصة العمل'
 function stDocs(s){return DOCF.map(([k,l])=>{const d=docStatus(s[k]);return d.days==null?null:{l,days:d.days}}).filter(Boolean)}
 V.salaries=()=>{const L0=(A.staff||[]).slice().sort((a,b)=>(stStatus(a)==='inactive')-(stStatus(b)==='inactive')||String(a.name).localeCompare(b.name,'ar'));const act=L0.filter(isWorking).map(s=>salOf(s));
   const T=k=>act.reduce((a,x)=>a+x[k],0);
-  return `<div class="ph"><div><h2>الموظفين والرواتب</h2><p>${esc(mName())} — البيانات فقط، ما تدخل في أي حسبة. الصرف من بطاقة "مصروفات الرواتب".</p></div><div><button class="btn pri" data-salst=""><svg class="i"><use href="#i-plus"/></svg>موظف جديد</button></div></div>
+  return `<div class="ph"><div><h2>الموظفين والرواتب</h2><p>${esc(mName())} — البيانات فقط، ما تدخل في أي حسبة. الصرف من بطاقة "مصروفات الرواتب".</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button><button class="btn pri" data-salst=""><svg class="i"><use href="#i-plus"/></svg>موظف جديد</button></div></div>
   <div class="kpis">${kpi('المستحق هالشهر',T('due'),act.length+' موظف','main')}${kpi('المصروف',T('paid'))}${kpi('المتبقي',T('rem'))}</div>
   <div class="salgrid">${L0.map(s=>{const x=salOf(s),dc=stDocs(s),bad=dc.filter(d=>d.days<=60);return `<div class="card salc ${stStatus(s)==='inactive'?'off':''}"><div class="salh"><span class="oav">${esc(String(s.name).trim()[0]||'?')}</span><span class="spt"><b>${esc(s.name)}</b><small>${esc([s.title,s.branch,s.nationality,s.phone].filter(Boolean).join(' · '))}</small></span>${staffTag(s)}</div>
     <div class="salnums"><span><small>الراتب</small><b class="n">${fm(x.basic)}</b></span><span><small>أيام العمل</small><b class="n">${x.days}/${x.n}</b></span><span><small>الأوفر تايم</small><b class="n">${fm(x.ot)}</b></span><span><small>الحسم</small><b class="n">${fm(x.ded)}</b></span><span><small>المستحق</small><b class="n">${fm(x.due)}</b></span><span class="${x.rem>0?'warn':'good'}"><small>المتبقي له</small><b class="n">${fm(x.rem)}</b></span></div>
@@ -4135,7 +4138,7 @@ function carForm(id){if(!isAdmin())return;const r=id?carOf(id):null;
    onSave:o=>{A.cars=A.cars||[];if(r){Object.assign(r,o);audit('تعديل','السيارات',o.plate)}else{A.cars.push({...o,id:uid('car')});audit('إضافة','السيارات',o.plate)}commit('تم الحفظ','cars')},
    onDel:r&&canDel()?()=>{A.cars=A.cars.filter(x=>x.id!==id);audit('حذف','السيارات',r.plate);commit('تم الحذف','cars')}:null})}
 V.cars=()=>{const L0=(A.cars||[]).slice().sort((a,b)=>carWorst(a)-carWorst(b));const all=L0.flatMap(carDocs);const ex=all.filter(d=>d.days<0).length,soon=all.filter(d=>d.days>=0&&d.days<=60).length;
-  return `<div class="ph"><div><h2>السيارات</h2><p>متابعة أوراق السيارات — التنبيه قبل الانتهاء بـ 60 يوم.</p></div><div><button class="btn pri" data-car=""><svg class="i"><use href="#i-plus"/></svg>سيارة جديدة</button></div></div>
+  return `<div class="ph"><div><h2>السيارات</h2><p>متابعة أوراق السيارات — التنبيه قبل الانتهاء بـ 60 يوم.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button><button class="btn pri" data-car=""><svg class="i"><use href="#i-plus"/></svg>سيارة جديدة</button></div></div>
   <div class="smtiles cart"><div class="smt"><span class="smti">🚗</span><small>السيارات</small><b class="n">${L0.length}</b></div><div class="smt ${ex?'bad':''}"><span class="smti">⛔</span><small>أوراق منتهية</small><b class="n">${ex}</b></div><div class="smt ${soon?'warn':''}"><span class="smti">⏳</span><small>تنتهي قريب</small><b class="n">${soon}</b></div></div>
   <div class="salgrid">${L0.map(c=>{const dc=carDocs(c),miss=CARF.filter(([k])=>!c[k]);return `<button type="button" class="card salc carc" data-car="${esc(c.id)}"><div class="salh"><span class="oav">🚗</span><span class="spt"><b><span class="plate">${esc(c.plate)}</span> ${esc(c.model||'')}${c.year?' '+esc(c.year):''}</b><small>${esc([c.use,c.branch?'فرع '+c.branch:'',c.driver?'السائق: '+c.driver:''].filter(Boolean).join(' · '))}</small></span></div>
     <div class="saldocs">${dc.map(d=>`<span class="${d.days<0?'bad':d.days<=60?'warn':'ok'}">${esc(d.l)}: ${d.days<0?'منتهية منذ '+(-d.days)+' يوم':d.days<=60?'باقي '+d.days+' يوم':'سارية حتى '+esc(d.date)}</span>`).join('')}${miss.length?`<span>ناقص: ${miss.map(m=>esc(m[1])).join('، ')}</span>`:''}</div>
