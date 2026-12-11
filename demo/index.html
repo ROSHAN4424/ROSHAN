@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.118"><meta name="roshan-built" content="2026-12-11 08:48">
+<head><meta name="roshan-ver" content="1.0.119"><meta name="roshan-built" content="2026-12-11 09:20">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -752,6 +752,7 @@ select.evsel{min-height:44px;border:1.5px dashed color-mix(in srgb,#e0a100 70%,v
 .brc[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}.brs{width:100%;height:64px;border-radius:12px;position:relative;margin-bottom:4px}.brs i{position:absolute;inset-inline-end:10px;bottom:10px;width:18px;height:18px;border-radius:50%;border:2px solid #fff}
 .brc b{font-size:14px}.brc small{color:var(--mute);font-size:11.5px}.brc em{position:absolute;top:16px;inset-inline-start:16px;font-style:normal;font-size:11px;font-weight:700;background:#fff;color:#111;border-radius:999px;padding:2px 8px}
 .pdqb{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.22);font:700 13px var(--ff)}
+.pdrf .pdrw{display:block;padding:9px 11px;border-radius:10px;background:#fdecea;color:#a1271b;font:600 13px/1.6 var(--ff)}
 .pdrk{display:grid;gap:8px;margin:4px 0 10px}.pdradd{min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:700 14px var(--ff);cursor:pointer}.pdchip{background:color-mix(in srgb,var(--p) 10%,var(--card))}.pdchip small{color:var(--mute);font-weight:500}
 .pdrf{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pdrf select,.pdrf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--ff);background:var(--soft);color:var(--ink)}.pdrf div{display:flex;gap:8px}
 .pdreq .pdra{display:flex;gap:6px;flex:none}.pdreq .wdays>div{align-items:center}
@@ -1269,6 +1270,7 @@ function commit(msg,...keys){
   refreshView();if(msg)toast(msg);render();
 }
 async function saveDoc(path,body){if(DB)return DB.doc(path).set(body);lsSet('roshan-local-'+path.replace('/','-'),body)}
+let PDOPEN=null;
 function applySnapshot(snap){
   const inc={},legacy={};let legacyYm=null;
   snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};lastSent[id]=JSON.stringify(v);LVL[id]=v.lvl;
@@ -1277,6 +1279,7 @@ function applySnapshot(snap){
     else if(id.startsWith('sess_')){EDITING[id]=v.edit||null}
     else if(id==='archive'){ARCH=v.months?clone(v):{months:{}}}
     else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;{const sh=(A.biz||{}).shares;A.biz=v.biz||A.biz||{};if(sh&&!A.biz.shares)A.biz={...A.biz,shares:sh}}if(Array.isArray(v.cardFees))A.cardFees=v.cardFees;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
+    else if(id==='pdOpen'){PDOPEN=v.b&&typeof v.b==='object'?clone(v.b):{}}
     else if(id==='secure'){if(!dirty.has('meta')&&v.shares)A.biz={...(A.biz||{}),shares:v.shares}}
     else if(id.includes('.')){const k0=id.split('.')[0],k=SPLIT_BACK[k0]||k0;if(MONTHLY[k])(inc[k]=inc[k]||[]).push(...(v.rows||[]))}
     else if(SINGLE.includes(id)){if(!dirty.has(id))A[id]=clone(v.rows||[])}
@@ -2155,9 +2158,11 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
       <button type="button" class="pdradd" data-pdradd>🤝 استلمت سداد دين شريك</button>${PDR.length?`<small class="hint">يتسلّم مع نقد اليوم — ويعتمده المدير</small>`:''}`;$('#pdRk').dataset.s=PDR.reduce((a,x)=>a+(+x.a||0),0);calc()};pdPaint();
     $('#ov').addEventListener('click',e=>{const rm=e.target.closest('[data-pdrm]');if(rm){PDR=PDR.filter(x=>x.id!==rm.dataset.pdrm);pdPaint();return}
       if(!e.target.closest('[data-pdradd]'))return;const P=L('partners');if(!P.length)return toast('ما فيه شركاء مسجلين');
-      const box=document.createElement('div');box.className='pdrf';box.innerHTML=`<select data-pdp>${P.map(p=>`<option>${esc(p)}</option>`).join('')}</select><input data-pda inputmode="decimal" placeholder="المبلغ"><input data-pdn placeholder="ملاحظة (اختياري)"><div><button type="button" class="btn sm pri" data-pdok>إضافة</button><button type="button" class="btn sm" data-pdx>إلغاء</button></div>`;
+      const box=document.createElement('div');box.className='pdrf';const lf=p=>pdLeftFor(p,PDR);
+      box.innerHTML=`<select data-pdp>${P.map(p=>{const l=lf(p);return `<option value="${esc(p)}">${esc(p)}${l==null?'':l>0?' — عليه '+fm(l):' — ما عليه دين'}</option>`}).join('')}</select><input data-pda inputmode="decimal" placeholder="المبلغ"><input data-pdn placeholder="ملاحظة (اختياري)"><div><button type="button" class="btn sm pri" data-pdok>إضافة</button><button type="button" class="btn sm" data-pdx>إلغاء</button></div>`;
       $('#pdRk').querySelector('[data-pdradd]').replaceWith(box);box.querySelector('[data-pda]').focus();
-      box.querySelector('[data-pdx]').onclick=pdPaint;box.querySelector('[data-pdok]').onclick=()=>{const a=Math.round((N(box.querySelector('[data-pda]').value))*100)/100;if(!(a>0))return toast('اكتب المبلغ');
+      box.querySelector('[data-pdx]').onclick=pdPaint;box.querySelector('[data-pdok]').onclick=()=>{const a=Math.round((N(box.querySelector('[data-pda]').value))*100)/100;if(!(a>0))return toast('اكتب المبلغ');const pp=box.querySelector('[data-pdp]').value,l=lf(pp);
+        if(l!=null&&a>l+0.009){const w=box.querySelector('.pdrw')||box.insertBefore(Object.assign(document.createElement('div'),{className:'pdrw'}),box.lastElementChild);w.innerHTML=l>0.009?`⚠️ الدين على <b>${esc(pp)}</b> <b class="n">${fm(l)}</b> ر.س بس — ما تقدر تسجّل أكثر منه`:`⚠️ ما على <b>${esc(pp)}</b> أي دين — ما تقدر تسجّل سداد`;return}
         PDR.push({id:uid('pr'),p:box.querySelector('[data-pdp]').value,a,n:box.querySelector('[data-pdn]').value.trim()||null,by:ME.username,at:new Date().toISOString()});pdPaint()}});
     const evPaint=()=>{$('#evC').innerHTML=`<div class="evchips">${evChips()}</div>${evPickHtml(['cash'],EVC.map(evKey))}`};
     $('#ov').addEventListener('change',e=>{const sl=e.target.closest('#evC [data-evsel]');if(!sl||!sl.value)return;const p=evFind(sl.value);if(p){EVC.push({id:p.id,p:p.p,k:p.k,a:p.a,no:p.no});$('#rvCash').value=Math.round((N($('#rvCash').value)+p.a)*100)/100}evPaint();calc()});
@@ -3290,6 +3295,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pdrok],[da
     const pid=uid('pp');A.spend=A.spend||[];A.spend.push({id:pid,pot:'pdpay',dir:'pdpay',p:x.p,amt:x.a,src:'day',date:r.date,note:'استلمه الكاشير — يومية '+r.branch+' '+r.date+(x.n?' · '+x.n:''),by:ME.username,at:new Date().toISOString(),dayId:r.id});
     x.ok={by:ME.username,at:new Date().toISOString(),pid};audit('اعتماد','سداد دين شريك',`${x.p} ${fm(x.a)} — ${r.branch} ${r.date}`);commit('تم اعتماد السداد ✓','spend','days')}
   else{if(!confirm('ترفض هالسداد؟ ينشال من يومية الكاشير.'))return;r.pdR=r.pdR.filter(y=>y!==x);if(!r.pdR.length)r.pdR=null;audit('رفض','سداد دين شريك',`${x.p} ${fm(x.a)} — ${r.branch} ${r.date}`);commit('تم الرفض','days')}});
+
+/* what each partner still owes, kept in a small shared doc (staff can read it, only the admin writes it),
+   so the cashier can be stopped from taking more than the debt */
+let PDOQ=0;function pdOpenNow(){const o={};Object.entries(pdBal(null,null)).forEach(([p,z])=>{if(z.rem>0.009)o[p]=z.rem});return o}
+function pdOpenSync(){if(!isAdmin()||typeof FB_ON==='undefined'||!FB_ON||typeof DB==='undefined'||!DB)return;clearTimeout(PDOQ);PDOQ=setTimeout(()=>{const b=pdOpenNow();
+  if(PDOPEN&&JSON.stringify(PDOPEN)===JSON.stringify(b))return;PDOPEN=b;DB.doc('kv/pdOpen').set({b,lvl:'p',at:new Date().toISOString()}).catch(()=>{})},1500)}
+/* debt left on a partner for a new cashier request: the shared balance minus requests still waiting */
+function pdLeftFor(p,extra){const base=(FB_ON&&!isAdmin())?(PDOPEN?(+PDOPEN[p]||0):null):((pdBal(null,null)[p]||{}).rem||0);if(base==null)return null;
+  const mine=new Set((extra||[]).map(x=>x.id));const wait=(A.days||[]).flatMap(r=>(Array.isArray(r.pdR)?r.pdR:[]).filter(x=>!x.ok&&x.p===p&&!mine.has(x.id))).reduce((a,x)=>a+(+x.a||0),0)+(extra||[]).filter(x=>!x.ok&&x.p===p).reduce((a,x)=>a+(+x.a||0),0);
+  return Math.max(0,r2s(base-wait))}
 
 /* ================= VAT: purchase invoices register + VAT return ================= */
 const vatRate=()=>Number((A.biz||{}).rate??15)||15;
@@ -5166,7 +5181,7 @@ function quickSheet(){
   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-q]');if(!b)return;$('#ovl').innerHTML='';it[+b.dataset.q][4]()};
 }
 $('#tabbar').addEventListener('click',e=>{if(e.target.closest('#fab')){e.preventDefault();quickSheet()}});
-function render(){try{typeof applyBrand==='function'&&applyBrand()}catch(e){}
+function render(){try{typeof applyBrand==='function'&&applyBrand()}catch(e){}try{typeof pdOpenSync==='function'&&pdOpenSync()}catch(e){}
   if(!ME)return;
   let v=cur();if(!can(v)){v=firstAllowed();if(location.hash!=='#'+v){history.replaceState(null,'','#'+v)}}
   const act=document.activeElement;const aid=act&&act.id,pos=act&&act.selectionStart;
