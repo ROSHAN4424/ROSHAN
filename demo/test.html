@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.193"><meta name="roshan-built" content="2026-12-12 14:02">
+<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.194"><meta name="roshan-built" content="2026-12-12 14:15">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#48089a">
 <title>تجريبي — ROSHAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,6 +172,11 @@ body.v2 .ph h2{font-size:22px}body.v2 .card{border-radius:18px}body.v2 .ph{margi
 .v2hero{background:linear-gradient(135deg,var(--c1),#7b5cff);color:#fff;border-radius:20px;padding:16px 18px;margin:0 0 12px;display:flex;flex-direction:column;gap:2px}.v2hero small{opacity:.85;font-size:12.5px}.v2hero b{font-size:30px;line-height:1.2}.v2hero span{opacity:.85;font-size:12.5px}
 .v2src{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.v2src::-webkit-scrollbar{display:none}.v2src span{flex:0 0 auto;background:rgba(255,255,255,.15);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;font-size:11.5px;opacity:1}.v2src span b{font-size:14px}
 .v2due{font-weight:800;font-size:15px}.v2due.bad{color:#d93a3a}.v2due.ok{color:#0f8a5f}
+/* the phone's status bar area: brand colour with white clock (the app runs edge to edge) */
+.ah{background:linear-gradient(var(--pd,#3b0a8f) 0,var(--pd,#3b0a8f) env(safe-area-inset-top,0px),color-mix(in srgb,var(--soft2) 92%,transparent) env(safe-area-inset-top,0px))!important}
+#intro,#splash,#login{padding-top:env(safe-area-inset-top,0px)}
+/* launch logo: fade in whole — no left-to-right reveal that can look cut */
+.in-mark{clip-path:none!important;opacity:0;animation:inFade .7s ease forwards .15s!important}@keyframes inFade{to{opacity:1}}
 
 
 /* ---- daily slip ---- */
