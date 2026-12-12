@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.182"><meta name="roshan-built" content="2026-12-12 13:16">
+<head><meta name="roshan-ver" content="1.0.183"><meta name="roshan-built" content="2026-12-12 13:18">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -5178,7 +5178,15 @@ function zatcaParse(txt){try{const raw=atob(String(txt).trim().replace(/\s+/g,''
   while(i+2<=b.length){const t=b[i++];let l=b[i++];if(l&0x80){const n=l&0x7f;l=0;for(let k=0;k<n;k++)l=(l<<8)|b[i++]}if(i+l>b.length)break;if(t>=1&&t<=5)o[t]=dec.decode(b.slice(i,i+l));i+=l;if(t>=5&&o[1]&&o[4])break}
   if(!o[1]||!o[4])return null;return {seller:o[1].trim(),vatNo:(o[2]||'').replace(/\D/g,''),ts:o[3]||'',total:Number(o[4])||0,vat:Number(o[5])||0}}catch(e){return null}}
 function jsqrLoad(){if(window.jsQR)return true;const s=document.getElementById('jsqrsrc');if(!s)return false;const e=document.createElement('script');e.textContent=s.textContent;document.head.appendChild(e);return !!window.jsQR}
-async function qrFromFile(f){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=no;im.src=u});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function pdfjsLoad(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';e.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(x){}ok(window.pdfjsLib)};e.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(e)})}
+/* a PDF invoice: draw its pages (first 3) as pictures and look for the QR on each */
+async function pdfPages(f){const lib=await pdfjsLoad();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];
+  for(let p=1;p<=Math.min(3,doc.numPages);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}return out}
+async function qrFromFile(f){if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name||'')){let pages;try{pages=await pdfPages(f)}catch(e){toast('ما قدرت أفتح ملف PDF — تأكد من الإنترنت أو صوّر الرمز',5000);return null}
+    for(const c of pages){const r=await qrFromImage(c);c.width=c.height=0;if(r)return r}return null}
+  const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=no;im.src=u});return qrFromImage(img)}
+async function qrFromImage(img){
   if('BarcodeDetector' in window){try{const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(r&&r[0])return r[0].rawValue}catch(e){}}
   if(!jsqrLoad())return null;for(const W of [1400,1000,2000,700]){const k=Math.min(1,W/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);const r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});c.width=c.height=0;if(r&&r.data)return r.data}
@@ -5196,10 +5204,10 @@ function qrFill(q){const f=document.getElementById('mf');if(!f)return;const set=
   const mb=f.querySelector('.mb')||f;mb.insertBefore(h,mb.firstChild);const inv=f.querySelector('[data-k=invNo]');inv&&setTimeout(()=>inv.focus(),150)}
 /* the button sits at the top of any form that records a company purchase or invoice */
 new MutationObserver(()=>{const f=document.getElementById('mf');if(!f||f.dataset.qr||!fOn('qrinv'))return;if(!f.querySelector('[data-k=amt]')||!(f.querySelector('[data-k=coName]')||f.querySelector('[data-k=invNo]')))return;f.dataset.qr=1;
-  const box=document.createElement('label');box.className='qrbtn';box.title='صوّر رمز QR الفاتورة';box.setAttribute('aria-label','صوّر رمز QR الفاتورة');box.innerHTML='<span>⌗</span><input type="file" accept="image/*" capture="environment" hidden>';
+  const box=document.createElement('label');box.className='qrbtn';box.title='رمز QR الفاتورة — صوّر أو اختر من الاستديو أو الملفات';box.setAttribute('aria-label','رمز QR الفاتورة');box.innerHTML='<span>⌗</span><input type="file" accept="image/*,application/pdf" hidden>';
   const hd=f.querySelector('header');if(hd){const x=hd.querySelector('#mx,.ib');x?hd.insertBefore(box,x):hd.appendChild(box)}else{const mb=f.querySelector('.mb')||f;mb.insertBefore(box,mb.firstChild)}
   box.querySelector('input').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;box.classList.add('busy');
-    try{const txt=await qrFromFile(file);const q=txt&&zatcaParse(txt);if(!q){toast(txt?'الرمز مو رمز فاتورة ضريبية':'ما لقيت رمز QR — قرّب الكاميرا على الرمز وخلّه واضح',5000)}else qrFill(q)}catch(x){toast('تعذّرت قراءة الصورة')}
+    try{const txt=await qrFromFile(file);const q=txt&&zatcaParse(txt);if(!q){toast(txt?'الرمز مو رمز فاتورة ضريبية':'ما لقيت رمز QR في الصورة أو الملف — خلّ الرمز واضح',5000)}else qrFill(q)}catch(x){toast('تعذّرت قراءة الصورة')}
     box.classList.remove('busy')})}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ================= Language (Arabic / English) ================= */
