@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.179"><meta name="roshan-built" content="2026-12-12 13:03">
+<head><meta name="roshan-ver" content="1.0.180"><meta name="roshan-built" content="2026-12-12 13:05">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -152,6 +152,7 @@ tfoot td{font-weight:700;background:light-dark(#faf9fe,#1d1a37);border-bottom:0}
 .hcar.paused .hcsh::after{content:' ⏸';opacity:.8}
 .hdots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;min-height:14px}.hdots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.35);transition:.3s;cursor:pointer}.hdots i.on{width:18px;background:#fff}.hdots em{font-style:normal;font-size:11px;color:rgba(255,255,255,.8);margin-inline-start:6px}
 .hexp .tot{border-top:1px solid rgba(255,255,255,.25);padding-top:6px;font-weight:800}
+.hcar{overflow:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important;margin:10px 0 0!important}.hct{display:flex;will-change:transform}.hcs{flex:0 0 100%!important;padding:0!important}
 
 
 /* ---- daily slip ---- */
@@ -4539,7 +4540,7 @@ V.summary=()=>{if(!(typeof fOn==='function'?fOn('newhome'):true))return _old();c
       ...(D.brs.length>1?[['حسب الفرع',`<div class="smlg hlg">${brSeries.map((s,i)=>`<span><u style="background:${s.color}"></u>${esc(s.name)} ${fm((C.by[s.name]||{}).sales||0)}</span>`).join('')}</div>${smLine(brSeries.map((s,i)=>({...s,color:i?'#ffd166':'#ffffff'})),D.T.days.map(lab),{id:'hb',h:96,label:'حسب الفرع'})}`]]:[]),
       ['طرق الدفع',`<div class="hstack">${payM.filter(m=>m[1]).map(m=>`<i style="flex:${m[1]};background:${m[2]}"></i>`).join('')||'<i style="flex:1"></i>'}</div><div class="hpm">${payM.map(m=>`<div><span>${m[3]} ${m[0]}</span><b class="n">${fm(m[1])}</b><small>${fm(t.sales?m[1]/t.sales*100:0,0)}%</small></div>`).join('')}</div>`],
       ['الصرف من النقد',`<div class="hpm hexp"><div><span>💵 نقد المبيعات</span><b class="n">${fm(t.cash)}</b></div><div><span>🧾 صرف الفروع</span><b class="n">− ${fm(t.exp)}</b></div><div><span>🏷️ رسوم الشبكة</span><b class="n">− ${fm(t.fees)}</b></div><div class="tot"><span>💰 صافي النقد</span><b class="n">${fm(t.rem)}</b></div></div>`]];
-     const P=!!tabState.hcarP;return `<div class="hcar ${P?'paused':''}" data-hcar>${sl.map(([h,c],i)=>`<div class="hcs"><div class="hcsh">${h}</div>${c}</div>`).join('')}</div><div class="hdots">${sl.map((x,i)=>`<i data-hdot="${i}"></i>`).join('')}<em>${P?'⏸ متوقف — اضغط للتشغيل':''}</em></div>`})()}</div></div>
+     const P=!!tabState.hcarP;return `<div class="hcar ${P?'paused':''}" data-hcar><div class="hct">${sl.map(([h,c],i)=>`<div class="hcs"><div class="hcsh">${h}</div>${c}</div>`).join('')}</div></div><div class="hdots">${sl.map((x,i)=>`<i data-hdot="${i}"></i>`).join('')}<em>${P?'⏸ متوقف — اضغط للتشغيل':''}</em></div>`})()}</div></div>
   ${commitCard()}
   ${mtdCard()}${typeof depHomeCard==='function'?depHomeCard():''}
   ${pots.length?`<div class="card hpots"><header><h3>أرصدة بطاقات الصرف</h3><a href="#spend" class="smlnk">الكل</a></header><div class="hpotr">${pots.map(({p,x})=>`<a href="#spend" data-sp="${p[0]}"><span>${p[2]}</span><small>${esc(p[1].replace(/^مصروفات /,'').replace(/^المصروفات /,''))}</small><b class="n">${fm(x.rem)}</b></a>`).join('')}</div></div>`:''}`}}
@@ -4549,18 +4550,21 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function spDueStrip(k){if(typeof monthCommit!=='function')return '';const x=monthCommit().L.find(z=>z.k===k);if(!x||!x.req)return '';const left=r2s(Math.max(0,x.req-x.paid)),p=x.req?Math.min(100,x.paid/x.req*100):0;
   return `<div class="card spdue"><div class="hcmt"><div><small>المستحق ${esc(ymName(VM))}</small><b class="n">${fm(x.req)}</b></div><div><small>المدفوع</small><b class="n good">${fm(x.paid)}</b></div><div><small>المتبقي</small><b class="n ${left?'bad':''}">${fm(left)}</b></div></div><div class="hcmbar"><i style="width:${p}%"></i></div><p class="hint" style="margin:0 16px 10px">${esc(x.sub)}${x.wait?` · 🔒 منها ${fm(x.wait)} بانتظار التحويل`:''}</p></div>`}
 
-/* the home carousel: moves by itself every 4 s, a tap pauses/resumes it, a swipe goes back and forth */
-(()=>{let busy=0;const cur=el=>Math.round(Math.abs(el.scrollLeft)/Math.max(1,el.clientWidth));const rtl=el=>getComputedStyle(el).direction==='rtl';
- const go=(el,i,sm=1)=>{const n=el.children.length;i=(i+n)%n;busy=1;el.scrollTo({left:(rtl(el)?-1:1)*i*el.clientWidth,behavior:sm?'smooth':'auto'});tabState.hcarI=i;dots(el);setTimeout(()=>busy=0,600)};
- const dots=el=>{const i=tabState.hcarI||0;const d=el.nextElementSibling;if(d)d.querySelectorAll('[data-hdot]').forEach((x,k)=>x.classList.toggle('on',k===i))};
- setInterval(()=>{const el=document.querySelector('[data-hcar]');if(!el||tabState.hcarP||document.hidden)return;if(el.dataset.touch&&Date.now()-el.dataset.touch<5000)return;go(el,cur(el)+1)},4000);
- /* keep the slide after the page redraws */
- new MutationObserver(()=>{const el=document.querySelector('[data-hcar]:not([data-ready])');if(!el)return;el.dataset.ready=1;requestAnimationFrame(()=>{go(el,tabState.hcarI||0,0)});
-   el.addEventListener('scroll',()=>{if(busy)return;clearTimeout(el._t);el._t=setTimeout(()=>{tabState.hcarI=cur(el);dots(el)},80)},{passive:true});
-   el.addEventListener('touchstart',()=>{el.dataset.touch=Date.now()},{passive:true});
-   let sx=0,sy=0;el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
-   el.addEventListener('click',e=>{if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)return;tabState.hcarP=!tabState.hcarP;el.classList.toggle('paused',!!tabState.hcarP);const m=el.nextElementSibling&&el.nextElementSibling.querySelector('em');if(m)m.textContent=tabState.hcarP?'⏸ متوقف — اضغط للتشغيل':''})}).observe(document.body,{childList:true,subtree:true});
- document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-hdot]');if(!d)return;const el=document.querySelector('[data-hcar]');if(el)go(el,+d.dataset.hdot)});
+/* the home carousel: moves by itself every 4 s, a tap pauses/resumes it, a finger swipe goes back and forth (works the same on every phone) */
+(()=>{const T=el=>el.querySelector('.hct'),N=el=>T(el).children.length,rtl=el=>getComputedStyle(el).direction==='rtl';
+ const show=(el,i,anim=1)=>{const n=N(el);if(!n)return;i=((i%n)+n)%n;tabState.hcarI=i;const t=T(el);t.style.transition=anim?'transform .45s ease':'none';t.style.transform=`translateX(${(rtl(el)?1:-1)*i*100}%)`;
+   const d=el.nextElementSibling;if(d)d.querySelectorAll('[data-hdot]').forEach((x,k)=>x.classList.toggle('on',k===i))};
+ const setP=(el,p)=>{tabState.hcarP=p;el.classList.toggle('paused',p);const m=el.nextElementSibling&&el.nextElementSibling.querySelector('em');if(m)m.textContent=p?'⏸ متوقف — اضغط للتشغيل':''};
+ setInterval(()=>{const el=document.querySelector('[data-hcar]');if(!el||tabState.hcarP||document.hidden)return;if(el._touch&&Date.now()-el._touch<5000)return;show(el,(tabState.hcarI||0)+1)},4000);
+ const wire=el=>{if(el._w)return;el._w=1;show(el,tabState.hcarI||0,0);let x0=0,y0=0,dx=0,drag=0,moved=0;
+   el.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;dx=0;drag=0;moved=0;el._touch=Date.now()},{passive:true});
+   el.addEventListener('touchmove',e=>{const p=e.touches[0];const ddx=p.clientX-x0,ddy=p.clientY-y0;if(!drag&&Math.abs(ddx)>8&&Math.abs(ddx)>Math.abs(ddy))drag=1;if(!drag)return;moved=1;dx=ddx;e.preventDefault();
+     const t=T(el),w=el.clientWidth||1,i=tabState.hcarI||0;t.style.transition='none';t.style.transform=`translateX(calc(${(rtl(el)?1:-1)*i*100}% + ${dx}px))`},{passive:false});
+   el.addEventListener('touchend',()=>{el._touch=Date.now();if(drag){const w=el.clientWidth||1,i=tabState.hcarI||0;let step=Math.abs(dx)>w*0.18?(dx<0?1:-1):0;if(rtl(el))step=-step;show(el,i+step);el._swiped=Date.now()}drag=0});
+   el.addEventListener('click',e=>{if(el._swiped&&Date.now()-el._swiped<400)return;setP(el,!tabState.hcarP)})};
+ const scan=()=>document.querySelectorAll('[data-hcar]').forEach(wire);
+ new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});setTimeout(scan,500);
+ document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-hdot]');if(!d)return;const el=document.querySelector('[data-hcar]');if(el){show(el,+d.dataset.hdot);el._touch=Date.now()}});
 })();
 
 /* ================= الصناديق: crisis / eid / season — fed by linked fixed expenses, spent from directly ================= */
