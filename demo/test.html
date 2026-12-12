@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.196"><meta name="roshan-built" content="2026-12-12 19:09">
+<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.197"><meta name="roshan-built" content="2026-12-12 19:23">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -1292,7 +1292,7 @@ const shiftYm=(ym,n)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,
 const ymName=ym=>{const [y,m]=ym.split('-').map(Number);return MONTHS[m-1]+' '+y};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fm=(x,d=2)=>{x=Number(x)||0;return x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0})};
+const FMF={};const fm=(x,d=2)=>{x=Number(x)||0;return (FMF[d]||(FMF[d]=new Intl.NumberFormat('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}))).format(x)};
 const money=x=>`<span class="n">${fm(x)}</span>`;
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const mName=()=>ymName(VM);
@@ -3717,13 +3717,15 @@ function rgLabel(f,t){const a=rgD(f),b=rgD(t);const dm=x=>x.getDate()+' '+MONTHS
   if(f===t)return WD[a.getDay()]+' '+dm(a);
   if(a.getDate()===1&&f.slice(0,7)===t.slice(0,7)&&t===ymEnd(t.slice(0,7)))return MONTHS[a.getMonth()]+' '+a.getFullYear();
   return dm(a)+' – '+dm(b)+(a.getFullYear()!==b.getFullYear()?' '+b.getFullYear():'')}
-function mkRange(f,t){if(t<f)[f,t]=[t,f];return {from:f,to:t,days:rgDays(f,t),label:rgLabel(f,t)}}
+/* ranges are asked for thousands of times per page (once per row) — build each one once */
+const MKR=new Map();
+function mkRange(f,t){if(t<f)[f,t]=[t,f];const k=f+'|'+t;let o=MKR.get(k);if(!o){if(MKR.size>300)MKR.clear();o={from:f,to:t,days:Object.freeze(rgDays(f,t)),label:rgLabel(f,t)};MKR.set(k,o)}return {...o}}
 function prevRange(R){const a=rgD(R.from),b=rgD(R.to);
   if(a.getDate()===1&&R.to===ymEnd(R.to.slice(0,7))&&R.from.slice(0,7)===R.to.slice(0,7)){const p=new Date(a);p.setMonth(p.getMonth()-1);const ym=rgIso(p).slice(0,7);return mkRange(ym+'-01',ymEnd(ym))}
   const n=R.days.length;const e=new Date(a);e.setDate(e.getDate()-1);const s=new Date(e);s.setDate(s.getDate()-n+1);return mkRange(rgIso(s),rgIso(e))}
 /* the page period: a picked range (kept while the header month stays the same) or the header month */
 function RG(){const r=tabState.rng;if(r&&r.vm===VM)return {...mkRange(r.from,r.to),custom:1};return {...mkRange(VM+'-01',ymEnd(VM)),month:1}}
-const inRG=d=>{const R=RG(),s=String(d||'').slice(0,10);return s>=R.from&&s<=R.to};
+const inRG=d=>{const r=tabState.rng,c=r&&r.vm===VM,f=c?(r.from<r.to?r.from:r.to):VM+'-01',t=c?(r.from<r.to?r.to:r.from):ymEnd(VM),s=String(d||'').slice(0,10);return s>=f&&s<=t};
 const rgChip=(tgt='g',noF)=>{const R=tgt==='sm'?smRange():RG();return `<div class="rgbar"><button type="button" class="rgchip" data-rgopen="${tgt}"><svg class="i"><use href="#i-cal"/></svg><span>${esc(R.label)}</span><em>▾</em></button>${tgt==='g'&&R.custom?'<button type="button" class="rgclr" data-rgclr aria-label="رجوع للشهر">✕</button>':''}${tgt==='g'&&!noF?(n=>`<button type="button" class="rgflt ${n?'on':''}" data-gfopen aria-label="تصفية">${GF_IC}<span>تصفية</span>${n?`<b>${n}</b>`:''}</button>`)(gfN()):''}</div>${tgt==='g'&&!noF?gfBar():''}`};
 function rgPresets(){const t=todayIso(),d=rgD(t);const y=new Date(d);y.setDate(y.getDate()-1);
   const wkS=new Date(d);wkS.setDate(d.getDate()-((d.getDay()+1)%7));/* week starts Saturday */const wkE=new Date(wkS);wkE.setDate(wkS.getDate()+6);

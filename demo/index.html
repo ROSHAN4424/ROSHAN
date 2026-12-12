@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.195"><meta name="roshan-built" content="2026-12-12 14:22">
+<head><meta name="roshan-ver" content="1.0.197"><meta name="roshan-built" content="2026-12-12 19:23">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -177,6 +177,31 @@ body.v2 .ph h2{font-size:22px}body.v2 .card{border-radius:18px}body.v2 .ph{margi
 #intro,#splash,#login{padding-top:env(safe-area-inset-top,0px)}
 /* launch logo: fade in whole — no left-to-right reveal that can look cut */
 .in-mark{clip-path:none!important;opacity:0;animation:inFade .7s ease forwards .15s!important}@keyframes inFade{to{opacity:1}}
+/* simple role screens */
+.smh{padding:14px 16px 4px}.smh h2{margin:0;font-size:20px}.smh small{color:var(--mute)}
+.smwrap{display:flex;flex-direction:column;gap:12px;padding:8px 14px 24px}
+.smbig{display:flex;align-items:center;gap:14px;width:100%;padding:22px 18px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;font:inherit;text-align:right;box-shadow:0 8px 22px rgba(80,40,120,.25)}
+.smbig.ok{background:linear-gradient(135deg,#2f9e6a,#237a52)}
+.smbig .smi{font-size:30px}.smbig b{display:block;font-size:20px}.smbig small{opacity:.85;font-size:13px}.smbig>span:nth-child(2){flex:1}
+.smbig em{font-style:normal;background:rgba(255,255,255,.22);padding:8px 16px;border-radius:99px;font-weight:700}
+.smsec{background:var(--card);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}.smsec h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+.smst{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border:0;background:none;font:inherit;color:inherit;text-align:right;border-top:1px solid var(--line)}.smsec .smst:first-of-type{border-top:0}
+.smst>b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);flex:none}.smst.ok>b{background:#dff3e8;color:#237a52}.smst.bad>b{background:#fde5e1;color:#c0392b}
+.smst small{display:block;color:var(--mute);font-size:12px}
+.smwarn{background:#fff4e5;border:1px solid #f5c98b;border-radius:18px;padding:10px 14px}.smwarn>b{display:block;margin-bottom:4px}
+.smcash{display:grid;grid-template-columns:1fr auto;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.smcash b{font-size:20px}.smcash small{grid-column:1/-1;color:var(--mute)}
+.smbal{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border-radius:22px;padding:20px 18px;display:flex;flex-direction:column}.smbal b{font-size:34px;line-height:1.3}.smbal small{opacity:.8}
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.smgrid.two{grid-template-columns:1fr 1fr}
+.smtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;text-decoration:none;text-align:center}
+.smtile span{font-size:28px}.smtile b{font-size:14px}.smtile small{font-size:11px;color:var(--mute);line-height:1.4}.smtile.pri{background:var(--soft);border-color:var(--p)}
+.smli{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.smli:first-of-type{border-top:0}.smli small{display:block;color:var(--mute);font-size:12px}
+.smkp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.smkp>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}.smkp span{display:block;font-size:12px;color:var(--mute)}.smkp b{font-size:16px}.smkp .bad{color:#c0392b}.smkp .ok{color:#237a52}
+.smnote{text-align:center;color:var(--mute);font-size:12px;margin:0}
+#simpBar{position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;background:#2b1d3d;color:#fff;border-radius:16px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#simpBar .smsw{display:flex;gap:6px}#simpBar button{border:0;border-radius:99px;padding:6px 10px;background:rgba(255,255,255,.15);color:#fff;font:inherit}#simpBar button.x{background:#ffcf4d;color:#3a2a00;font-weight:700}
+body.simp #view{padding-bottom:70px}
+.smpick .smpb{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}.smpick .hint{padding:0 16px}
+.smbig.ok,.smbig.ok b,.smbig b,.smbig small,.smbig em{color:#fff!important}.smst span,.smst.ok,.smst.bad{color:var(--ink)}.smst span small{color:var(--mute)}
 
 
 /* ---- daily slip ---- */
@@ -1267,7 +1292,7 @@ const shiftYm=(ym,n)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,
 const ymName=ym=>{const [y,m]=ym.split('-').map(Number);return MONTHS[m-1]+' '+y};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fm=(x,d=2)=>{x=Number(x)||0;return x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0})};
+const FMF={};const fm=(x,d=2)=>{x=Number(x)||0;return (FMF[d]||(FMF[d]=new Intl.NumberFormat('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}))).format(x)};
 const money=x=>`<span class="n">${fm(x)}</span>`;
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const mName=()=>ymName(VM);
@@ -3692,13 +3717,15 @@ function rgLabel(f,t){const a=rgD(f),b=rgD(t);const dm=x=>x.getDate()+' '+MONTHS
   if(f===t)return WD[a.getDay()]+' '+dm(a);
   if(a.getDate()===1&&f.slice(0,7)===t.slice(0,7)&&t===ymEnd(t.slice(0,7)))return MONTHS[a.getMonth()]+' '+a.getFullYear();
   return dm(a)+' – '+dm(b)+(a.getFullYear()!==b.getFullYear()?' '+b.getFullYear():'')}
-function mkRange(f,t){if(t<f)[f,t]=[t,f];return {from:f,to:t,days:rgDays(f,t),label:rgLabel(f,t)}}
+/* ranges are asked for thousands of times per page (once per row) — build each one once */
+const MKR=new Map();
+function mkRange(f,t){if(t<f)[f,t]=[t,f];const k=f+'|'+t;let o=MKR.get(k);if(!o){if(MKR.size>300)MKR.clear();o={from:f,to:t,days:Object.freeze(rgDays(f,t)),label:rgLabel(f,t)};MKR.set(k,o)}return {...o}}
 function prevRange(R){const a=rgD(R.from),b=rgD(R.to);
   if(a.getDate()===1&&R.to===ymEnd(R.to.slice(0,7))&&R.from.slice(0,7)===R.to.slice(0,7)){const p=new Date(a);p.setMonth(p.getMonth()-1);const ym=rgIso(p).slice(0,7);return mkRange(ym+'-01',ymEnd(ym))}
   const n=R.days.length;const e=new Date(a);e.setDate(e.getDate()-1);const s=new Date(e);s.setDate(s.getDate()-n+1);return mkRange(rgIso(s),rgIso(e))}
 /* the page period: a picked range (kept while the header month stays the same) or the header month */
 function RG(){const r=tabState.rng;if(r&&r.vm===VM)return {...mkRange(r.from,r.to),custom:1};return {...mkRange(VM+'-01',ymEnd(VM)),month:1}}
-const inRG=d=>{const R=RG(),s=String(d||'').slice(0,10);return s>=R.from&&s<=R.to};
+const inRG=d=>{const r=tabState.rng,c=r&&r.vm===VM,f=c?(r.from<r.to?r.from:r.to):VM+'-01',t=c?(r.from<r.to?r.to:r.from):ymEnd(VM),s=String(d||'').slice(0,10);return s>=f&&s<=t};
 const rgChip=(tgt='g',noF)=>{const R=tgt==='sm'?smRange():RG();return `<div class="rgbar"><button type="button" class="rgchip" data-rgopen="${tgt}"><svg class="i"><use href="#i-cal"/></svg><span>${esc(R.label)}</span><em>▾</em></button>${tgt==='g'&&R.custom?'<button type="button" class="rgclr" data-rgclr aria-label="رجوع للشهر">✕</button>':''}${tgt==='g'&&!noF?(n=>`<button type="button" class="rgflt ${n?'on':''}" data-gfopen aria-label="تصفية">${GF_IC}<span>تصفية</span>${n?`<b>${n}</b>`:''}</button>`)(gfN()):''}</div>${tgt==='g'&&!noF?gfBar():''}`};
 function rgPresets(){const t=todayIso(),d=rgD(t);const y=new Date(d);y.setDate(y.getDate()-1);
   const wkS=new Date(d);wkS.setDate(d.getDate()-((d.getDay()+1)%7));/* week starts Saturday */const wkE=new Date(wkS);wkE.setDate(wkS.getDate()+6);
@@ -6388,6 +6415,70 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
   const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
   return h+`<div class="v2hero v2av"><small>المتاح الآن في المالية</small><b class="n">${fm(T)}</b><div class="v2src">${S.map(([l,v])=>`<span>${esc(l)}<b class="n">${fm(v)}</b></span>`).join('')}</div></div>`};
  document.body.classList.add('v2')}
+
+/* ---- simple role screens (cashier / warehouse keeper / partner) + admin «شوف كأنك» preview ---- */
+let SIMP=(()=>{try{return sessionStorage.getItem('roshan-simp')||''}catch(e){return ''}})();
+const simpHK=()=>can('home')?'home':'summary';
+const SIMP_L={entry:'الكاشير',wh:'أمين المستودع',partner:'الشريك'};
+function simpRole(){if(!ME)return '';if(SIMP&&isAdmin())return SIMP;if(isAdmin()||!(A.biz&&A.biz.simpleUI))return '';
+  if(isPartner())return 'partner';if(typeof isCustody==='function'&&isCustody())return 'wh';if(can('daily'))return 'entry';return ''}
+function simpSet(r){SIMP=r||'';try{r?sessionStorage.setItem('roshan-simp',r):sessionStorage.removeItem('roshan-simp')}catch(e){}location.hash='#'+(r?simpHK():'summary');render();scrollTo(0,0)}
+const simpRef=()=>{const t=todayIso();return VM===t.slice(0,7)?Number(t.slice(8)):Number(ymEnd(VM).slice(8))};
+const simpHi=()=>{const h=new Date().getHours();return (h<12?'صباح الخير':'مساء الخير')+'، '+esc(SIMP&&isAdmin()?SIMP_L[SIMP]:(ME.name||''))};
+
+function simpEntry(){const bs=myBranches(),d=simpRef(),dt=dateFromDay(d),yd=d>1?dateFromDay(d-1):null;
+  const row=(b,x)=>(A.days||[]).find(r=>r.branch===b&&r.date===x);
+  const big=bs.map(b=>{const r=row(b,dt);return `<button type="button" class="smbig ${r?'ok':''}" data-slip="${esc(b)}|${d}"><span class="smi">${r?'✅':'📝'}</span><span><b>يومية اليوم</b><small>فرع ${esc(b)} · ${esc(dayLbl(dt))}</small></span><em>${r?'عرض':'ابدأ'}</em></button>`}).join('');
+  const yst=yd?bs.map(b=>{const r=row(b,yd);return `<button type="button" class="smst ${r?'ok':'bad'}" data-slip="${esc(b)}|${d-1}"><b>${r?'✓':'!'}</b><span>أمس · فرع ${esc(b)}<small>${r?'محفوظة':'ناقصة — اضغط وكمّلها'}</small></span></button>`}).join(''):'';
+  const ret=(A.days||[]).filter(r=>r.returnedAt&&bs.includes(r.branch));
+  const hand=(A.days||[]).filter(r=>bs.includes(r.branch)&&!r.handedBy&&!r.received&&dayRem(r)>0&&String(r.date)<=dt);
+  const handT=hand.reduce((a,r)=>a+dayRem(r),0);
+  return `<div class="smh"><h2>${simpHi()}</h2><small>${esc(ymName(VM))}</small></div>
+   <div class="smwrap">${big}
+   ${ret.length?`<div class="smwarn"><b>↩️ مرجعة لك للتعديل</b>${ret.map(r=>`<button type="button" class="smst bad" data-slip="${esc(r.branch)}|${Number(String(r.date).slice(8))}"><b>✎</b><span>فرع ${esc(r.branch)} · ${esc(dayLbl(r.date))}<small>${esc(r.returnNote||'بدون ملاحظة')}</small></span></button>`).join('')}</div>`:''}
+   ${yst?`<div class="smsec"><h3>حالة أمس</h3>${yst}</div>`:''}
+   <div class="smcash"><span>💵 نقد عندك ما سلّمته</span><b class="n">${fm(handT)}</b><small>${hand.length?hand.length+' يومية':'كل شي مسلّم ✓'}</small></div></div>`}
+
+function simpWh(){const av=typeof whAvail==='function'?whAvail():0,ym=VM;
+  const outs=(A.spend||[]).filter(r=>r.pot==='wh'&&r.dir==='out'&&String(r.date).slice(0,7)===ym&&!(typeof isPend==='function'&&isPend(r)))
+    .sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''));
+  const tot=outs.reduce((a,r)=>a+SPN(r.amt),0);
+  return `<div class="smh"><h2>${simpHi()}</h2><small>${esc(ymName(VM))}</small></div>
+   <div class="smwrap"><div class="smbal"><span>📦 رصيد العهدة</span><b class="n">${fm(av)}</b><small>ر.س متاح للصرف</small></div>
+   ${typeof whPendCard==='function'?whPendCard():''}
+   <div class="smgrid">
+    <button type="button" class="smtile pri" data-simpgo="qr"><span>📷</span><b>فاتورة QR</b><small>صوّر الرمز ويتعبى كل شي</small></button>
+    <button type="button" class="smtile" data-simpgo="op"><span>🔧</span><b>صرف تشغيلي</b><small>عشاء عمال، أجور إصلاح…</small></button>
+    <button type="button" class="smtile" data-whret><span>↩️</span><b>إرجاع عهدة</b><small>رجّع الباقي للمدير</small></button></div>
+   <div class="smsec"><h3>مصروفاتي هالشهر <small class="n">${fm(tot)}</small></h3>${outs.slice(0,6).map(r=>`<div class="smli"><span><b>${esc(r.desc||r.coName||'—')}</b><small>${esc(dayLbl(r.date))}${r.coName&&r.desc?' · '+esc(r.coName):''}</small></span><b class="n">${fm(r.amt)}</b></div>`).join('')||'<div class="smli"><small>ما فيه مصروفات</small></div>'}</div></div>`}
+
+function simpPartner(){const R=RG(),o=pnl(R),P=pnlPartners();const nm=SIMP&&isAdmin()?P[0]:(P.find(p=>p===ME.name||p===ME.partner)||P[0]);
+  const s=(pnlSplit(o,R).find(x=>x.p===nm))||{pct:0,share:0,open:0,due:0};
+  return `<div class="smh"><h2>${simpHi()}</h2><small>${esc(R.label)}${nm?' · '+esc(nm):''}</small></div>
+   <div class="smwrap"><div class="smbal"><span>📈 صافي ربح الشهر</span><b class="n">${fm(o.net)}</b><small>ر.س</small></div>
+   <div class="smkp"><div><span>نصيبك (${fm(s.pct)}٪)</span><b class="n">${fm(s.share)}</b></div><div><span>عليك ديون</span><b class="n bad">${fm(s.open)}</b></div><div><span>المتبقي لك</span><b class="n ok">${fm(s.due)}</b></div></div>
+   <div class="smgrid two"><a class="smtile" href="#profit"><span>🧾</span><b>كشف الأرباح</b><small>التفاصيل والمصروفات</small></a><a class="smtile" href="#pdebts"><span>🤝</span><b>ديوني وسدادي</b><small>كل الحركات</small></a></div>
+   <p class="smnote">👁 كل شي هنا للعرض فقط</p></div>`}
+
+function simpHome(){const r=simpRole();return r==='wh'?simpWh():r==='partner'?simpPartner():simpEntry()}
+const SIMP_NAV={entry:[['home','i-home','الرئيسية'],['daily','i-cal','اليومية'],['mywallet','i-wallet','محفظتي']],
+  wh:[['home','i-home','الرئيسية'],['spend','i-spend','حركات العهدة'],['invoices','i-doc','الفواتير']],
+  partner:[['home','i-home','الرئيسية'],['profit','i-chart','الأرباح'],['pdebts','i-wallet','ديوني']]};
+function simpBar(){let b=document.getElementById('simpBar');const r=SIMP&&isAdmin()?SIMP:'';
+  if(!r){if(b)b.remove();document.body.classList.remove('simp');return}
+  if(!b){b=document.createElement('div');b.id='simpBar';document.body.appendChild(b)}
+  b.innerHTML=`<span>👁 معاينة: واجهة <b>${SIMP_L[r]}</b></span><span class="smsw">${Object.keys(SIMP_L).filter(k=>k!==r).map(k=>`<button type="button" data-simp="${k}">${SIMP_L[k]}</button>`).join('')}<button type="button" class="x" data-simp="">✕ رجوع</button></span>`;document.body.classList.add('simp')}
+{const _bn3=buildNav,_ht3=hubTabs;
+ buildNav=function(){simpBar();const r=simpRole();if(!r)return _bn3();const v=cur(),tb=$('#tabbar');tb.classList.add('nofab');
+  tb.innerHTML=SIMP_NAV[r].map(t=>t[0]==='home'?[simpHK(),t[1],t[2]]:t).filter(t=>V[t[0]]).map(([k,ic,l])=>`<a href="#${k}" class="tb1 ${v===k||(k===simpHK()&&(v==='home'||v==='summary'))?'on':''}"><span class="tbi"><svg class="i"><use href="#${ic}"/></svg></span><span>${l}</span></a>`).join('')};
+ hubTabs=function(v){return simpRole()?'':_ht3(v)};
+ const _vh=V.home,_vs=V.summary;V.home=()=>simpRole()?simpHome():_vh();if(_vs)V.summary=()=>simpRole()?simpHome():_vs();
+ const _rh=V.rhub;if(_rh)V.rhub=()=>_rh()+simpPick()}
+function simpPick(){if(!isAdmin()||SIMP)return '';return `<div class="card smpick"><header><h3>👁 شوف التطبيق كأنك…</h3></header><p class="hint">تشوف بالضبط وش يطلع للموظف — للمعاينة بس، ما يتغير شي</p><div class="smpb">${Object.entries(SIMP_L).map(([k,l])=>`<button type="button" class="btn" data-simp="${k}">${k==='entry'?'🧾':k==='wh'?'📦':'🤝'} ${l}</button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const s=t.closest('[data-simp]');if(s){e.preventDefault();simpSet(s.dataset.simp);return}
+  const g=t.closest('[data-simpgo]');if(g){e.preventDefault();spOutForm('wh');const k=g.dataset.simpgo;
+    setTimeout(()=>{if(k==='op'){const b=document.querySelector('#mf [data-k=xk] button[data-v=op]');b&&b.click()}else{const q=document.querySelector('#mf .qrbtn');q&&q.click()}},250)}},true);
 
 }
 </script>
