@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.161"><meta name="roshan-built" content="2026-12-12 03:04">
+<head><meta name="roshan-ver" content="1.0.162"><meta name="roshan-built" content="2026-12-12 03:11">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4655,6 +4655,7 @@ const PNL_LINES=o=>[['مصروفات الفروع اليومية (غاز، بن�
   ...POTS.filter(p=>p[0]!=='br'&&o.pots[p[0]]).map(p=>[p[1],o.pots[p[0]]]),...(o.boxes?[['الصرف من الصناديق',o.boxes]]:[])];
 V.profit=()=>{const R=RG(),o=pnl(R);const L=PNL_LINES(o);const mx=Math.max(1,...L.map(x=>x[1]));const ms=Object.entries(o.months).sort();
   return `<div class="ph"><div><h2>صافي الأرباح</h2><p>${esc(R.label)} — المبيعات ناقص كل اللي انصرف فعلياً، بدون حساب الضريبة.</p></div><div><button class="btn pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير</button></div></div>${rgChip()}${GF().b.length?`<div class="pfnote">🏪 مصفّى على: ${GF().b.map(esc).join('، ')} — المبيعات ومصروفات الفروع لهالفروع فقط، والمصروفات العامة (الرواتب والثابتة والشركات) محسوبة كاملة.</div>`:''}
+  ${pnlPayCard(o)}
   <div class="card pnlh ${o.net>=0?'ok':'bad'}"><small>${o.net>=0?'صافي الربح':'صافي الخسارة'}</small><b class="n">${fm(Math.abs(o.net))}<small> ر.س</small></b>
    <span>هامش الربح <b class="n">${fm(o.margin,1)}%</b> من صافي المبيعات</span></div>
   <div class="card"><header><h3>الحساب</h3></header><div class="pnl">
@@ -4763,12 +4764,24 @@ function pnlVsWallet(o,R){if(typeof allData!=='function')return null;const brs=g
   {const sd=r2s(o.sales-D.all);if(Math.abs(sd)>0.009)L.push(['مبيعات ما تظهر في المحفظة',sd,'وسائل دفع مخفية من المحفظة أو فروع ما تظهر فيها'])}
   const diff=r2s(o.net-D.rem),sum=r2s(L.reduce((a,x)=>a+x[1],0)),rest=r2s(diff-sum);if(Math.abs(rest)>0.009)L.push(['فروقات أخرى (رسوم الشبكة وغيرها)',rest,'']);
   return {net:o.net,rem:D.rem,diff,L}}
-function pnlVsWalletCard(o,R){const x=pnlVsWallet(o,R);if(!x||GF().b.length)return '';
+function pnlVsWalletCard(o,R){if(GF().b.length||GF().p.length)return '';const x=pnlVsWallet(o,R);if(!x)return '';
   return `<div class="card"><header><h3>ليش الربح يختلف عن المتبقي في المحفظة؟</h3></header><div class="pnl">
    <div class="pr hd"><span>صافي الربح</span><b class="n">${fm(x.net)}</b></div>
    ${x.L.map(([l,v,h])=>`<div class="pr ${v>0?'neg':''}"><span>${v>0?'−':'+'} ${esc(l)}${h?`<small> — ${esc(h)}</small>`:''}</span><b class="n">${fm(Math.abs(v))}</b></div>`).join('')}
    <div class="pr tot"><span>= المتبقي في المحفظة</span><b class="n">${fm(x.rem)}</b></div></div>
    <p class="hint" style="margin:0 16px 12px">المحفظة تحسب الفلوس راحت أول ما تطلع منها، والربح يحسبها بس لما تنصرف فعلاً.</p></div>`}
+
+/* the payment-method filter on the profit page: expenses are shared by all ways of payment, so the profit itself stays whole;
+   this card shows the chosen methods' sales, their card fees and their share */
+function pnlPayCard(o){const ps=GF().p;if(!ps.length||typeof allData!=='function')return '';const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));
+  const M=allData(brs).M.filter(m=>ps.includes(m.k));if(!M.length)return '';const N=x=>Number(x)||0;
+  const fee=m=>N((m.uses.find(u=>u.t==='f')||{}).v),t=r2s(M.reduce((a,m)=>a+m.t,0)),f=r2s(M.reduce((a,m)=>a+fee(m),0)),pct=o.sales?t/o.sales*100:0;
+  return `<div class="card"><header><h3>💳 ${esc(M.map(m=>m.l).join(' + '))}</h3><b class="n">${fm(t)}</b></header><div class="pnl">
+   ${M.map(m=>`<div class="pr"><span>مبيعات ${esc(m.l)}</span><b class="n">${fm(m.t)}</b></div>`).join('')}
+   ${f?`<div class="pr neg"><span>− رسوم الشبكة عليها</span><b class="n">${fm(f)}</b></div>`:''}
+   <div class="pr tot"><span>الصافي بعد الرسوم</span><b class="n">${fm(r2s(t-f))}</b></div>
+   <div class="pr"><span>نسبتها من كل المبيعات</span><b class="n">${fm(pct,1)}%</b></div></div>
+   <p class="hint" style="margin:0 16px 12px">الربح تحت يبقى لكل وسائل الدفع، لأن المصروفات مشتركة بينها. تبي تعرف وين انصرفت فلوس كل وسيلة؟ <a href="#flow" class="linkb">تقرير وسائل الدفع</a></p></div>`}
 
 /* ================= التقرير المالي الشامل + التقرير الشامل للمستودع =================
    One data builder each; the screen and the PDF render the same numbers. */
