@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="6b3d12c53c"><meta name="roshan-ver" content="1.0.164"><meta name="roshan-built" content="2026-12-12 10:04"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="75c3d1a359"><meta name="roshan-ver" content="1.0.165"><meta name="roshan-built" content="2026-12-12 10:09"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4714,7 +4714,7 @@ PDF.profit=()=>{const R=RG(),o=pnl(R),N=x=>Number(x)||0;
    (brs.length>1?'<h2 data-b>ربح كل فرع (قبل المصروفات المشتركة)</h2>'+ptable([{h:'الفرع',v:r=>r.b},{h:'المبيعات',v:r=>r.s,n:1},{h:'مصاريفه المباشرة',v:r=>r.e,n:1},{h:'الربح المباشر',v:r=>r.p,n:1},{h:'% من المبيعات',v:r=>r.s?(Math.round(r.p/r.s*1000)/10)+'%':'—'}],brs,['الإجمالي',S1,brs.reduce((t,r)=>t+r.e,0),brs.reduce((t,r)=>t+r.p,0),''])+`<div class="note" data-b>المصروفات المشتركة (المستودع، اليومية، الثابتة، الرواتب، الشركات، الصناديق): <b>${fm(r2s(a.wh+a.dly+fx(a)+a.box))} ر.س</b>.</div>`:'')+
    (sp.length?'<h2 data-b>توزيع الأرباح على الشركاء</h2>'+ptable([{h:'الشريك',v:r=>r.p},{h:'النسبة',v:r=>fm(r.pct,2)+'%'},{h:'حصته من الربح',v:r=>r.share,n:1},{h:'سحب هالشهر',v:r=>r.draw,n:1},{h:'مشتريات هالشهر',v:r=>r.buy,n:1},{h:'الباقي عليه',v:r=>r.owe,n:1},{h:'المستحق له',v:r=>r.due,n:1}],sp,['الإجمالي','100%',o.net,sp.reduce((t,x)=>t+x.draw,0),sp.reduce((t,x)=>t+x.buy,0),sp.reduce((t,x)=>t+x.owe,0),sp.reduce((t,x)=>t+x.due,0)])+
      '<div class="note" data-b>المستحق له = حصته − الباقي عليه. السحبيات والمشتريات اللي انسددت ما تنخصم من حصته.</div>':'')+
-   (top.length?'<h2 data-b>أعلى 10 مصروفات في الفترة</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'البطاقة',v:r=>potL(r.pot)},{h:'البيان',v:r=>spWho(r)||r.desc||'—'},{h:'المبلغ',v:r=>SPN(r.amt),n:1},{h:'% من المبيعات',v:r=>pc(SPN(r.amt))}],top):'')+
+   pnlAllExp(R,pc)+
    (o.unpaid?`<div class="note" data-b>فواتير شركات غير مسددة: <b>${fm(o.unpaid)} ر.س</b> — ما تدخل في الربح لين تنسدد.</div>`:'')+pfoot()}};
 
 PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=depAll(bs);
@@ -4785,6 +4785,23 @@ function pnlPayCard(o){const ps=GF().p;if(!ps.length||typeof allData!=='function
    <div class="pr tot"><span>الصافي بعد الرسوم</span><b class="n">${fm(r2s(t-f))}</b></div>
    <div class="pr"><span>نسبتها من كل المبيعات</span><b class="n">${fm(pct,1)}%</b></div></div>
    <p class="hint" style="margin:0 16px 12px">الربح تحت يبقى لكل وسائل الدفع، لأن المصروفات مشتركة بينها. تبي تعرف وين انصرفت فلوس كل وسيلة؟ <a href="#flow" class="linkb">تقرير وسائل الدفع</a></p></div>`}
+
+/* every expense of the period: first what is recorded and still waiting to be paid, then everything paid — card by card, then the branches' daily spending */
+function pnlAllExp(R,pc){const inR=d=>String(d).slice(0,10)>=R.from&&String(d).slice(0,10)<=R.to,potL=k=>((typeof POTS!=='undefined'?POTS:[]).find(p=>p[0]===k)||[])[1]||k,N=SPN;
+  const OUT=(A.spend||[]).filter(x=>x.dir==='out'&&!String(x.pot).startsWith('box:')&&inR(x.date)).sort((a,b)=>String(a.date).localeCompare(b.date)||N(b.amt)-N(a.amt));
+  const pend=OUT.filter(x=>isPend(x)),paid=OUT.filter(x=>!isPend(x));
+  const cols=[{h:'التاريخ',v:r=>r.date},{h:'البيان',v:r=>(spWho(r)||r.desc||'—')+(r.invNo?' · فاتورة '+r.invNo:'')},{h:'المبلغ',v:r=>N(r.amt),n:1},{h:'% من المبيعات',v:r=>pc(N(r.amt))}];
+  const T=L=>r2s(L.reduce((a,x)=>a+N(x.amt),0));let h='';
+  if(pend.length){h+='<h2 data-b>⏳ مصروفات بانتظار السداد</h2>'+ptable([{h:'التاريخ',v:r=>r.date},{h:'البطاقة',v:r=>potL(r.pot)},{h:'البيان',v:r=>spWho(r)||r.desc||'—'},{h:'المبلغ',v:r=>N(r.amt),n:1}],pend,['الإجمالي','','',T(pend)])+'<div class="note" data-b>مسجّلة على الشهر ومحسوبة في الربح، بس فلوسها للحين ما انحوّلت.</div>'}
+  h+='<h2 data-b>✅ جميع المصروفات المسددة</h2>';
+  const byPot={};paid.forEach(x=>(byPot[x.pot]=byPot[x.pot]||[]).push(x));
+  Object.entries(byPot).sort((a,b)=>T(b[1])-T(a[1])).forEach(([k,L])=>{h+=`<h3 data-b>${esc(potL(k))} — ${fm(T(L))} ر.س</h3>`+ptable(cols,L,['الإجمالي','',T(L),pc(T(L))])});
+  /* the branches' own spending from the daily slips (gas, fuel, other) */
+  const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b))),BR=[];
+  (A.days||[]).filter(d=>inR(d.date)&&brs.includes(d.branch)).forEach(d=>expRowsOf(d).forEach(e=>{if(!['gas','fuel','other'].includes(e.c))return;const a=N(e.a);if(!a)return;BR.push({date:d.date,b:d.branch,c:(EXC.find(x=>x[0]===e.c)||[])[2]||e.c,n:e.n||'',a})}));
+  if(BR.length){BR.sort((a,b)=>String(a.date).localeCompare(b.date));const t=r2s(BR.reduce((s,x)=>s+x.a,0));
+    h+=`<h3 data-b>مصروفات الفروع اليومية — ${fm(t)} ر.س</h3>`+ptable([{h:'التاريخ',v:r=>r.date},{h:'الفرع',v:r=>r.b},{h:'البند',v:r=>r.c+(r.n?' · '+r.n:'')},{h:'المبلغ',v:r=>r.a,n:1}],BR,['الإجمالي','','',t])}
+  return h}
 
 /* ================= التقرير المالي الشامل + التقرير الشامل للمستودع =================
    One data builder each; the screen and the PDF render the same numbers. */
