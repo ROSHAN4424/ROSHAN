@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.163"><meta name="roshan-built" content="2026-12-12 09:59">
+<head><meta name="roshan-ver" content="1.0.164"><meta name="roshan-built" content="2026-12-12 10:04">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3290,7 +3290,7 @@ V.wallet=()=>{
 function cashData(brs){const inM=r=>inRG(r.date);const ds=A.days.filter(r=>inM(r)&&brs.includes(r.branch));
   const by={};brs.forEach(b=>by[b]={got:0,pend:0,hand:0,n:0,diff:0});
   ds.forEach(r=>{const x=by[r.branch],rem=dayRem(r);if(r.received){const a=r.recvAmt!=null?+r.recvAmt:rem;x.got+=a;x.n++;const lf=recvLeft(r);if(lf>0){x.pend+=lf;if(r.handedBy)x.hand+=lf}else x.diff+=+r.recvDiff||0}else if(rem>0){x.pend+=rem;if(r.handedBy)x.hand+=rem}});
-  const T=k=>brs.reduce((a,b)=>a+by[b][k],0);const sp=(A.spend||[]).filter(r=>r.dir==='in'&&r.src==='cash'&&inM(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);const pp=(A.spend||[]).filter(r=>r.pot==='pdpay'&&r.src==='cash'&&inM(r));const pdc=pp.reduce((a,r)=>a+(Number(r.amt)||0),0);return {by,got:T('got')+pdc,brGot:T('got'),pdc,pp,pend:T('pend'),hand:T('hand'),n:T('n'),ds,sp}}
+  const T=k=>brs.reduce((a,b)=>a+by[b][k],0);const sp=(A.spend||[]).filter(r=>r.dir==='in'&&wSrc(r)==='cash'&&inM(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);const pp=(A.spend||[]).filter(r=>r.pot==='pdpay'&&r.src==='cash'&&inM(r));const pdc=pp.reduce((a,r)=>a+(Number(r.amt)||0),0);return {by,got:T('got')+pdc,brGot:T('got'),pdc,pp,pend:T('pend'),hand:T('hand'),n:T('n'),ds,sp}}
 function cashWallet(brs){const c=cashData(brs);
   return `<button type="button" class="wcard wcash" data-wbr="__cash"><div class="wtop"><span>محفظة النقد المستلم</span><span class="wic2">💵</span></div>
    <div class="wbal"><small>المحصّل في ${esc(RG().label)}</small><b class="n">${fm(c.got)}<small class="cur">ر.س</small></b><small>${c.n} استلام${c.pend?' · باقي في الفروع '+fm(c.pend)+' ر.س':' · كل النقد مستلم ✓'}</small>${c.pdc?`<small>منها سداد ديون شركاء ${fm(c.pdc)} ر.س</small>`:''}${c.sp?`<small>صُرف للمصروفات ${fm(c.sp)} · المتبقي ${fm(c.got-c.sp)} ر.س</small>`:''}</div>
@@ -3367,7 +3367,7 @@ function allData(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRCF();co
     if(k==='cash'){const g={gas:0,fuel:0,other:0,wh:0,whl:0,pd:0};W.forEach(([,w])=>w.days.forEach(({d,r})=>{Object.keys(g).forEach(c=>c!=='whl'&&(g[c]+=N(r[c])));const l=whLate(d);g.wh-=l;g.whl+=l}));
       [['gas','مصروفات الفروع — غاز'],['fuel','مصروفات الفروع — بنزين'],['other','مصروفات الفروع — أخرى'],['wh','عهدة المستودع (من اليومية)'],['whl','مشتريات للمستودع من محفظة الكاشير'],['pd','ديون الشركاء (من النقد)']].forEach(([c,l2])=>g[c]&&uses.push({l:l2,v:g[c],t:'d'}))}
     if(k==='mada'||k==='madaDriver'){let f=0;W.forEach(([,w])=>w.days.forEach(({d,r})=>{const m=N(r.mada),md=N(r.madaDriver),tf=cardFees({cardFees:A.cardFees||[]},d,m+md);if(m+md)f+=tf*(k==='mada'?m:md)/(m+md)}));if(f)uses.push({l:'رسوم الشبكة',v:Math.round(f*100)/100,t:'f'})}
-    const bp={};SP.filter(r=>r.src===k).forEach(r=>bp[r.pot]=(bp[r.pot]||0)+N(r.amt));Object.entries(bp).forEach(([pk,v])=>uses.push({l:'تمويل '+potL(pk),v,t:'s',pk}));
+    const bp={};SP.filter(r=>wSrc(r)===k).forEach(r=>bp[r.pot]=(bp[r.pot]||0)+N(r.amt));Object.entries(bp).forEach(([pk,v])=>uses.push({l:'تمويل '+potL(pk),v,t:'s',pk}));
     const used=uses.reduce((a,u)=>a+u.v,0);return {k,l,ic,t,per,uses,used,rem:Math.round((t-used)*100)/100}});
   const fees=W.reduce((a,[,w])=>a+w.fees,0),n=W.reduce((a,[,w])=>a+w.n,0),used=M.reduce((a,m)=>a+m.used,0);
   return {W,M,all,fees,n,used,rem:all-used}}
@@ -3728,6 +3728,8 @@ const spDaysR=()=>(A.days||[]).filter(d=>inRG(d.date));
 /* cash a branch slip hands to the warehouse is a transfer (custody), not an expense — except what the cashier paid for the warehouse himself from his wallet (late) */
 /* every «للمستودع» amount — in the slip or spent later from the cashier's custody — is cash handed to the warehouse card */
 const whLate=d=>0;
+/* money given back from a card to «نقد فرع X» (cash that came from a slip) lands in the received cash of the wallet */
+const wSrc=r=>r&&r.ret&&/^daily:/.test(String(r.src||''))?'cash':r&&r.src;
 const whXfer=d=>Math.max(0,Math.round(((Number(d.wh)||0)-whLate(d))*100)/100);
 /* a payment recorded for the books but not transferred yet (pend): counts in profit / salary / company dues, but the money is still in the card until «تم التحويل» */
 const isPend=r=>!!(r&&r.dir==='out'&&r.pend);
@@ -3825,7 +3827,7 @@ function srcAvail(skip){const end=RG().to,brs=myBranches();const av={};spSplitSr
     if(d.received)add('cash',d.recvAmt!=null?SPN(d.recvAmt):dayRem(d));
     Object.entries(r.bank||{}).forEach(([b,v])=>add('bank:'+b,SPN(v)));
     const m=SPN(r.mada),md=SPN(r.madaDriver),f=m+md?cardFees({cardFees:A.cardFees||[]},d,m+md):0;add('mada',m+md-f)});
-  (A.spend||[]).filter(x=>x.dir==='in'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(x.src,-SPN(x.amt)));
+  (A.spend||[]).filter(x=>x.dir==='in'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(wSrc(x),-SPN(x.amt)));
   /* partner repaid a debt in cash or by transfer: the money is back in that source */
   (A.spend||[]).filter(x=>x.pot==='pdpay'&&x.src&&x.src!=='offset'&&String(x.date)<=end&&!(skip&&skip.has(x.id))).forEach(x=>add(x.src,SPN(x.amt)));
   Object.keys(av).forEach(k=>av[k]=r2s(av[k]));return av}
@@ -4160,9 +4162,10 @@ function srcFlow(){const R=RG(),inP=d=>{d=String(d).slice(0,10);return d>=R.from
       else v=N((r.bank||{})[k.slice(5)]);
       if(v)inc.push({t:'مبيعات فرع '+d.branch,b:d.branch,date:d.date,a:v})});
     (A.spend||[]).filter(x=>x.pot==='pdpay'&&x.src===k&&inP(x.date)).forEach(x=>inc.push({t:'سداد دين شريك — '+(x.p||''),date:x.date,a:N(x.amt),pd:1}));
+    if(k==='cash')(A.spend||[]).filter(x=>x.dir==='in'&&x.ret&&wSrc(x)==='cash'&&x.src!=='cash'&&inP(x.date)).forEach(x=>inc.push({t:'رجع من بطاقة '+potL(x.pot)+' ('+spSrcL(x.src)+')',date:x.date,a:-N(x.amt),rt:1}));
     (A.spend||[]).filter(x=>x.dir==='out'&&!isPend(x)&&x.paySrc&&N(x.paySrc[k])&&POT.some(p=>p[0]===x.pot)&&inP(x.paidOn||x.date)).forEach(x=>out.push({date:x.paidOn||x.date,pot:x.pot,card:potL(x.pot),t:spWho(x)||x.desc||'—',inv:x.invNo||'',a:N(x.paySrc[k]),r:x}));
     out.sort((a,b)=>String(a.date).localeCompare(b.date));
-    const sales=r2s(inc.filter(x=>!x.pd).reduce((s,x)=>s+x.a,0)),pdIn=r2s(inc.filter(x=>x.pd).reduce((s,x)=>s+x.a,0)),incT=r2s(sales+pdIn-fee),outT=r2s(out.reduce((s,x)=>s+x.a,0));
+    const sales=r2s(inc.filter(x=>!x.pd&&!x.rt).reduce((s,x)=>s+x.a,0)),pdIn=r2s(inc.filter(x=>x.pd).reduce((s,x)=>s+x.a,0)),rtIn=r2s(inc.filter(x=>x.rt).reduce((s,x)=>s+x.a,0)),incT=r2s(sales+pdIn+rtIn-fee),outT=r2s(out.reduce((s,x)=>s+x.a,0));
     const inCards=POT.map(([p])=>[potL(p),r2s(N(cards[p][k]))]).filter(x=>Math.abs(x[1])>0.009),free=r2s(N(av[k])),close=r2s(free+inCards.reduce((s,x)=>s+x[1],0)),open=r2s(close-incT+outT);
     const rsv=(A.spend||[]).filter(x=>isPend(x)&&x.resSrc&&N(x.resSrc[k])).map(x=>({card:potL(x.pot),t:spWho(x)||'—',date:x.date,a:N(x.resSrc[k])})),rsvT=r2s(rsv.reduce((s,x)=>s+x.a,0));
     const byCard={};out.forEach(x=>byCard[x.card]=r2s((byCard[x.card]||0)+x.a));
@@ -4751,7 +4754,7 @@ PDF.cashvar=()=>{const R=RG(),rows=(A.days||[]).filter(d=>myBranches().includes(
 function pnlVsWallet(o,R){if(typeof allData!=='function')return null;const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));if(!brs.length)return null;
   const D=allData(brs),N=x=>Number(x)||0,inR=d=>String(d).slice(0,10)>=R.from&&String(d).slice(0,10)<=R.to,potL=k=>((typeof POTS!=='undefined'?POTS:[]).find(p=>p[0]===k)||[])[1]||k;
   const srcs=new Set(WSRCF().map(x=>x[0]));const pots={};
-  (A.spend||[]).filter(x=>inR(x.date)).forEach(x=>{if(x.dir==='in'&&srcs.has(x.src))pots[x.pot]=(pots[x.pot]||0)+N(x.amt);
+  (A.spend||[]).filter(x=>inR(x.date)).forEach(x=>{if(x.dir==='in'&&srcs.has(wSrc(x)))pots[x.pot]=(pots[x.pot]||0)+N(x.amt);
     else if(x.dir==='out'&&!String(x.pot).startsWith('box:'))pots[x.pot]=(pots[x.pot]||0)-N(x.amt)});
   /* money that came into a card from the card itself (direct pay creates matching in-rows): only the wallet part counts */
   let pd=0;(A.days||[]).filter(d=>inR(d.date)&&brs.includes(d.branch)).forEach(d=>pd+=N(adjRow(d).pd));
@@ -4814,7 +4817,7 @@ function frData(){const R=RG(),o=pnl(R),brs=[...new Set([...(salesBranches(S)||[
   /* liquidity per source */
   const ad=allData(brs.filter(b=>(A.days||[]).some(d=>d.branch===b)));const av=srcAvail();
   const revOf=k=>k==='mada'?ad.M.filter(m=>m.k==='mada'||m.k==='madaDriver').reduce((a,m)=>a+m.t,0):((ad.M.find(m=>m.k===k)||{}).t||0);
-  const liq=spSplitSrcs().map(([k,l])=>{const fund=SP.filter(x=>x.dir==='in'&&x.src===k&&!String(x.pot).startsWith('box:')).reduce((a,x)=>a+FN(x.amt),0);
+  const liq=spSplitSrcs().map(([k,l])=>{const fund=SP.filter(x=>x.dir==='in'&&wSrc(x)===k&&!String(x.pot).startsWith('box:')).reduce((a,x)=>a+FN(x.amt),0);
     const back=SP.filter(x=>x.pot==='pdpay'&&x.src===k).reduce((a,x)=>a+FN(x.amt),0);
     const brUse=k==='cash'?ad.M.filter(m=>m.k==='cash').reduce((a,m)=>a+m.used-(m.uses.filter(u=>u.t==='s').reduce((s,u)=>s+u.v,0)),0):k==='mada'?ad.M.filter(m=>m.k==='mada'||m.k==='madaDriver').reduce((a,m)=>a+m.uses.filter(u=>u.t==='f').reduce((s,u)=>s+u.v,0),0):0;
     return {k,l:l.replace('تحويل ',''),rev:revOf(k),back,brUse,fund,av:av[k]||0}}).filter(x=>x.rev||x.fund||x.av);
