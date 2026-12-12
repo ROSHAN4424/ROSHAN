@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.202"><meta name="roshan-built" content="2026-12-12 20:20">
+<head><meta name="roshan-ver" content="1.0.203"><meta name="roshan-built" content="2026-12-12 23:19">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -239,6 +239,10 @@ body.ux .hcmt .bad,body.ux .hcmv em,body.ux .spdue .bad,body.ux .edl em.bad,body
 body.ux .edl em.warn,body.ux .dsumm.over,body.ux .recvb small.warn,body.ux .rday small.hd,body.ux .fnet em.warn,body.ux .ftile.warn b,body.ux .pdi em.over,body.ux .pdc b.over,body.ux .csum em,body.ux .bkdep em,body.ux .pnl .pr.warn b,body.ux .bdk.warn b,body.ux .bdbg span.warn b,body.ux .csum em,body.ux .cart .smt.warn b,body.ux .ivst.part,body.ux .ivsum span.warn b,body.ux .n.warn,body.ux .salnums span.warn b,body.ux .saldocs span.warn,body.ux .wcol b.warn{color:var(--cpend)!important}body.ux .hndc.uxwait{border-inline-start-color:var(--cpend)!important}body.ux .hndc.uxwait b,body.ux .hndc.uxwait small{color:var(--cpend)!important}
 body.ux .pdreq .wdays b,body.ux .whack .wdays b{color:var(--cpend)!important}
 body.ux .rv>b.n,body.ux .rv b.n{color:var(--cin)!important}
+/* launch screen fills the whole phone screen edge to edge (iOS home-screen apps leave a strip at the bottom otherwise) */
+#intro,#splash{top:calc(-1 * env(safe-area-inset-top,0px) - 4px)!important;bottom:calc(-2 * env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px)!important;left:0;right:0;height:auto!important;min-height:calc(100lvh + 2 * env(safe-area-inset-top,0px));padding-top:0!important}
+#intro .in-wrap{position:relative;top:calc(-0.5 * env(safe-area-inset-bottom,0px))}
+html:has(#intro:not(.out)),html:has(#intro:not(.out)) body{background:var(--pd,#3b0a8f)!important}
 
 
 /* ---- daily slip ---- */
