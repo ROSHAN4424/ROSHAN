@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-build" content="5de6236d42"><meta name="roshan-ver" content="1.0.194"><meta name="roshan-built" content="2026-12-12 14:15"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
+<head><meta name="roshan-build" content="72a2f5b467"><meta name="roshan-ver" content="1.0.195"><meta name="roshan-built" content="2026-12-12 14:22"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a"><script>(function(){var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k='';document.write(k?'<link rel="manifest" href="manifest-'+k+'.json"><link rel="apple-touch-icon" href="icon-'+k+'-180.png">':'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">')})()</script>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3946,6 +3946,19 @@ function spInGuard(pot,grp,ng){const skip=new Set(grp.map(x=>x.id));const b=spBa
 function spDel(r){{const lk=lockMsg(r.date);if(lk)return toast(lk,5000)}A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','المصروفات',(POTS.find(p=>p[0]===r.pot)||[])[1]+' '+fm(r.amt));commit('تم الحذف','spend')}
 /* VAT on any invoice: included (15%) or not; included needs the supplier's VAT number */
 const coVatKnown=id=>{const c=coOf(id);if(c&&c.vatNo)return c.vatNo;const b=(A.spend||[]).filter(r=>r.coId===id&&r.supVat).sort((a,b)=>String(b.at||'').localeCompare(a.at||''))[0];return b?b.supVat:''};
+/* a purchase is entered like its invoice QR: seller, VAT no., date, total incl. VAT, VAT, invoice no.; a running cost (workers' dinner, repair labour) just needs what it was */
+function spPurchFields(items){const gc=o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id,inv=o=>o.xk!=='op';return [
+  {k:'xk',l:'نوع الصرف',t:'seg',w:1,req:1,o:()=>[['inv','🧾 فاتورة شراء'],['op','🔧 مصروف تشغيلي']]},
+  {k:'coName',l:'الشركة (اسم البائع)',t:'sel',w:1,req:1,show:inv,o:()=>(A.companies||[]).map(c=>c.name)},
+  {k:'supVat',l:'الرقم الضريبي للبائع',t:'text',w:1,show:o=>inv(o)&&o.vatMode!=='excl',valid:(v,o)=>!inv(o)||o.vatMode==='excl'?'':(!v&&!coVatKnown(gc(o))?'الرقم الضريبي مطلوب للفاتورة الشاملة للضريبة':v&&!VAT_NO_OK(v)?'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3':'')},
+  {k:'desc',l:'البيان — مثلاً عشاء العمال، أجور إصلاح',t:'text',req:1,w:1,show:o=>!inv(o),list:()=>items||[]},
+  {k:'date',l:'التاريخ',t:'date',req:1},
+  {k:'amt',l:'الإجمالي شامل الضريبة',t:'num',req:1},
+  {k:'vatMode',l:'الضريبة',t:'seg',w:1,req:1,show:inv,o:()=>[['incl','شامل الضريبة 15%'],['excl','بدون ضريبة']]},
+  {k:'vat',l:'مبلغ الضريبة — فاضي يتحسب 15% تلقائياً',t:'num',blank:1,show:o=>inv(o)&&o.vatMode!=='excl'},
+  {k:'invNo',l:'رقم الفاتورة',t:'text',show:inv},
+  {k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},
+  {k:'note',l:'ملاحظة',t:'text',w:1}]}
 function spVatFields(getCoId){return [{k:'vatMode',l:'الضريبة',t:'seg',w:1,req:1,o:()=>[['incl','شامل الضريبة 15%'],['excl','غير شامل الضريبة']]},
   {k:'supVat',l:'الرقم الضريبي للمورد (15 رقم) — مطلوب للفاتورة الشاملة للضريبة',t:'text',w:1,req:1,show:o=>o.vatMode==='incl'&&!coVatKnown(getCoId(o)),valid:v=>VAT_NO_OK(v)?'':'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3'}]}
 function spVatApply(o,coId){const rate=spVat();if(o.vatMode==='incl'){o.vat=r2s(SPN(o.amt)*rate/(100+rate));if(!o.supVat)o.supVat=coVatKnown(coId)||null;
@@ -3957,9 +3970,9 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
   let fields=[],row={date:defDate()},hint='';
   if(pot==='wh'&&inv){fields=[{...coSel,l:'الشركة',req:1},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1},{k:'amt',l:'مبلغ الفاتورة (شامل الضريبة)',t:'num',req:1},{k:'vat',l:'مبلغ الضريبة',t:'num',blank:1},{k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=(A.companies||[]).length?`تنصرف من عهدة المستودع — المتاح: <b class="n">${fm(spBalAll('wh').rem+(r&&isPend(r)?0:old))}</b> ر.س. الضريبة لو تركتها فاضية تنحسب 15% تلقائياً إذا الشركة لها رقم ضريبي.`:'ما فيه شركات مسجلة — اطلب من المدير يضيفها من المزيد ← الشركات.'}
-  else if(pot==='wh'){fields=[{k:'desc',l:'وين صرفها (البند)',t:'text',req:1,w:1,list:()=>L('warehouseItems')},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
+  else if(pot==='wh'){fields=spPurchFields(L('warehouseItems'));
     hint=`المتبقي في العهدة: <b class="n">${fm(spBalAll('wh').rem+(r&&isPend(r)?0:old))}</b> ر.س`}
-  if(pot==='dly'){fields=[{k:'desc',l:'البند (وين انصرف)',t:'text',req:1,w:1,list:()=>[...new Set((A.spend||[]).filter(x=>x.pot==='dly'&&x.desc).map(x=>x.desc))].slice(0,40)},coSel,{k:'invNo',l:'رقم الفاتورة',t:'text'},{k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},{k:'amt',l:'المبلغ الإجمالي',t:'num',req:1},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
+  if(pot==='dly'){fields=spPurchFields([...new Set((A.spend||[]).filter(x=>x.pot==='dly'&&x.desc).map(x=>x.desc))].slice(0,40));
     hint=`رصيد البطاقة: <b class="n">${fm(spBalAll('dly').rem+(r&&isPend(r)?0:old))}</b> ر.س — الشركة اختيارية، والفاتورة اللي فيها رقم ضريبي تدخل في إقرار الضريبة.`}
   if(pot==='fixed'){const f=fxOf(ref);if(!f)return;const rm=r2s(SPN(f.amount)-fxPaid(f)+old);row.amt=Math.max(0,rm);
     fields=[{k:'amt',l:'المبلغ المسدد',t:'num',req:1},{k:'invNo',l:'رقم الفاتورة / المرجع',t:'text'},{k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
@@ -3986,11 +3999,13 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
   if(r){Object.assign(row,r);if(r.coId)row.coName=(coOf(r.coId)||{}).name||''}
   if(fields.some(f=>f.k==='vatMode')&&!row.vatMode)row.vatMode=r?spVatRow(r):'incl';
   if(!r&&opt.pre)Object.assign(row,opt.pre);
+  if((pot==='wh'||pot==='dly')&&!row.xk)row.xk=r?(r.xk||(r.coId?'inv':'op')):(opt.pre&&opt.pre.desc&&!opt.pre.coName?'op':'inv');
   openForm({title:inv?(r?'تعديل فاتورة':'فاتورة شركة جديدة'):(r?'تعديل — ':'')+P[1],fields,row,hint,ask:o=>r?'':spSoftDup(pot,o,ref),
-   onSave:o=>{if(pot==='dly'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null}if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
+   onSave:o=>{const vIn=SPN(o.vat);if(pot==='wh'||pot==='dly'){if(o.xk==='op'){o.coName='';o.vatMode='excl';o.supVat=null;o.invNo='';o.vat=0}else if(!o.desc)o.desc=o.coName||''}
+     if(pot==='dly'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null}if(pot==='wh'){const c=(A.companies||[]).find(x=>x.name===o.coName);o.coId=c?c.id:null;if(inv){o.kind='inv';if(!o.desc)o.desc='فاتورة '+(c?c.name:'')}}delete o.coName;
      if(pot==='fixed'){o.fxId=ref;o.fund=(fxOf(ref)||{}).fund||null}if(pot==='pay')o.stId=ref;if(pot==='co'){o.coId=ref;const ch=[...document.querySelectorAll('#mf .cobl input:checked')].map(i=>i.value);o.bills=ch.length?ch:null}
      if(o.xfer==='later'){o.pend=1;o.paySrc={};o.resSrc=Object.fromEntries(srcRead().filter(x=>x.v>0).map(x=>[x.k,x.v]));delete o.paidOn}else{o.paySrc=Object.fromEntries(srcRead().filter(x=>x.v>0).map(x=>[x.k,x.v]));if(r&&isPend(r))o.paidOn=todayIso();o.pend=null;o.resSrc=null}delete o.xfer;
-     if(o.vatMode)spVatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));
+     if(o.vatMode)spVatApply(o,o.coId);else if((o.vat==null||o.vat==='')&&vatOn(o))o.vat=r2s(SPN(o.amt)*spVat()/(100+spVat()));if(o.vatMode==='incl'&&vIn>0)o.vat=r2s(vIn);
      /* direct pay: move from the source to the card whatever the card did not have */
      let moved=0;if(DIRECT&&!o.pend&&o.paySrc)Object.entries(o.paySrc).forEach(([k,v])=>{const need=r2s(SPN(v)-Math.max(0,SPN(cardAv[k])));if(need>0.009){A.spend.push({id:uid('sp'),pot,dir:'in',amt:need,src:k,date:o.date||todayIso(),note:'تحويل تلقائي — دفع مباشر',auto:1,by:ME.username,at:new Date().toISOString()});moved+=need}});
      if(r){const was=SPN(r.amt),wd=r.date;Object.assign(r,o,{edited:ME.username});audit('تعديل','المصروفات',P[1]+' — '+(spWho(r)||r.desc||'')+(Math.abs(was-SPN(o.amt))>0.009?` · كان ${fm(was)} صار ${fm(o.amt)}`:' · '+fm(o.amt))+(wd!==o.date?` · التاريخ ${wd} ← ${o.date}`:''))}else{A.spend.push({...o,id:uid('sp'),pot,dir:'out',by:ME.username,at:new Date().toISOString()});audit('إضافة','المصروفات',P[1]+' '+fm(o.amt))}commit(moved?`تم الحفظ — وتحوّل ${fm(moved)} ر.س للبطاقة تلقائياً`:'تم الحفظ','spend')},
