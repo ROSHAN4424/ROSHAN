@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.185"><meta name="roshan-built" content="2026-12-12 13:23">
+<head><meta name="roshan-ver" content="1.0.186"><meta name="roshan-built" content="2026-12-12 13:28">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4108,11 +4108,19 @@ const billSt=(L,b)=>{const x=L.st[b.id]||{paid:0,rem:SPN(b.amt)};return x.rem<=0
 const invRows=()=>billsOf().filter(r=>inRG(r.date)).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''));
 function billForm(id,co){if(isPartner()){toast('صلاحيتك عرض فقط');return}const r=id?(A.spend||[]).find(x=>x.id===id):null;if(r&&!(isAdmin()||r.by===ME.username))return;
   const Lr=r?coLedger(r.coId):null;if(r&&!isAdmin()&&Lr&&(Lr.st[r.id]||{}).paid>0){toast('الفاتورة انسدد منها مبلغ — التعديل من المدير');return}
-  openForm({title:r?'تعديل فاتورة':'فاتورة شركة جديدة',row:r?{...r,coName:(coOf(r.coId)||{}).name||'',vatMode:spVatRow(r)}:{date:defDate(),vatMode:'incl',coName:co&&coOf(co)?coOf(co).name:''},
+  openForm({title:r?'تعديل فاتورة':'فاتورة شركة جديدة',row:r?{...r,coName:(coOf(r.coId)||{}).name||'',vatMode:spVatRow(r)}:{date:defDate(),vatMode:'incl',coName:co&&coOf(co)?coOf(co).name:'',supVat:co?coVatKnown(co)||'':''},
    hint:(A.companies||[]).length?'تنسجل على الشركة كمستحق — السداد يكون من المدير.':'ما فيه شركات مسجلة — اطلب من المدير يضيفها من المزيد ← الشركات.',
-   fields:[{k:'coName',l:'الشركة',t:'sel',w:1,req:1,o:()=>(A.companies||[]).map(c=>c.name)},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1,valid:(v,o)=>{const c=(A.companies||[]).find(x=>x.name===o.coName);return c&&billsOf(c.id).some(b=>b.id!==(r&&r.id)&&String(b.invNo).trim()===String(v).trim())?'هالرقم مسجل قبل لنفس الشركة':''}},
-    {k:'amt',l:'مبلغ الفاتورة',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},...spVatFields(o=>((A.companies||[]).find(x=>x.name===o.coName)||{}).id),{k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}],
-   onSave:o=>{const c=(A.companies||[]).find(x=>x.name===o.coName);delete o.coName;if(!c)return;o.coId=c.id;spVatApply(o,c.id);
+   fields:[{k:'coName',l:'الشركة (اسم البائع)',t:'sel',w:1,req:1,o:()=>(A.companies||[]).map(c=>c.name)},
+    {k:'supVat',l:'الرقم الضريبي للبائع',t:'text',w:1,show:o=>o.vatMode!=='excl',valid:(v,o)=>{const k=coVatKnown(((A.companies||[]).find(x=>x.name===o.coName)||{}).id);return !v&&!k?'الرقم الضريبي مطلوب للفاتورة الشاملة للضريبة':v&&!VAT_NO_OK(v)?'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3':''}},
+    {k:'date',l:'تاريخ الفاتورة',t:'date',req:1},
+    {k:'amt',l:'الإجمالي شامل الضريبة',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},
+    {k:'vatMode',l:'الضريبة',t:'seg',w:1,req:1,o:()=>[['incl','شامل الضريبة 15%'],['excl','بدون ضريبة']]},
+    {k:'vat',l:'مبلغ الضريبة — فاضي يتحسب 15% تلقائياً',t:'num',blank:1,show:o=>o.vatMode!=='excl'},
+    {k:'invNo',l:'رقم الفاتورة (اختياري)',t:'text',valid:(v,o)=>{if(!v)return '';const c=(A.companies||[]).find(x=>x.name===o.coName);return c&&billsOf(c.id).some(b=>b.id!==(r&&r.id)&&String(b.invNo).trim()===String(v).trim())?'هالرقم مسجل قبل لنفس الشركة':''}},
+    {k:'desc',l:'الأصناف / البيان',t:'text',w:1,list:()=>L('warehouseItems')},{k:'note',l:'ملاحظة',t:'text',w:1}],
+   onSave:o=>{const c=(A.companies||[]).find(x=>x.name===o.coName);delete o.coName;if(!c)return;o.coId=c.id;const vIn=SPN(o.vat);spVatApply(o,c.id);if(o.vatMode==='incl'&&vIn>0)o.vat=r2s(vIn);
+     if(o.supVat&&!c.vatNo&&VAT_NO_OK(o.supVat)){c.vatNo=o.supVat;dirty.add('companies')}
+     if(!String(o.invNo||'').trim()){o.invNo='REF-'+String(o.date||'').replace(/\D/g,'')+'-'+Math.round(SPN(o.amt)*100);if(billsOf(c.id).some(b=>b.id!==(r&&r.id)&&b.invNo===o.invNo)){toast('فيه فاتورة بنفس التاريخ والمبلغ لنفس الشركة — اكتب رقم الفاتورة لو هي فاتورة ثانية',6000);return}}
      if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','فواتير الشركات',c.name+' #'+o.invNo)}else{A.spend.push({...o,id:uid('bl'),pot:'coinv',dir:'bill',by:ME.username,at:new Date().toISOString()});audit('إضافة','فواتير الشركات',c.name+' #'+o.invNo+' '+fm(o.amt))}commit('تم تسجيل الفاتورة','spend')},
    onDel:r&&(isAdmin()||(r.by===ME.username&&!((Lr.st[r.id]||{}).paid>0)))?()=>{A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','فواتير الشركات',(coOf(r.coId)||{}).name+' #'+r.invNo);commit('تم الحذف','spend')}:null})}
 function invRow(r,L,showCo){const c=coOf(r.coId)||{};const [cls,lb]=billSt(L||coLedger(r.coId),r);const ed=isAdmin()||r.by===ME.username;
@@ -5221,6 +5229,8 @@ function spPickGo(pot){if(pot==='fixed')return itemPick('أي مصروف ثاب�
   if(pot==='pay')return itemPick('راتب مين؟',(A.staff||[]).filter(s=>typeof isWorking!=='function'||isWorking(s)).map(s=>{const x=salOf(s);return [s.id,s.name,x.rem>0.009?`المتبقي ${fm(x.rem)} من ${fm(x.due)}`:'✓ مصروف بالكامل',x.rem<=0.009]}).sort((a,b)=>a[3]-b[3]||String(a[1]).localeCompare(b[1],'ar')),id=>spOutForm('pay',id),'ما فيه موظفين');
   if(pot==='co')return itemPick('أي شركة؟',(A.companies||[]).map(c=>{let d=0;try{d=coLedger(c.id).due}catch(e){}return [c.id,c.name,d>0.009?`مستحق ${fm(d)}`:'ما عليها فواتير مستحقة',d<=0.009]}).sort((a,b)=>a[3]-b[3]||String(a[1]).localeCompare(b[1],'ar')),id=>spOutForm('co',id),'ما فيه شركات');
   return spOutForm(pot)}
+
+document.addEventListener('change',e=>{const sel=e.target.closest&&e.target.closest('#mf [data-k=coName]');if(!sel)return;const f=document.getElementById('mf'),v=f&&f.querySelector('[data-k=supVat]');if(!v||v.value)return;const c=(A.companies||[]).find(x=>x.name===sel.value);const k=c&&(c.vatNo||(typeof coVatKnown==='function'?coVatKnown(c.id):''));if(k){v.value=k;v.dispatchEvent(new Event('input',{bubbles:true}))}},true);
 
 /* ================= Language (Arabic / English) ================= */
 const LANG=(()=>{try{return localStorage.getItem('roshan-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
