@@ -7,6 +7,9 @@ service cloud.firestore {
     function isAdmin() { return isMember() && mem().role == 'admin'; }
     function setupDone() { return exists(/databases/$(database)/documents/pub/setup); }
     // owner + partners read everything; every other account reads only documents marked lvl == 'p'
+    // months the owner closed (biz.lockM in kv/meta): nobody but the owner writes a monthly document of a closed month
+    function lockM() { return get(/databases/$(database)/documents/kv/meta).data.get('biz', {}).get('lockM', {}); }
+    function lockedDoc(doc) { return doc.matches('^[A-Za-z]+[.][0-9]{4}-[0-9]{2}$') && !doc.matches('^(audit|auditS)[.].*$') && lockM().keys().hasAny([doc.split('[.]')[1]]); }
     function fullRead() { return isMember() && (mem().role == 'admin' || mem().role == 'partner'); }
 
     // public flag only (is the first admin created?)
@@ -36,7 +39,7 @@ service cloud.firestore {
       // admin writes everything. Each staff account writes only the monthly data its job needs
       // (the list "w" in its member record, set by the admin): entry = days, warehouse = spend, partner = what the owner allowed.
       // staff may never write a private ('s') doc: not by name, and not by overwriting one with a 'p' copy
-      allow write: if isAdmin() || (isMember() && (mem().role == 'partner' || (
+      allow write: if isAdmin() || (isMember() && !lockedDoc(doc) && (mem().role == 'partner' || (
           request.resource.data.lvl == 'p'
           && !doc.matches('^(payroll|partnerDebts|debtMoves|staff|auth|secure|spendS|auditS)([.].*)?$')
           && (resource == null || resource.data.get('lvl', 'p') == 'p'))) && (
