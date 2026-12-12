@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.192"><meta name="roshan-built" content="2026-12-12 13:59">
+<head><script>window.ROSHAN_V2=1</script><meta name="roshan-ver" content="1.0.193"><meta name="roshan-built" content="2026-12-12 14:02">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3040,6 +3040,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['whreq','💵','طلب تعبئة عهدة المستودع','طلبات أمين المستودع وتنبيه الرصيد المنخفض'],
  ['backup','💾','تذكير النسخة الاحتياطية','تنبيه أسبوعي لتنزيل نسخة'],
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
+ ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
  ['whx','💾','حفظ سحب المستودع من اليومية','زر 💾 جنب سطر المستودع يحفظ السحب الحين قبل اليومية'],
  ['whack','📥','موافقة أمين المستودع على الإيراد','أي مبلغ يدخل العهدة ما يصير متاح إلا بعد «استلمت»'],
@@ -6321,7 +6322,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#view .card>header.colh')){e.preventDefault();e.target.click()}});
 
 /* ===== V2 layout (trial copy only: window.ROSHAN_V2) — 4 places for the owner: اليوم · الفلوس · المصروفات · التقارير ===== */
-if(window.ROSHAN_V2){
+{
  window.V2T=[{k:'today',l:'الرئيسية',ic:'i-home',go:'summary',kids:[['summary','الرئيسية']]},
   {k:'money',l:'المالية',ic:'i-wallet',go:'wallet',kids:[['wallet','المحفظة'],['flow','وسائل الدفع'],['finrep','التقرير الشامل'],['boxes','الصناديق']]},
   {k:'exp',l:'المصروفات',ic:'i-spend',go:'spend',kids:[['spend','البطاقات'],['invoices','فواتير الشركات'],['companies','الشركات'],['salaries','الموظفين'],['fixedexp','الثابتة']]},
@@ -6332,12 +6333,12 @@ if(window.ROSHAN_V2){
  V.rhub=()=>{const T=[['profit','📈','صافي الأرباح','الربح والمصروفات والتزامات الشهر'],['flow','💳','وسائل الدفع','وش دخل، وين راح، والباقي'],['finrep','🧾','التقرير الشامل','كل شي في ملف واحد'],['tax','🏛','الضريبة','المبيعات والمشتريات والإقرار'],['docs','📄','الوثائق','التصاريح ووثائق الموظفين'],['reports','🗂','كل التقارير','تصدير PDF لأي تقرير'],['pdebts','🤝','ديون الشركاء','الديون والسداد'],['more','⚙️','المزيد والإعدادات','المستخدمين، الميزات، النسخ']].filter(x=>V[x[0]]&&can(x[0]));
   return `<div class="ph"><div><h2>التقارير</h2><p>${esc(ymName(VM))} — اختر التقرير</p></div></div><div class="rhub">${T.map(([k,ic,l,s])=>`<a href="#${k}" class="rht"><span>${ic}</span><b>${l}</b><small>${s}</small></a>`).join('')}</div>`};
  const _bn=buildNav,_ht=hubTabs;
- buildNav=function(){if(!fullHome()||!isAdmin())return _bn();const v=cur(),ct=v2Of(v);const btn=t=>`<a href="#${t.go}" class="tb1 ${t===ct?'on':''}" data-tab="${t.k}"><span class="tbi"><svg class="i"><use href="#${t.ic}"/></svg><span class="bd" data-hbd="${t.k}" hidden></span></span><span>${t.l}</span></a>`;
+ buildNav=function(){if(!fullHome()||!isAdmin()||!fOn('v2nav'))return _bn();const v=cur(),ct=v2Of(v);const btn=t=>`<a href="#${t.go}" class="tb1 ${t===ct?'on':''}" data-tab="${t.k}"><span class="tbi"><svg class="i"><use href="#${t.ic}"/></svg><span class="bd" data-hbd="${t.k}" hidden></span></span><span>${t.l}</span></a>`;
   $('#tabbar').classList.remove('nofab');$('#tabbar').innerHTML=V2T.slice(0,2).map(btn).join('')+`<button type="button" class="fab" id="fab" aria-label="إضافة سريعة"><svg class="i"><use href="#i-plus"/></svg></button>`+V2T.slice(2).map(btn).join('')};
- hubTabs=function(v){if(!fullHome()||!isAdmin())return _ht(v);const t=v2Of(v);if(!t||t.k==='today')return '';const K=t.kids.filter(c=>V[c[0]]&&can(c[0])&&!(t.k==='rep'&&['more','setup'].includes(c[0])&&v!==c[0]));if(t.k==='rep'&&v==='rhub')return '';
+ hubTabs=function(v){if(!fullHome()||!isAdmin()||!fOn('v2nav'))return _ht(v);const t=v2Of(v);if(!t||t.k==='today')return '';const K=t.kids.filter(c=>V[c[0]]&&can(c[0])&&!(t.k==='rep'&&['more','setup'].includes(c[0])&&v!==c[0]));if(t.k==='rep'&&v==='rhub')return '';
   return `<nav class="v2seg" aria-label="${esc(t.l)}">${K.map(([c,n])=>`<a href="#${c}" class="${c===v?'on':''}">${n}</a>`).join('')}</nav>`};
 }
-if(window.ROSHAN_V2){
+{
  /* stage 2: one file per company — bills, payments and what is due */
  V.cofile=()=>{const id=tabState.cof,c=id&&coOf(id);const N=SPN;
   if(!c){const L=(A.companies||[]).map(c=>{let L0=null;try{L0=coLedger(c.id)}catch(e){}return {c,due:L0?L0.due:0,bills:billsOf(c.id).filter(r=>inRG(r.date)).length,paid:(A.spend||[]).filter(r=>r.pot==='co'&&r.dir==='out'&&r.coId===c.id&&inRG(r.paidOn||r.date)).reduce((a,r)=>a+N(r.amt),0)}}).sort((a,b)=>b.due-a.due||String(a.c.name).localeCompare(b.c.name,'ar'));
@@ -6363,7 +6364,7 @@ if(window.ROSHAN_V2){
  /* the spending group gets the company files instead of the plain list */
  {const g=V2T.find(t=>t.k==='exp');g.kids=g.kids.map(c=>c[0]==='companies'?['cofile','الشركات']:c)}
  /* stage 3: every money page starts with what is available now, per source */
- const _ht2=hubTabs;hubTabs=function(v){const h=_ht2(v);const t=v2Of(v);if(!t||t.k!=='money'||!fullHome()||!isAdmin())return h;
+ const _ht2=hubTabs;hubTabs=function(v){const h=_ht2(v);const t=v2Of(v);if(!t||t.k!=='money'||!fullHome()||!isAdmin()||!fOn('v2nav'))return h;
   const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
   return h+`<div class="v2hero v2av"><small>المتاح الآن في المالية</small><b class="n">${fm(T)}</b><div class="v2src">${S.map(([l,v])=>`<span>${esc(l)}<b class="n">${fm(v)}</b></span>`).join('')}</div></div>`};
  document.body.classList.add('v2')}
