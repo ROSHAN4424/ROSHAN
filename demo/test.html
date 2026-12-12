@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.176"><meta name="roshan-built" content="2026-12-12 12:48">
+<head><meta name="roshan-ver" content="1.0.177"><meta name="roshan-built" content="2026-12-12 12:57">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4238,8 +4238,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-srcxp]')){e.pre
 
 /* monthly budget per spend card: a bar of how much of this month's budget is used (pay-later counts too) */
 const spBudget=k=>Number((((A.biz||{}).budgets)||{})[k])||0;
-function spMonthUsed(k,ym){ym=ym||thisMonth();return r2s((A.spend||[]).filter(r=>r.pot===k&&r.dir==='out'&&String(isPend(r)?r.date:(r.paidOn||r.date)).slice(0,7)===ym).reduce((a,r)=>a+SPN(r.amt),0))}
-function spBudBar(k,mini){if(k==='br'||!fOn('budget'))return '';const b=spBudget(k);const ym=RG().to.slice(0,7);
+function spMonthUsed(k,ym){ym=ym||thisMonth();if(k==='br'){const bs=myBranches();let t=0;(A.days||[]).filter(d=>String(d.date).slice(0,7)===ym&&bs.includes(d.branch)).forEach(d=>expRowsOf(d).forEach(e=>{if(['gas','fuel','other'].includes(e.c))t+=Number(e.a)||0}));return r2s(t)}return r2s((A.spend||[]).filter(r=>r.pot===k&&r.dir==='out'&&String(isPend(r)?r.date:(r.paidOn||r.date)).slice(0,7)===ym).reduce((a,r)=>a+SPN(r.amt),0))}
+function spBudBar(k,mini){if(!fOn('budget'))return '';const b=spBudget(k);const ym=RG().to.slice(0,7);
   if(!b)return !mini&&isAdmin()?`<button type="button" class="budset" data-budset="${k}">🎯 حدد ميزانية شهرية لهذي البطاقة</button>`:'';
   const u=spMonthUsed(k,ym),pc=Math.round(u/b*100),cl=pc>=100?'over':pc>=80?'warn':'ok';
   return `<div class="budbar ${cl}" ${!mini&&isAdmin()?`data-budset="${k}" role="button"`:''}><div class="budt"><span>🎯 ميزانية ${esc(ymName(ym))}: ${fm(b)}</span><b class="n">${pc}%</b></div><div class="budtr"><i style="width:${Math.min(100,pc)}%"></i></div>${mini?'':`<small>${pc>=100?`تجاوزت الميزانية بـ ${fm(u-b)} ر.س`:`صرفت ${fm(u)} — باقي ${fm(b-u)} ر.س`}</small>`}</div>`}
@@ -4495,12 +4495,14 @@ function monthCommit(){const N=x=>Number(x)||0,ym=VM,inM=d=>String(d||'').slice(
   const dp=typeof spMonthUsed==='function'?spMonthUsed('dly',ym):0,db=typeof spBudget==='function'?spBudget('dly'):0;
   const L=[{k:'pay',ic:'👥',l:'الرواتب',req:r2s(pr),paid:r2s(pp),sub:`${st.length} موظف`},{k:'fixed',ic:'🗓',l:'المصروفات الثابتة',req:r2s(fr),paid:r2s(fp),wait:r2s(fw),sub:`${fx.length} بند`},
     {k:'co',ic:'🏭',l:'الشركات والموردين',req:r2s(cp+cd),paid:r2s(cp),sub:cd>0.009?`فواتير غير مسددة ${fm(cd)}`:'لا فواتير مستحقة'},{k:'dly',ic:'🧾',l:'المصروفات اليومية',req:r2s(Math.max(db,dp)),paid:r2s(dp),sub:db?`الميزانية ${fm(db)}`:'بدون ميزانية'}];
+  {const op=(k,ic,l,extra)=>{const u=typeof spMonthUsed==='function'?spMonthUsed(k,ym):0,b=typeof spBudget==='function'?spBudget(k):0;L.push({k,ic,l,req:r2s(Math.max(b,u)),paid:r2s(u),sub:(b?`الميزانية ${fm(b)}`:'بدون ميزانية — حددها من البطاقة')+(extra||'')})};
+   op('br','🏪','مصروفات الفروع');const w=typeof spPot==='function'?spPot('wh'):null;op('wh','📦','المستودع',w?` · باقي العهدة ${fm(w.rem)}`:'')}
   const T=f=>r2s(L.reduce((a,x)=>a+f(x),0));return {L,req:T(x=>x.req),paid:T(x=>x.paid),wait:T(x=>x.wait||0)}}
 function commitCard(){if(!can('spend')&&!isAdmin())return '';const c=monthCommit();if(!c.req)return '';const left=r2s(Math.max(0,c.req-c.paid)),p=c.req?Math.min(100,c.paid/c.req*100):0;
   return `<div class="card hcm"><header><h3>التزامات ${esc(ymName(VM))}</h3><small>${fm(p,0)}% مدفوع</small></header>
    <div class="hcmt"><div><small>المطلوب</small><b class="n">${fm(c.req)}</b></div><div><small>المدفوع</small><b class="n good">${fm(c.paid)}</b></div><div><small>الباقي</small><b class="n ${left?'bad':''}">${fm(left)}</b></div></div>
    <div class="hcmbar"><i style="width:${p}%"></i></div>
-   ${c.L.map(x=>{const q=x.req?Math.min(100,x.paid/x.req*100):0,r=r2s(Math.max(0,x.req-x.paid));return `<a class="hcmr" href="#spend" data-sp="${x.k}"><span class="hcmi">${x.ic}</span><span class="hcmn"><b>${x.l}</b><small>${esc(x.sub)}${x.wait?` · 🔒 ${fm(x.wait)} بانتظار التحويل`:''}</small><i class="hcmb"><em style="width:${q}%"></em></i></span><span class="hcmv"><b class="n">${fm(x.paid)}</b><small>من ${fm(x.req)}</small>${r?`<em>باقي ${fm(r)}</em>`:'<em class="ok">✓ مكتمل</em>'}</span></a>`}).join('')}${opsRows()}</div>`}
+   ${c.L.map(x=>{const q=x.req?Math.min(100,x.paid/x.req*100):0,r=r2s(Math.max(0,x.req-x.paid));return `<a class="hcmr" href="#spend" data-sp="${x.k}"><span class="hcmi">${x.ic}</span><span class="hcmn"><b>${x.l}</b><small>${esc(x.sub)}${x.wait?` · 🔒 ${fm(x.wait)} بانتظار التحويل`:''}</small><i class="hcmb"><em style="width:${q}%"></em></i></span><span class="hcmv"><b class="n">${fm(x.paid)}</b><small>من ${fm(x.req)}</small>${r?`<em>باقي ${fm(r)}</em>`:'<em class="ok">✓ مكتمل</em>'}</span></a>`}).join('')}</div>`}
 /* running costs that have no fixed monthly amount: shown under the commitments for the full picture */
 function opsRows(){const N=x=>Number(x)||0,ym=VM,bs=typeof myBranches==='function'?myBranches():[];let br=0;const by={gas:0,fuel:0,other:0};
   (A.days||[]).filter(d=>String(d.date).slice(0,7)===ym&&bs.includes(d.branch)).forEach(d=>expRowsOf(d).forEach(e=>{if(by[e.c]!=null){by[e.c]+=N(e.a);br+=N(e.a)}}));
