@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.199"><meta name="roshan-built" content="2026-12-12 19:42">
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.200"><meta name="roshan-built" content="2026-12-12 19:47">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -224,6 +224,21 @@ body.ux [data-spe],body.ux [data-ed][data-id]{-webkit-touch-callout:none;-webkit
 .uxlp button{border:0;background:var(--soft);color:var(--ink);font:600 16px var(--ff);padding:14px;border-radius:14px;text-align:right}
 .uxlp button.bad{color:#c0392b}.uxlp button.x{background:none;text-align:center;color:var(--mute)}
 html:has(body.ux),body.ux{overscroll-behavior-x:none}
+/* UX colors: one meaning per colour */
+body.ux{--cin:#14935f;--cout:#d93a3a;--cbal:var(--p,#5b1fd1);--cpend:#d97a00;--ok:var(--cin);--bad:var(--cout);--warn:var(--cpend)}
+body.ux .spmv.in>b{color:var(--cin)!important}body.ux .spmv.out>b{color:var(--cout)!important}body.ux .spmv.pendx>b{color:var(--cpend)!important}
+body.ux .spmv.in .spic{background:color-mix(in srgb,var(--cin) 14%,transparent);color:var(--cin)}body.ux .spmv.out .spic{background:color-mix(in srgb,var(--cout) 12%,transparent);color:var(--cout)}
+body.ux .spmv.pendx .spic{background:color-mix(in srgb,var(--cpend) 16%,transparent);color:var(--cpend)}
+body.ux .sptrip span:nth-child(1) b{color:var(--cin)}body.ux .sptrip span:nth-child(2) b{color:var(--cout)}body.ux .sptrip span:nth-child(3) b{color:var(--cbal)}
+body.ux .wcard .sptrip b,body.ux .wcard .uxbal{color:inherit!important}
+body.ux .uxbal{color:var(--cbal)!important}body.ux .uxpend{color:var(--cpend)!important}body.ux .uxin{color:var(--cin)!important}body.ux .uxout{color:var(--cout)!important}
+.uxleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.uxleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}.uxleg button{margin-inline-start:auto;border:0;background:none;color:var(--mute);font-size:16px}
+body.ux .exr .exst,body.ux .hcmt .good,body.ux .hcmv em.ok,body.ux .spdue .good,body.ux .edl em,body.ux .qrres,body.ux .qrtag,body.ux .v2due.ok,body.ux .recvb[aria-pressed=true] .i,body.ux .rday.done .n,body.ux .recvb.done .i,body.ux .fnet b.good,body.ux .fnet em.ok,body.ux .ftile b.up,body.ux .fmo b.good,body.ux .fmsel b.good,body.ux .vrow.tot.neg b,body.ux .crb b.good,body.ux .crbal b.good,body.ux .lr b.good,body.ux .pwnums .ok b,body.ux .xpok,body.ux #login .ok,body.ux .bdbg b.good,body.ux .adjb.ok,body.ux .wdays small.ok,body.ux .mydg .good b,body.ux .drb.on,body.ux .shm .good,body.ux .shstrip .good,body.ux .flsum b.good,body.ux .flr .good,body.ux .sprsv.dpay,body.ux .ivst.ok,body.ux .spmv.in .spic,body.ux .spmv.in>b,body.ux .n.good,body.ux .salnums span.good b,body.ux .saldocs span.ok,body.ux .wcol b.good,body.ux .wdays small i.ok{color:var(--cin)!important}
+body.ux .hcmt .bad,body.ux .hcmv em,body.ux .spdue .bad,body.ux .edl em.bad,body.ux .v2due.bad,body.ux .pdrf .pdrw,body.ux .rsvby span.bad,body.ux .rsvt em.bad,body.ux .mtdv b.bad,body.ux .ckh.bad,body.ux .mydg .bad b,body.ux .shm .bad,body.ux .shstrip .bad,body.ux .flsum b.bad,body.ux .flr .bad,body.ux .flr.neg b{color:var(--cout)!important}
+body.ux .edl em.warn,body.ux .dsumm.over,body.ux .recvb small.warn,body.ux .rday small.hd,body.ux .fnet em.warn,body.ux .ftile.warn b,body.ux .pdi em.over,body.ux .pdc b.over,body.ux .csum em,body.ux .bkdep em,body.ux .pnl .pr.warn b,body.ux .bdk.warn b,body.ux .bdbg span.warn b,body.ux .csum em,body.ux .cart .smt.warn b,body.ux .ivst.part,body.ux .ivsum span.warn b,body.ux .n.warn,body.ux .salnums span.warn b,body.ux .saldocs span.warn,body.ux .wcol b.warn{color:var(--cpend)!important}body.ux .hndc.uxwait{border-inline-start-color:var(--cpend)!important}body.ux .hndc.uxwait b,body.ux .hndc.uxwait small{color:var(--cpend)!important}
+body.ux .pdreq .wdays b,body.ux .whack .wdays b{color:var(--cpend)!important}
+body.ux .rv>b.n,body.ux .rv b.n{color:var(--cin)!important}
 
 
 /* ---- daily slip ---- */
@@ -6571,6 +6586,22 @@ new MutationObserver(()=>{if(!uxOn())return;const box=document.querySelector('#o
  document.addEventListener('touchend',()=>{clear();if(fired){fired=false;eatT=Date.now()}},{passive:true});document.addEventListener('touchcancel',clear,{passive:true});
  document.addEventListener('click',e=>{if(eatT&&Date.now()-eatT<350){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('contextmenu',e=>{if(uxOn()&&e.target.closest&&e.target.closest(ROW))e.preventDefault()})}
+
+/* 6) colours by meaning: tag balance / pending figures from their caption, add a legend on the home page */
+function uxColors(){if(!uxOn())return;const v=document.getElementById('view');if(!v)return;
+  v.querySelectorAll('.n,b,strong').forEach(n=>{if(n.dataset.uxc||n.closest('.wcard,.smbal,.hhero,.hcar,.v2hero,.kpi.main,.btn,button.tb1'))return;n.dataset.uxc=1;
+    if(!/[\d٠-٩]/.test(n.textContent))return;const cap=((n.nextElementSibling&&n.nextElementSibling.tagName==='SMALL'?n.nextElementSibling.textContent:'')+' '+(n.previousElementSibling&&n.previousElementSibling.tagName==='SMALL'?n.previousElementSibling.textContent:'')).trim();
+    if(!cap)return;
+    if(/ينتظر|بانتظار|معلق|انتظار/.test(cap))n.classList.add('uxpend');
+    else if(/متأخر|عجز|زيادة/.test(cap))n.classList.add('uxout');
+    else if(/المتبقي|متبقي|الرصيد|رصيد|المتاح/.test(cap)&&!/[−-]\s*\d/.test(n.textContent))n.classList.add('uxbal');
+    else if(/^(الوارد|وارد|الإيرادات|إيراد|الدخل)$/.test(cap))n.classList.add('uxin');
+    else if(/^(المصروف|مصروف|المصروفات|الصرف)$/.test(cap))n.classList.add('uxout')});
+  v.querySelectorAll('.hndc,.al').forEach(c=>{if(/طلب|ينتظر|بانتظار|موافق|تأكيد|يأكد|استلام|رجّع|يرجّع/.test(c.textContent))c.classList.add('uxwait')});
+  if(document.body.dataset.v==='summary'&&!v.querySelector('.uxleg')&&!(()=>{try{return localStorage.getItem('roshan-uxleg')}catch(e){return 0}})()){
+    const d=document.createElement('div');d.className='uxleg';d.innerHTML='<span><i style="background:var(--cin)"></i>داخل</span><span><i style="background:var(--cout)"></i>خارج / متأخر</span><span><i style="background:var(--cbal)"></i>رصيد</span><span><i style="background:var(--cpend)"></i>ينتظر موافقة</span><button type="button" aria-label="إخفاء">✕</button>';
+    d.querySelector('button').onclick=()=>{try{localStorage.setItem('roshan-uxleg','1')}catch(e){}d.remove()};v.insertBefore(d,v.firstChild)}}
+{const _r2=render;render=function(){const o=_r2.apply(this,arguments);try{uxColors()}catch(e){}return o}}
 
 }
 </script>
