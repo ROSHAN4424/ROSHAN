@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.184"><meta name="roshan-built" content="2026-12-12 13:21">
+<head><meta name="roshan-ver" content="1.0.185"><meta name="roshan-built" content="2026-12-12 13:23">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -5201,8 +5201,10 @@ function qrFill(q){const f=document.getElementById('mf');if(!f)return;const set=
   if(added){try{commit('','companies')}catch(e){}const sel=f.querySelector('[data-k=coName]');if(sel&&sel.tagName==='SELECT'&&![...sel.options].some(o=>o.value===c.name)){const o=document.createElement('option');o.value=o.textContent=c.name;sel.appendChild(o)}}
   if(c)set('coName',c.name);set('amt',String(q.total));const dt=/^\d{4}-\d{2}-\d{2}/.test(q.ts)?q.ts.slice(0,10):'';if(dt)set('date',dt);
   if(q.vat>0){set('vatMode','incl');setTimeout(()=>{set('vat',String(q.vat));if(q.vatNo)set('supVat',q.vatNo)},80)}
-  const h=f.querySelector('.qrres')||Object.assign(document.createElement('div'),{className:'qrres'});h.innerHTML=`✓ انقرأت الفاتورة: <b>${esc(q.seller)}</b>${q.vatNo?` · ${esc(q.vatNo)}`:''} · <b class="n">${fm(q.total)}</b> ر.س${q.vat?` (ضريبة ${fm(q.vat)})`:''}${dt?` · ${esc(dt)}`:''}${isNew?' · <small>شركة جديدة انضافت</small>':added?' · <small>انحفظ رقمها الضريبي</small>':''}<br><small>اكتب رقم الفاتورة — ما يكون داخل الرمز</small>`;
-  const mb=f.querySelector('.mb')||f;mb.insertBefore(h,mb.firstChild);const inv=f.querySelector('[data-k=invNo]');inv&&setTimeout(()=>inv.focus(),150)}
+  /* the QR carries no invoice number: give a fixed reference from its date and time, so the same invoice can't be entered twice */
+  const ref=q.ts?'QR-'+String(q.ts).replace(/\D/g,'').slice(0,14):'';const invEl=f.querySelector('[data-k=invNo]');let refSet=false;if(invEl&&!invEl.value&&ref){set('invNo',ref);refSet=true}
+  const h=f.querySelector('.qrres')||Object.assign(document.createElement('div'),{className:'qrres'});h.innerHTML=`✓ انقرأت الفاتورة: <b>${esc(q.seller)}</b>${q.vatNo?` · ${esc(q.vatNo)}`:''} · <b class="n">${fm(q.total)}</b> ر.س${q.vat?` (ضريبة ${fm(q.vat)})`:''}${dt?` · ${esc(dt)}`:''}${isNew?' · <small>شركة جديدة انضافت</small>':added?' · <small>انحفظ رقمها الضريبي</small>':''}<br><small>${refSet?`رقم الفاتورة مو داخل الرمز، فحطيت مرجع من وقت الفاتورة (${esc(ref)}) — تقدر تغيّره لرقمها الحقيقي`:'اكتب رقم الفاتورة — ما يكون داخل الرمز'}</small>`;
+  const mb=f.querySelector('.mb')||f;mb.insertBefore(h,mb.firstChild);const inv=f.querySelector('[data-k=invNo]');inv&&!refSet&&setTimeout(()=>inv.focus(),150)}
 /* the button sits at the top of any form that records a company purchase or invoice */
 new MutationObserver(()=>{const f=document.getElementById('mf');if(!f||f.dataset.qr||!fOn('qrinv'))return;if(!f.querySelector('[data-k=amt]')||!(f.querySelector('[data-k=coName]')||f.querySelector('[data-k=invNo]')))return;f.dataset.qr=1;
   const box=document.createElement('label');box.className='qrbtn';box.title='رمز QR الفاتورة — صوّر أو اختر من الاستديو أو الملفات';box.setAttribute('aria-label','رمز QR الفاتورة');box.innerHTML='<span>⌗</span><input type="file" accept="image/*,application/pdf" hidden>';
