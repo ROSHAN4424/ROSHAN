@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.169"><meta name="roshan-built" content="2026-12-12 12:20">
+<head><meta name="roshan-ver" content="1.0.172"><meta name="roshan-built" content="2026-12-12 12:27">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3387,6 +3387,7 @@ function allData(brs){const W=brs.map(b=>[b,walletData(b)]);const src=WSRCF();co
     if(k==='cash'){const g={gas:0,fuel:0,other:0,wh:0,whl:0,pd:0};W.forEach(([,w])=>w.days.forEach(({d,r})=>{Object.keys(g).forEach(c=>c!=='whl'&&(g[c]+=N(r[c])));const l=whLate(d);g.wh-=l;g.whl+=l}));
       [['gas','مصروفات الفروع — غاز'],['fuel','مصروفات الفروع — بنزين'],['other','مصروفات الفروع — أخرى'],['wh','عهدة المستودع (من اليومية)'],['whl','مشتريات للمستودع من محفظة الكاشير'],['pd','ديون الشركاء (من النقد)']].forEach(([c,l2])=>g[c]&&uses.push({l:l2,v:g[c],t:'d'}))}
     if(k==='mada'||k==='madaDriver'){let f=0;W.forEach(([,w])=>w.days.forEach(({d,r})=>{const m=N(r.mada),md=N(r.madaDriver),tf=cardFees({cardFees:A.cardFees||[]},d,m+md);if(m+md)f+=tf*(k==='mada'?m:md)/(m+md)}));if(f)uses.push({l:'رسوم الشبكة',v:Math.round(f*100)/100,t:'f'})}
+    {/* partners paying back their debt: the money comes back to this source */let bk=0;(A.spend||[]).filter(r=>r.pot==='pdpay'&&inM(r)&&(r.src===k||(k==='cash'&&r.src==='day'))).forEach(r=>bk+=N(r.amt));if(bk)uses.push({l:'سداد ديون الشركاء (رجع)',v:-Math.round(bk*100)/100,t:'b'})}
     const bp={};SP.filter(r=>wSrc(r)===k).forEach(r=>bp[r.pot]=(bp[r.pot]||0)+N(r.amt));Object.entries(bp).forEach(([pk,v])=>uses.push({l:'تمويل '+potL(pk),v,t:'s',pk}));
     const used=uses.reduce((a,u)=>a+u.v,0);return {k,l,ic,t,per,uses,used,rem:Math.round((t-used)*100)/100}});
   const fees=W.reduce((a,[,w])=>a+w.fees,0),n=W.reduce((a,[,w])=>a+w.n,0),used=M.reduce((a,m)=>a+m.used,0);
