@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.186"><meta name="roshan-built" content="2026-12-12 13:28">
+<head><meta name="roshan-ver" content="1.0.187"><meta name="roshan-built" content="2026-12-12 13:32">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -160,6 +160,10 @@ tfoot td{font-weight:700;background:light-dark(#faf9fe,#1d1a37);border-bottom:0}
 .qrbtn.busy span{animation:qrsp 1s linear infinite}@keyframes qrsp{to{transform:rotate(360deg)}}
 #mf header{display:flex;align-items:center}#mf header h3{flex:1}
 .ipk .rpo span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.ipk .rpo small{color:var(--mut);font-size:12px}.ipk .rpo.done{opacity:.6}
+.qrmini{display:inline-flex;width:34px;height:34px;flex:0 0 34px;align-items:center;justify-content:center;border-radius:10px;background:#f1edff;border:1px solid #d9cffc;color:var(--c1);cursor:pointer}
+.qrmini span{width:18px;height:18px;display:block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.qrmini.busy span{animation:qrsp 1s linear infinite}.exr.hasqr{flex-wrap:wrap;background:#f3fbf6;border-radius:12px}.qrtag{flex-basis:100%;font-size:11.5px;color:#0b6b48;padding:0 8px 6px}
+.exr.qrr{grid-template-columns:58px 34px 1fr 1.3fr 34px}.exr.hasqr{display:grid}.exr .qrtag{grid-column:1/-1;padding:0 4px 2px}
 
 
 /* ---- daily slip ---- */
@@ -2247,7 +2251,7 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
   if(kind==='cash'){let rows=[];try{rows=JSON.parse(SG('[data-t=expsJ]')||'[]')}catch(e){}
     rows=typeof whxMerge==='function'?whxMerge(rows,tabState.dBr,dateFromDay(tabState.dDay)):rows;const WHL=typeof whDayLock==='function'?whDayLock(tabState.dBr,dateFromDay(tabState.dDay)):0;
     const PS=L('partners');
-    const row=x=>{const c=EXC.find(e=>e[0]===x.c)||EXC[3];if(c[0]==='wh')return expRowHtml(WHL&&!x.sv?{...x,lk:1}:x);return `<div class="exr ${c[0]==='pd'?'expd':''}" data-c="${c[0]}"><span class="exi">${c[1]}<small>${c[2]}</small></span><input data-exa inputmode="decimal" placeholder="المبلغ" value="${esc(x.a??'')}">${c[0]==='pd'?`<select data-exp aria-label="الشريك"><option value="">اختر الشريك</option>${PS.map(p=>`<option ${x.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select><div class="pdt">${PD_T.map(([k,l])=>`<button type="button" class="${x.t===k?'on':''}" data-pdt="${k}">${l}</button>`).join('')}</div>`:''}<input data-exn list="dlNotes2" placeholder="${c[3]}" value="${esc(x.n||'')}"><button type="button" class="pwx" data-exx aria-label="حذف">✕</button></div>`};
+    const row=x=>{const c=EXC.find(e=>e[0]===x.c)||EXC[3];if(c[0]==='wh')return expRowHtml(WHL&&!x.sv?{...x,lk:1}:x);const qok=['other','gas','fuel'].includes(c[0])&&typeof fOn==='function'&&fOn('qrinv');return `<div class="exr ${c[0]==='pd'?'expd':''} ${x.qr?'hasqr':''} ${qok?'qrr':''}" data-c="${c[0]}" ${x.qr?`data-qr="${esc(JSON.stringify(x.qr))}"`:''}><span class="exi">${c[1]}<small>${c[2]}</small></span>${qok?`<label class="qrmini" title="فاتورة؟ صوّر رمز QR" aria-label="رمز QR الفاتورة"><span></span><input type="file" accept="image/*,application/pdf" hidden data-qrrow></label>`:''}<input data-exa inputmode="decimal" placeholder="المبلغ" value="${esc(x.a??'')}">${c[0]==='pd'?`<select data-exp aria-label="الشريك"><option value="">اختر الشريك</option>${PS.map(p=>`<option ${x.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select><div class="pdt">${PD_T.map(([k,l])=>`<button type="button" class="${x.t===k?'on':''}" data-pdt="${k}">${l}</button>`).join('')}</div>`:''}<input data-exn list="dlNotes2" placeholder="${c[3]}" value="${esc(x.n||'')}"><button type="button" class="pwx" data-exx aria-label="حذف">✕</button>${x.qr?`<small class="qrtag">🧾 فاتورة ${esc(x.qr.s)} · ضريبة ${fm(x.qr.vat)} — تنحسب في ملف الضريبة</small>`:''}</div>`};
     let EVC=evGet().filter(l=>l.k==='cash');
     const evChips=()=>EVC.map(l=>`<span class="evchip">🎉 #${esc(l.no)} · ${l.p==='r'?'الباقي':'عربون'} <b class="n">${fm(l.a)}</b><button type="button" data-evrm="${esc(evKey(l))}" aria-label="شيل">✕</button></span>`).join('');
     shell('إيرادات النقد','💵',`<label class="rvbig"><span>النقد المستلم من الكاشير</span><input id="rvCash" inputmode="decimal" placeholder="0" value="${esc(SG('[data-k=cash]'))}"><i>ر.س</i></label>
@@ -2276,7 +2280,7 @@ function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))retu
     $('#ov').addEventListener('click',e=>{const s=e.target.closest('[data-exsv]');if(s){e.stopImmediatePropagation();whxSave(s.closest('.exr'),null);setTimeout(calc,50);return}const xx=e.target.closest('[data-exx]');if(xx&&xx.closest('.exr').dataset.sv){e.stopImmediatePropagation();whxCancel(xx.closest('.exr'),null);return}},true);
     $('#ov').addEventListener('click',e=>{const a=e.target.closest('[data-exadd2]');if(a){if(a.dataset.exadd2==='pd'&&!L('partners').length){toast('أضف أسماء الشركاء أول من الإعدادات ← الموظفون والشركاء');return}const t=document.createElement('div');t.innerHTML=row({c:a.dataset.exadd2});$('#rvEx').appendChild(t.firstChild);$('#rvEx').lastChild.querySelector('[data-exa]').focus();calc();return}
       const x=e.target.closest('[data-exx]');if(x){x.closest('.exr').remove();calc()}});
-    $('#rvOk').onclick=()=>{SV('[data-k=cash]',$('#rvCash').value.trim());SV('[data-t=evJ]',JSON.stringify([...evGet().filter(l=>l.k!=='cash'),...EVC]));SV('[data-t=pdRJ]',JSON.stringify(PDR));const rs=[...document.querySelectorAll('#rvEx .exr')].map(r=>{const o={c:r.dataset.c,a:N(r.querySelector('[data-exa]').value),n:r.querySelector('[data-exn]').value.trim()};if(r.dataset.sv)o.sv=r.dataset.sv;if(o.c==='pd'){o.p=(r.querySelector('[data-exp]')||{}).value||'';o.t=((r.querySelector('[data-pdt].on')||{}).dataset||{}).pdt||''}return o}).filter(x=>x.a||x.n);
+    $('#rvOk').onclick=()=>{SV('[data-k=cash]',$('#rvCash').value.trim());SV('[data-t=evJ]',JSON.stringify([...evGet().filter(l=>l.k!=='cash'),...EVC]));SV('[data-t=pdRJ]',JSON.stringify(PDR));const rs=[...document.querySelectorAll('#rvEx .exr')].map(r=>{const o={c:r.dataset.c,a:N(r.querySelector('[data-exa]').value),n:r.querySelector('[data-exn]').value.trim()};if(r.dataset.sv)o.sv=r.dataset.sv;if(r.dataset.qr){try{o.qr=JSON.parse(r.dataset.qr)}catch(e){}}if(o.c==='pd'){o.p=(r.querySelector('[data-exp]')||{}).value||'';o.t=((r.querySelector('[data-pdt].on')||{}).dataset||{}).pdt||''}return o}).filter(x=>x.a||x.n);
       {const bad=rs.find(x=>x.c==='pd'&&(!x.p||!x.t||!x.a));if(bad){toast(!bad.p?'اختر اسم الشريك في دين الشريك':!bad.t?'حدد نوع دين الشريك: فاتورة مشتريات أو سحبيات':'اكتب مبلغ دين الشريك');return}}
       const sum={wh:0,gas:0,fuel:0,other:0,pd:0};rs.forEach(x=>sum[x.c]+=x.a);for(const k in sum)SV(`.sstore [data-k=${k}]`,sum[k]?Math.round(sum[k]*100)/100:'');SV('[data-t=expsJ]',JSON.stringify(rs));SV('.sstore [data-t=otherNote]',rs.filter(x=>x.c==='other'&&x.n).map(x=>x.n).join(' + '));
       $('#ovl').innerHTML='';slipCalc()};return}
@@ -4683,6 +4687,9 @@ function txPurch(R){const out=[];const inR=d=>String(d)>=R.from&&String(d)<=R.to
     if(r.vatMode==='excl')return;
     if(!vno||!VAT_NO_OK(vno)||!(vat>0))return;
     out.push({id:r.id,x:r.pot==='vatx',date:r.date,src,name:name||'—',vno,inv:r.invNo||'',total:r2s(SPN(r.amt)),vat:r2s(vat),net:r2s(SPN(r.amt)-vat)})});
+  /* invoices read from a QR on the daily slip (other / gas / fuel lines) */
+  {const brs=myBranches();(A.days||[]).filter(d=>inR(d.date)&&brs.includes(d.branch)).forEach(d=>(Array.isArray(d.exps)?d.exps:[]).forEach((e,i)=>{const q=e.qr;if(!q||!VAT_NO_OK(q.v)||!(SPN(q.vat)>0))return;
+    out.push({id:d.id+'#'+i,x:false,date:q.d||d.date,src:'يومية فرع '+d.branch,name:q.s||'—',vno:q.v,inv:q.ref||'',total:r2s(SPN(e.a)||SPN(q.t)),vat:r2s(SPN(q.vat)),net:r2s((SPN(e.a)||SPN(q.t))-SPN(q.vat))})}))}
   return out.sort((a,b)=>String(a.date).localeCompare(b.date))}
 function txData(q){const R=txRange(q),S0=txSales(R),P=txPurch(R);const T=(a,k)=>r2s(a.reduce((s,x)=>s+SPN(x[k]),0));
   const st=txSplit(T(S0,'total')),pt={total:T(P,'total'),vat:T(P,'vat'),net:T(P,'net')};
@@ -5231,6 +5238,14 @@ function spPickGo(pot){if(pot==='fixed')return itemPick('أي مصروف ثاب�
   return spOutForm(pot)}
 
 document.addEventListener('change',e=>{const sel=e.target.closest&&e.target.closest('#mf [data-k=coName]');if(!sel)return;const f=document.getElementById('mf'),v=f&&f.querySelector('[data-k=supVat]');if(!v||v.value)return;const c=(A.companies||[]).find(x=>x.name===sel.value);const k=c&&(c.vatNo||(typeof coVatKnown==='function'?coVatKnown(c.id):''));if(k){v.value=k;v.dispatchEvent(new Event('input',{bubbles:true}))}},true);
+
+/* the daily slip: an «other / gas / fuel» line that is a tax invoice — read its QR, fill the amount and keep the invoice details for the VAT file */
+document.addEventListener('change',async e=>{const inp=e.target.closest&&e.target.closest('[data-qrrow]');if(!inp)return;const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const rw=inp.closest('.exr'),lb=inp.closest('.qrmini');lb&&lb.classList.add('busy');
+  try{const txt=await qrFromFile(f);const q=txt&&zatcaParse(txt);if(!q){toast(txt?'الرمز مو رمز فاتورة ضريبية':'ما لقيت رمز QR في الصورة أو الملف',5000);return}
+    const ref=q.ts?'QR-'+String(q.ts).replace(/\D/g,'').slice(0,14):'';const o={s:q.seller,v:q.vatNo,d:/^\d{4}-\d{2}-\d{2}/.test(q.ts)?q.ts.slice(0,10):'',t:q.total,vat:q.vat,ref};
+    rw.dataset.qr=JSON.stringify(o);rw.classList.add('hasqr');const a=rw.querySelector('[data-exa]'),n=rw.querySelector('[data-exn]');a.value=q.total;if(n&&!n.value)n.value=q.seller;a.dispatchEvent(new Event('input',{bubbles:true}));
+    let tg=rw.querySelector('.qrtag');if(!tg){tg=document.createElement('small');tg.className='qrtag';rw.appendChild(tg)}tg.textContent=`🧾 فاتورة ${q.seller} · ضريبة ${fm(q.vat)} — تنحسب في ملف الضريبة`;
+    if(q.vatNo&&q.vat>0)toast('انقرأت الفاتورة ✓ — اضغط «تم» ثم احفظ اليومية',3500)}catch(x){toast('تعذّرت قراءة الصورة')}finally{lb&&lb.classList.remove('busy')}},true);
 
 /* ================= Language (Arabic / English) ================= */
 const LANG=(()=>{try{return localStorage.getItem('roshan-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
