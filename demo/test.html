@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.200"><meta name="roshan-built" content="2026-12-12 19:47">
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.201"><meta name="roshan-built" content="2026-12-12 19:49">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3108,6 +3108,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['backup','💾','تذكير النسخة الاحتياطية','تنبيه أسبوعي لتنزيل نسخة'],
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
  ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
+ ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
  ['whx','💾','حفظ سحب المستودع من اليومية','زر 💾 جنب سطر المستودع يحفظ السحب الحين قبل اليومية'],
  ['whack','📥','موافقة أمين المستودع على الإيراد','أي مبلغ يدخل العهدة ما يصير متاح إلا بعد «استلمت»'],
@@ -6519,7 +6520,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
     setTimeout(()=>{if(k==='op'){const b=document.querySelector('#mf [data-k=xk] button[data-v=op]');b&&b.click()}else{const q=document.querySelector('#mf .qrbtn');q&&q.click()}},250)}},true);
 
 /* ---- UX pack: sticky period bar · back bar · swipe days · sheet forms · long-press rows (on when window.ROSHAN_UX or biz.ux) ---- */
-const uxOn=()=>!!(window.ROSHAN_UX||(A.biz&&A.biz.ux));
+const uxOn=()=>typeof fOn==='function'?fOn('ux'):true;
 function uxHdr(){const h=document.querySelector('.ah');if(h){const px=h.offsetHeight+'px';document.documentElement.style.setProperty('--ahh',px);document.documentElement.style.setProperty('--hdrh',px)}}
 addEventListener('resize',uxHdr);
 

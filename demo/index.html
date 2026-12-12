@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.198"><meta name="roshan-built" content="2026-12-12 19:31">
+<head><meta name="roshan-ver" content="1.0.201"><meta name="roshan-built" content="2026-12-12 19:49">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -202,6 +202,43 @@ body.v2 .ph h2{font-size:22px}body.v2 .card{border-radius:18px}body.v2 .ph{margi
 body.simp #view{padding-bottom:70px}
 .smpick .smpb{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}.smpick .hint{padding:0 16px}
 .smbig.ok,.smbig.ok b,.smbig b,.smbig small,.smbig em{color:#fff!important}.smst span,.smst.ok,.smst.bad{color:var(--ink)}.smst span small{color:var(--mute)}
+/* UX pack */
+body.ux .rgbar{position:sticky;top:calc(var(--ahh,60px) + var(--bkh,0px));z-index:22;margin:0 -14px 12px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.ux.uxbk{--bkh:46px}
+#uxBack{position:sticky;top:var(--ahh,60px);z-index:24;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#uxBack button{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--soft);color:var(--p);font:700 14px var(--ff);padding:7px 14px 7px 12px;border-radius:99px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uxBack .uxar{font-size:20px;line-height:1}
+#uxBack b{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.ux .uxhid{display:none!important}
+body.ux .backm.uxhid+*{margin-top:0}
+@keyframes uxsl{from{transform:translateX(-36px);opacity:.4}to{transform:none;opacity:1}}@keyframes uxsr{from{transform:translateX(36px);opacity:.4}to{transform:none;opacity:1}}
+#view.uxsl{animation:uxsl .22s ease-out}#view.uxsr{animation:uxsr .22s ease-out}
+body.ux .modal>.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 0;flex:none}
+body.ux .modal>header{padding-top:8px}
+body.ux .modal footer{padding-bottom:calc(14px + env(safe-area-inset-bottom));background:var(--card)}
+body.ux .modal footer .btn.pri{flex:1;min-height:50px;font-size:16px;border-radius:14px}
+body.ux .modal .mb{overflow-y:auto;overscroll-behavior:contain}
+body.ux [data-spe],body.ux [data-ed][data-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.uxpress{transition:transform .5s,background .5s;transform:scale(.97);background:var(--soft)!important}
+.uxlp{display:flex;flex-direction:column;gap:6px}.uxlp .uxlpt{margin:4px 2px 8px;color:var(--mute);font-size:13px;line-height:1.6}
+.uxlp button{border:0;background:var(--soft);color:var(--ink);font:600 16px var(--ff);padding:14px;border-radius:14px;text-align:right}
+.uxlp button.bad{color:#c0392b}.uxlp button.x{background:none;text-align:center;color:var(--mute)}
+html:has(body.ux),body.ux{overscroll-behavior-x:none}
+/* UX colors: one meaning per colour */
+body.ux{--cin:#14935f;--cout:#d93a3a;--cbal:var(--p,#5b1fd1);--cpend:#d97a00;--ok:var(--cin);--bad:var(--cout);--warn:var(--cpend)}
+body.ux .spmv.in>b{color:var(--cin)!important}body.ux .spmv.out>b{color:var(--cout)!important}body.ux .spmv.pendx>b{color:var(--cpend)!important}
+body.ux .spmv.in .spic{background:color-mix(in srgb,var(--cin) 14%,transparent);color:var(--cin)}body.ux .spmv.out .spic{background:color-mix(in srgb,var(--cout) 12%,transparent);color:var(--cout)}
+body.ux .spmv.pendx .spic{background:color-mix(in srgb,var(--cpend) 16%,transparent);color:var(--cpend)}
+body.ux .sptrip span:nth-child(1) b{color:var(--cin)}body.ux .sptrip span:nth-child(2) b{color:var(--cout)}body.ux .sptrip span:nth-child(3) b{color:var(--cbal)}
+body.ux .wcard .sptrip b,body.ux .wcard .uxbal{color:inherit!important}
+body.ux .uxbal{color:var(--cbal)!important}body.ux .uxpend{color:var(--cpend)!important}body.ux .uxin{color:var(--cin)!important}body.ux .uxout{color:var(--cout)!important}
+.uxleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.uxleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}.uxleg button{margin-inline-start:auto;border:0;background:none;color:var(--mute);font-size:16px}
+body.ux .exr .exst,body.ux .hcmt .good,body.ux .hcmv em.ok,body.ux .spdue .good,body.ux .edl em,body.ux .qrres,body.ux .qrtag,body.ux .v2due.ok,body.ux .recvb[aria-pressed=true] .i,body.ux .rday.done .n,body.ux .recvb.done .i,body.ux .fnet b.good,body.ux .fnet em.ok,body.ux .ftile b.up,body.ux .fmo b.good,body.ux .fmsel b.good,body.ux .vrow.tot.neg b,body.ux .crb b.good,body.ux .crbal b.good,body.ux .lr b.good,body.ux .pwnums .ok b,body.ux .xpok,body.ux #login .ok,body.ux .bdbg b.good,body.ux .adjb.ok,body.ux .wdays small.ok,body.ux .mydg .good b,body.ux .drb.on,body.ux .shm .good,body.ux .shstrip .good,body.ux .flsum b.good,body.ux .flr .good,body.ux .sprsv.dpay,body.ux .ivst.ok,body.ux .spmv.in .spic,body.ux .spmv.in>b,body.ux .n.good,body.ux .salnums span.good b,body.ux .saldocs span.ok,body.ux .wcol b.good,body.ux .wdays small i.ok{color:var(--cin)!important}
+body.ux .hcmt .bad,body.ux .hcmv em,body.ux .spdue .bad,body.ux .edl em.bad,body.ux .v2due.bad,body.ux .pdrf .pdrw,body.ux .rsvby span.bad,body.ux .rsvt em.bad,body.ux .mtdv b.bad,body.ux .ckh.bad,body.ux .mydg .bad b,body.ux .shm .bad,body.ux .shstrip .bad,body.ux .flsum b.bad,body.ux .flr .bad,body.ux .flr.neg b{color:var(--cout)!important}
+body.ux .edl em.warn,body.ux .dsumm.over,body.ux .recvb small.warn,body.ux .rday small.hd,body.ux .fnet em.warn,body.ux .ftile.warn b,body.ux .pdi em.over,body.ux .pdc b.over,body.ux .csum em,body.ux .bkdep em,body.ux .pnl .pr.warn b,body.ux .bdk.warn b,body.ux .bdbg span.warn b,body.ux .csum em,body.ux .cart .smt.warn b,body.ux .ivst.part,body.ux .ivsum span.warn b,body.ux .n.warn,body.ux .salnums span.warn b,body.ux .saldocs span.warn,body.ux .wcol b.warn{color:var(--cpend)!important}body.ux .hndc.uxwait{border-inline-start-color:var(--cpend)!important}body.ux .hndc.uxwait b,body.ux .hndc.uxwait small{color:var(--cpend)!important}
+body.ux .pdreq .wdays b,body.ux .whack .wdays b{color:var(--cpend)!important}
+body.ux .rv>b.n,body.ux .rv b.n{color:var(--cin)!important}
 
 
 /* ---- daily slip ---- */
@@ -3071,6 +3108,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['backup','💾','تذكير النسخة الاحتياطية','تنبيه أسبوعي لتنزيل نسخة'],
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
  ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
+ ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
  ['whx','💾','حفظ سحب المستودع من اليومية','زر 💾 جنب سطر المستودع يحفظ السحب الحين قبل اليومية'],
  ['whack','📥','موافقة أمين المستودع على الإيراد','أي مبلغ يدخل العهدة ما يصير متاح إلا بعد «استلمت»'],
@@ -6480,6 +6518,91 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const s=t.closest('[data-simp]');if(s){e.preventDefault();simpSet(s.dataset.simp);return}
   const g=t.closest('[data-simpgo]');if(g){e.preventDefault();spOutForm('wh');const k=g.dataset.simpgo;
     setTimeout(()=>{if(k==='op'){const b=document.querySelector('#mf [data-k=xk] button[data-v=op]');b&&b.click()}else{const q=document.querySelector('#mf .qrbtn');q&&q.click()}},250)}},true);
+
+/* ---- UX pack: sticky period bar · back bar · swipe days · sheet forms · long-press rows (on when window.ROSHAN_UX or biz.ux) ---- */
+const uxOn=()=>typeof fOn==='function'?fOn('ux'):true;
+function uxHdr(){const h=document.querySelector('.ah');if(h){const px=h.offsetHeight+'px';document.documentElement.style.setProperty('--ahh',px);document.documentElement.style.setProperty('--hdrh',px)}}
+addEventListener('resize',uxHdr);
+
+/* 2) back bar: in-page drill-downs first, then pages reached from inside another page */
+const UXS=[];let uxTab=false,uxCur=null;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabbar'))uxTab=true},true);
+addEventListener('scroll',()=>{if(uxCur)uxCur.y=scrollY},{passive:true});
+const uxName=h=>{try{for(const t of (window.V2T||[]))for(const [c,n] of (t.kids||[]))if(c===h)return n}catch(e){}return ''};
+const uxTitle=()=>{const h=document.querySelector('#view .ph h2,#view .dsum h2,#view h2');return h?h.textContent.replace(/\s+/g,' ').trim().slice(0,28):''};
+const UX_DRILL='[data-spback],[data-wback],[data-bxback],[data-credback],[data-cofb]';
+function uxBack(){let b=document.getElementById('uxBack');const on=uxOn()&&ME;
+  const dr=on?document.querySelector('#view '+UX_DRILL.split(',').join(',#view ')):null;
+  const top=on&&!dr?UXS[UXS.length-1]:null;
+  if(!dr&&!top){if(b)b.hidden=true;document.body.classList.remove('uxbk');return}
+  if(!b){b=document.createElement('div');b.id='uxBack';const lk=document.getElementById('lockBar');lk.parentNode.insertBefore(b,lk)}
+  const lbl=dr?dr.textContent.replace(/[‹›]/g,'').trim():top.t||'رجوع';
+  b.innerHTML=`<button type="button" id="uxBk"><span class="uxar">‹</span><span>${esc(lbl)}</span></button><b>${esc(uxName(cur())||uxTitle())}</b>`;b.hidden=false;document.body.classList.add('uxbk');
+  if(dr)dr.classList.add('uxhid');
+  $('#uxBk').onclick=()=>{const d=document.querySelector('#view '+UX_DRILL.split(',').join(',#view '));if(d){d.click();scrollTo(0,0);return}if(UXS.length)history.back()}}
+{const _r=render;render=function(){if(!uxOn())return _r.apply(this,arguments);
+  const nh=cur();if(uxCur&&nh!==uxCur.h){if(uxTab)UXS.length=0;else if(UXS.length&&UXS[UXS.length-1].h===nh)UXS.pop();else{UXS.push({h:uxCur.h,t:uxName(uxCur.h)||uxCur.t});if(UXS.length>15)UXS.shift()}}uxTab=false;
+  const out=_r.apply(this,arguments);
+  if(!uxCur||uxCur.h!==nh)uxCur={h:nh,t:uxTitle(),y:scrollY};else uxCur.t=uxTitle()||uxCur.t;
+  document.body.classList.add('ux');uxHdr();uxBack();return out}}
+
+/* 3) swipe left/right on the daily page = previous / next day */
+{let sx=0,sy=0,ok=false;const view=()=>document.getElementById('view');
+ document.addEventListener('touchstart',e=>{ok=false;if(!uxOn()||document.body.dataset.v!=='daily'||document.getElementById('ov'))return;
+   const t=e.target;if(!t.closest||!t.closest('#view')||t.closest('input,select,textarea,button.seg,.seg'))return;
+   for(let el=t;el&&el.id!=='view';el=el.parentElement){if(el.scrollWidth>el.clientWidth+4&&getComputedStyle(el).overflowX!=='visible')return}
+   sx=e.touches[0].clientX;sy=e.touches[0].clientY;if(sx<24||sx>innerWidth-24)return;ok=true},{passive:true});
+ document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+   if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
+   const n=monthInfo(S).days,d0=tabState.dDay||1,d=Math.min(n,Math.max(1,d0+(dx>0?1:-1)));
+   if(d===d0){toast(dx>0?'هذا آخر يوم في الشهر':'هذا أول يوم في الشهر');return}
+   tabState.dDay=d;render();const v=view();v.classList.remove('uxsl','uxsr');void v.offsetWidth;v.classList.add(dx>0?'uxsl':'uxsr');
+   toast(dayLbl(dateFromDay(d)),1200)},{passive:true})}
+
+/* 4) forms open as a bottom sheet: grab handle, big save button, drag down to close */
+function uxClose(){const x=document.getElementById('mx');if(x){x.click();return}const ov=document.getElementById('ov');if(ov)ov.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+new MutationObserver(()=>{if(!uxOn())return;const box=document.querySelector('#ovl .modal,#ovl .sheet');if(!box||box.dataset.ux)return;box.dataset.ux=1;
+  let g=box.querySelector('.grab');if(!g){g=document.createElement('div');g.className='grab';box.insertBefore(g,box.firstChild)}
+  const handle=[g,box.querySelector(':scope>header'),box.querySelector(':scope>h3')].filter(Boolean);let y0=null,dy=0;
+  handle.forEach(h=>{h.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;box.style.transition='none'},{passive:true})});
+  box.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);box.style.transform=`translateY(${dy}px)`},{passive:true});
+  box.addEventListener('touchend',()=>{if(y0==null)return;y0=null;box.style.transition='transform .18s ease-out';
+    if(dy>110){box.style.transform='translateY(100%)';setTimeout(uxClose,160)}else box.style.transform=''},{passive:true})}).observe(document.getElementById('ovl')||document.body,{childList:true,subtree:true});
+
+/* 5) long-press a row: edit · delete · copy · share */
+{const ROW='#view [data-ed][data-id],#view [data-spe]';let tm=null,sx=0,sy=0,eatT=0,fired=false;
+ const rowText=el=>el.innerText.split('\n').map(x=>x.trim()).filter(x=>x&&!/^[+−\-·]$/.test(x)).join(' · ').replace(/\s+/g,' ').trim();
+ function menu(el){navigator.vibrate&&navigator.vibrate(12);const txt=rowText(el);
+   $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet uxlp" role="dialog"><div class="grab"></div><p class="uxlpt">${esc(txt.slice(0,90))}</p>
+    <button type="button" data-lp="ed">✏️ تعديل</button><button type="button" data-lp="del" class="bad">🗑 حذف</button><button type="button" data-lp="cp">📋 نسخ النص</button><button type="button" data-lp="sh">📤 مشاركة</button><button type="button" data-lp="x" class="x">إلغاء</button></div></div>`;
+   $('#ov').onclick=e=>{if(e.target.id==='ov'){$('#ovl').innerHTML='';return}const b=e.target.closest('[data-lp]');if(!b)return;const k=b.dataset.lp;$('#ovl').innerHTML='';
+     eatT=0;if(k==='ed')el.click();
+     else if(k==='del'){el.click();setTimeout(()=>{const d=document.getElementById('md');if(d)d.click();else toast('هذا السطر ما ينحذف من هنا')},260)}
+     else if(k==='cp'){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('انسخ ✓'),()=>toast('ما قدرت أنسخ'))}
+     else if(k==='sh'){if(navigator.share)navigator.share({text:txt}).catch(()=>{});else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('انسخ — الصقه وين ما تبي'),()=>{})}}}
+ const clear=()=>{clearTimeout(tm);tm=null;document.querySelectorAll('.uxpress').forEach(x=>x.classList.remove('uxpress'))};
+ document.addEventListener('touchstart',e=>{clear();if(!uxOn()||document.getElementById('ov'))return;const el=e.target.closest&&e.target.closest(ROW);if(!el)return;
+   sx=e.touches[0].clientX;sy=e.touches[0].clientY;el.classList.add('uxpress');tm=setTimeout(()=>{tm=null;el.classList.remove('uxpress');fired=true;eatT=Date.now()+2000;menu(el)},520)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(tm&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>10)clear()},{passive:true});
+ document.addEventListener('touchend',()=>{clear();if(fired){fired=false;eatT=Date.now()}},{passive:true});document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('click',e=>{if(eatT&&Date.now()-eatT<350){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('contextmenu',e=>{if(uxOn()&&e.target.closest&&e.target.closest(ROW))e.preventDefault()})}
+
+/* 6) colours by meaning: tag balance / pending figures from their caption, add a legend on the home page */
+function uxColors(){if(!uxOn())return;const v=document.getElementById('view');if(!v)return;
+  v.querySelectorAll('.n,b,strong').forEach(n=>{if(n.dataset.uxc||n.closest('.wcard,.smbal,.hhero,.hcar,.v2hero,.kpi.main,.btn,button.tb1'))return;n.dataset.uxc=1;
+    if(!/[\d٠-٩]/.test(n.textContent))return;const cap=((n.nextElementSibling&&n.nextElementSibling.tagName==='SMALL'?n.nextElementSibling.textContent:'')+' '+(n.previousElementSibling&&n.previousElementSibling.tagName==='SMALL'?n.previousElementSibling.textContent:'')).trim();
+    if(!cap)return;
+    if(/ينتظر|بانتظار|معلق|انتظار/.test(cap))n.classList.add('uxpend');
+    else if(/متأخر|عجز|زيادة/.test(cap))n.classList.add('uxout');
+    else if(/المتبقي|متبقي|الرصيد|رصيد|المتاح/.test(cap)&&!/[−-]\s*\d/.test(n.textContent))n.classList.add('uxbal');
+    else if(/^(الوارد|وارد|الإيرادات|إيراد|الدخل)$/.test(cap))n.classList.add('uxin');
+    else if(/^(المصروف|مصروف|المصروفات|الصرف)$/.test(cap))n.classList.add('uxout')});
+  v.querySelectorAll('.hndc,.al').forEach(c=>{if(/طلب|ينتظر|بانتظار|موافق|تأكيد|يأكد|استلام|رجّع|يرجّع/.test(c.textContent))c.classList.add('uxwait')});
+  if(document.body.dataset.v==='summary'&&!v.querySelector('.uxleg')&&!(()=>{try{return localStorage.getItem('roshan-uxleg')}catch(e){return 0}})()){
+    const d=document.createElement('div');d.className='uxleg';d.innerHTML='<span><i style="background:var(--cin)"></i>داخل</span><span><i style="background:var(--cout)"></i>خارج / متأخر</span><span><i style="background:var(--cbal)"></i>رصيد</span><span><i style="background:var(--cpend)"></i>ينتظر موافقة</span><button type="button" aria-label="إخفاء">✕</button>';
+    d.querySelector('button').onclick=()=>{try{localStorage.setItem('roshan-uxleg','1')}catch(e){}d.remove()};v.insertBefore(d,v.firstChild)}}
+{const _r2=render;render=function(){const o=_r2.apply(this,arguments);try{uxColors()}catch(e){}return o}}
 
 }
 </script>
