@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.188"><meta name="roshan-built" content="2026-12-12 13:34">
+<head><meta name="roshan-ver" content="1.0.189"><meta name="roshan-built" content="2026-12-12 13:38">
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -4752,10 +4752,10 @@ const canVatx=()=>isAdmin()||(!isPartner()&&can('spend'));
 function vatxForm(id){if(!canVatx())return;const r=id?(A.spend||[]).find(x=>x.id===id&&x.pot==='vatx'):null;if(r&&!isAdmin()&&r.by!==ME.username)return;
   openForm({title:r?'تعديل فاتورة خارجية':'فاتورة مشتريات خارجية',row:r?{...r}:{date:defDate()},hint:'للاستفادة من ضريبتها في الإقرار فقط — ما تدخل في الحسبة المالية الشهرية ولا تنخصم من أي محفظة أو بطاقة.',fields:[
     {k:'name',l:'اسم المنشأة (المورد)',t:'text',req:1,w:1,list:()=>[...new Set((A.spend||[]).filter(x=>x.pot==='vatx').map(x=>x.name))]},
-    {k:'supVat',l:'الرقم الضريبي للمورد (15 رقم)',t:'text',req:1,valid:v=>VAT_NO_OK(v)?'':'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3'},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1},
+    {k:'supVat',l:'الرقم الضريبي للمورد (15 رقم)',t:'text',req:1,valid:v=>VAT_NO_OK(v)?'':'الرقم الضريبي لازم 15 رقم يبدأ وينتهي بـ 3'},{k:'invNo',l:'رقم الفاتورة',t:'text',req:1},{k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},
     {k:'amt',l:'سعر الشراء شامل الضريبة',t:'num',req:1,valid:v=>SPN(v)>0?'':'اكتب المبلغ'},{k:'vat',l:'مبلغ الضريبة (اتركه فاضي = 15% تلقائي)',t:'num',blank:1},
     {k:'date',l:'تاريخ الفاتورة',t:'date',req:1},{k:'note',l:'البيان / ملاحظة',t:'text',w:1}],
-   onSave:o=>{if(o.vat==null||o.vat==='')o.vat=txSplit(o.amt).vat;o.vatMode='incl';if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','الضريبة','فاتورة خارجية '+o.name)}else{A.spend.push({...o,id:uid('vx'),pot:'vatx',dir:'bill',by:ME.username,at:new Date().toISOString()});audit('إضافة','الضريبة','فاتورة خارجية '+o.name+' '+fm(o.amt))}commit('تم الحفظ','spend')},
+   onSave:o=>{if(o.vat==null||o.vat==='')o.vat=txSplit(o.amt).vat;o.vatMode='incl';if(o.ref&&(A.spend||[]).some(x=>x.pot==='vatx'&&x.id!==(r&&r.id)&&x.ref===o.ref&&x.supVat===o.supVat)){toast('هالفاتورة مسجلة قبل (نفس رمز QR)',5000);return}if(r){Object.assign(r,o,{edited:ME.username});audit('تعديل','الضريبة','فاتورة خارجية '+o.name)}else{A.spend.push({...o,id:uid('vx'),pot:'vatx',dir:'bill',by:ME.username,at:new Date().toISOString()});audit('إضافة','الضريبة','فاتورة خارجية '+o.name+' '+fm(o.amt))}commit('تم الحفظ','spend')},
    onDel:r&&(isAdmin()||r.by===ME.username)?()=>{A.spend=A.spend.filter(x=>x.id!==r.id);audit('حذف','الضريبة','فاتورة خارجية '+r.name);commit('تم الحذف','spend')}:null})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b)vatxForm(b.dataset.vx||null)});
 
@@ -5216,8 +5216,8 @@ function qrFill(q){const f=document.getElementById('mf');if(!f)return;const set=
   if(!c&&f.querySelector('[data-k=coName]')){c={id:uid('co'),name:q.seller,supply:'أخرى',...(q.vatNo?{vatNo:q.vatNo}:{})};A.companies.push(c);added=isNew=true}
   else if(c&&q.vatNo&&!c.vatNo){c.vatNo=q.vatNo;added=true}
   if(added){try{commit('','companies')}catch(e){}const sel=f.querySelector('[data-k=coName]');if(sel&&sel.tagName==='SELECT'&&![...sel.options].some(o=>o.value===c.name)){const o=document.createElement('option');o.value=o.textContent=c.name;sel.appendChild(o)}}
-  if(c)set('coName',c.name);set('amt',String(q.total));const dt=/^\d{4}-\d{2}-\d{2}/.test(q.ts)?q.ts.slice(0,10):'';if(dt)set('date',dt);
-  if(q.vat>0){set('vatMode','incl');setTimeout(()=>{set('vat',String(q.vat));if(q.vatNo)set('supVat',q.vatNo)},80)}
+  if(c)set('coName',c.name);{const nm=f.querySelector('[data-k=name]');if(nm&&!nm.value)set('name',q.seller)}if(q.vatNo)set('supVat',q.vatNo);set('amt',String(q.total));const dt=/^\d{4}-\d{2}-\d{2}/.test(q.ts)?q.ts.slice(0,10):'';if(dt)set('date',dt);
+  if(q.vat>0){set('vatMode','incl');set('vat',String(q.vat));setTimeout(()=>{set('vat',String(q.vat));if(q.vatNo)set('supVat',q.vatNo)},80)}
   /* the QR carries no invoice number: give a fixed reference from its date and time, so the same invoice can't be entered twice */
   const ref=q.ts?'QR-'+String(q.ts).replace(/\D/g,'').slice(0,14):'';let refSet=false;if(ref){const rf=f.querySelector('[data-k=ref]');if(rf){rf.closest('.fl,.f,div')&&(rf.closest('[hidden]')?rf.closest('[hidden]').hidden=false:0);set('ref',ref);rf.readOnly=true;refSet=true}}
   const h=f.querySelector('.qrres')||Object.assign(document.createElement('div'),{className:'qrres'});h.innerHTML=`✓ انقرأت الفاتورة: <b>${esc(q.seller)}</b>${q.vatNo?` · ${esc(q.vatNo)}`:''} · <b class="n">${fm(q.total)}</b> ر.س${q.vat?` (ضريبة ${fm(q.vat)})`:''}${dt?` · ${esc(dt)}`:''}${isNew?' · <small>شركة جديدة انضافت</small>':added?' · <small>انحفظ رقمها الضريبي</small>':''}<br><small>انحفظ الرقم المرجعي ${esc(ref)} — اكتب رقم الفاتورة بنفسك</small>`;
