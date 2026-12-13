@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.204"><meta name="roshan-built" content="2026-12-13 07:16">
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.205"><meta name="roshan-built" content="2026-12-13 17:54"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -8,7 +8,7 @@ document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#log
 <meta name="theme-color" content="#48089a">
 <title>تجريبي — ROSHAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 
 /* VOICE: calm back-office console for a sweets shop — numbers first, nothing decorative.
@@ -245,6 +245,7 @@ body.ux .rv>b.n,body.ux .rv b.n{color:var(--cin)!important}
 html:has(#intro:not(.out)),html:has(#intro:not(.out)) body{background:var(--pd,#3b0a8f)!important}
 /* launch screen: glow in the middle fading to one flat brand colour at the edges, same as the strip iOS leaves at the bottom */
 #intro,#splash{background:radial-gradient(120% 70% at 50% 42%,var(--p,#6a2ad8) 0%,var(--pd,#48089a) 68%,var(--pd,#48089a) 100%)!important}
+html:has(#intro.out),html:not(:has(#intro)){background:var(--soft2,var(--bg))!important}
 
 
 /* ---- daily slip ---- */
