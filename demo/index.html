@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.207"><meta name="roshan-built" content="2026-12-14 00:22"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.208"><meta name="roshan-built" content="2026-12-14 00:55"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -251,6 +251,13 @@ html:has(#intro.out),html:not(:has(#intro)){background:var(--soft2,var(--bg))!im
 .pushc .pushset{display:flex;gap:8px;align-items:flex-end;padding:0 16px 12px}.pushc .pushset label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .pushc .pushset input{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
 .pushc .lnk{border:0;background:none;color:var(--p);font:inherit;text-decoration:underline;padding:0}
+#pushGate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--pd,#48089a) 92%,#000);color:#fff;text-align:center}
+#pushGate .pgc{max-width:360px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#pushGate .pgi{font-size:56px}#pushGate h2{margin:0;font-size:22px}#pushGate p{margin:0;line-height:1.8;opacity:.92}
+#pushGate ol{margin:0;padding-inline-start:20px;text-align:right;line-height:2}
+#pushGate .pgb{width:100%;min-height:54px;border:0;border-radius:16px;background:#fff;color:var(--pd,#48089a);font:700 17px var(--ff);margin-top:8px}
+#pushGate small{opacity:.75}#pushGate .pgo{margin-top:18px;border:0;background:none;color:#fff;opacity:.6;font:13px var(--ff);text-decoration:underline}
+body.pgate{overflow:hidden}
 
 
 /* ---- daily slip ---- */
@@ -3120,6 +3127,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['backup','💾','تذكير النسخة الاحتياطية','تنبيه أسبوعي لتنزيل نسخة'],
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
  ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
+ ['pushforce','🔔','إشعارات إجبارية للموظفين','الكاشير وأمين المستودع ما يقدرون يستخدمون البرنامج إلا بعد ما يسمحون بالإشعارات'],
  ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
  ['whx','💾','حفظ سحب المستودع من اليومية','زر 💾 جنب سطر المستودع يحفظ السحب الحين قبل اليومية'],
@@ -6692,6 +6700,22 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
       A.biz=A.biz||{};A.biz.pushUrl=v.replace(/\/+$/,'');commit('انحفظ رابط الخدمة ✓ — الحين فعّل الإشعارات','meta')}).catch(()=>toast('الرابط ما يرد — تأكد إنك نشرت الخدمة ونسخت الرابط صح',6000));return}},true);
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-pushcat]');if(!c)return;let off=pushOff().filter(x=>x!==c.dataset.pushcat);if(!c.checked)off.push(c.dataset.pushcat);
   localStorage.setItem('roshan-push-off',JSON.stringify(off));pushSaveSess({pf:off}).catch(()=>{})});
+
+/* ---- staff must allow notifications before using the app (owner's choice; partners and the owner are not blocked) ---- */
+function pushGateNeed(){if(!ME||isAdmin()||isPartner()||!fOn('pushforce')||!pushUrl())return '';const st=pushState();return st==='off'||st==='home'||st==='denied'?st:''}
+function pushGate(){let g=document.getElementById('pushGate');const st=pushGateNeed();
+  if(!st){if(g)g.remove();document.body.classList.remove('pgate');return}
+  if(!g){g=document.createElement('div');g.id='pushGate';g.setAttribute('role','alertdialog');document.body.appendChild(g)}
+  if(g.dataset.st===st)return;g.dataset.st=st;document.body.classList.add('pgate');
+  const body={off:`<p>عشان يوصلك أي مبلغ أو طلب أو يومية مرجعة لك على طول، لازم تسمح بالإشعارات.</p><button type="button" class="pgb" data-pushon>🔔 فعّل الإشعارات</button><small>بعد ما تضغط، اختر «سماح»</small>`,
+    home:`<p>البرنامج لازم ينفتح من الأيقونة اللي على الشاشة الرئيسية — مو من سفاري.</p><ol><li>اضغط زر المشاركة <b>⬆️</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح البرنامج من الأيقونة الجديدة</li></ol>`,
+    denied:`<p>الإشعارات مقفلة لهذا البرنامج. افتحها من إعدادات الجوال:</p><ol><li><b>الإعدادات</b> ← <b>الإشعارات</b></li><li>اختر <b>ROSHAN</b> وشغّل <b>السماح بالإشعارات</b></li><li>ارجع هنا واضغط «تحقق»</li></ol><button type="button" class="pgb" data-pgchk>تحقق</button>`}[st];
+  g.innerHTML=`<div class="pgc"><div class="pgi">🔔</div><h2>${st==='home'?'افتح البرنامج من الأيقونة':'فعّل الإشعارات'}</h2>${body}<button type="button" class="pgo" data-pgout>تسجيل خروج</button></div>`}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);try{pushGate()}catch(e){}return o}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-pgchk]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.dataset.st='';if(Notification.permission==='granted')pushEnable();else pushGate();return}
+  if(t.closest('[data-pgout]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.remove();logout()}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const g=document.getElementById('pushGate');if(g){g.dataset.st='';try{pushGate()}catch(e){}}}});
 
 }
 </script>
