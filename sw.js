@@ -11,6 +11,6 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     .catch(()=>caches.match(r.mode==='navigate'?'./index.html':r,{ignoreSearch:true}).then(m=>m||caches.match('./index.html'))))});
 /* mobile notifications: show what the app's push service sent, and open the right page when tapped */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
-  e.waitUntil(self.registration.showNotification(d.title||'روشان',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,renotify:!!d.tag,dir:'rtl',lang:'ar',data:{url:d.url||'./'}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'ROSHAN',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,renotify:!!d.tag,dir:'rtl',lang:'ar',data:{url:d.url||'./'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.startsWith(self.registration.scope)&&'focus' in c){return c.focus().then(w=>w&&w.navigate?w.navigate(url).catch(()=>w):w)}}return self.clients.openWindow(url)}))});
