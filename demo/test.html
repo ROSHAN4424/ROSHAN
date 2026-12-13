@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.210"><meta name="roshan-built" content="2026-12-14 00:59"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.211"><meta name="roshan-built" content="2026-12-14 01:00"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -258,6 +258,12 @@ html:has(#intro.out),html:not(:has(#intro)){background:var(--soft2,var(--bg))!im
 #pushGate .pgb{width:100%;min-height:54px;border:0;border-radius:16px;background:#fff;color:var(--pd,#48089a);font:700 17px var(--ff);margin-top:8px}
 #pushGate small{opacity:.75}#pushGate .pgo{margin-top:18px;border:0;background:none;color:#fff;opacity:.6;font:13px var(--ff);text-decoration:underline}
 body.pgate{overflow:hidden}
+.pbc{display:flex;flex-direction:column;gap:10px}.pbc h3{margin:4px 0}
+.pbc textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}
+.pbc .pbh{display:flex;justify-content:space-between;align-items:center;font-size:14px}.pbc .lnk{border:0;background:none;color:var(--p);font:inherit;padding:0}
+.pbc .pbl{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.pbc .pbl label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.pbc .pbl label.off{opacity:.5}
+.pbc .pbl small{display:block;color:var(--mute);font-size:12px}.pbc .pbf{display:flex;gap:8px}.pbc .pbf .btn.pri{flex:1}
 
 
 /* ---- daily slip ---- */
@@ -6685,7 +6691,7 @@ function pushCard(){if(!ME)return '';const st=pushState();if(st==='local')return
   const cats=PUSH_CATS.filter(([k])=>k==='daily'||k==='wh'?isAdmin()||ME.role==='entry'||ME.role==='wh':k==='ack'?ME.role==='wh'||isAdmin():true);
   return `<div class="card pushc"><header><h3>🔔 إشعارات الجوال</h3></header><p class="hint" style="margin:0 16px 10px">${line}</p>
    ${!pushUrl()?(isAdmin()?`<div class="pushset"><label>رابط خدمة الإشعارات<input id="pushU" dir="ltr" placeholder="https://roshan-push.….workers.dev"></label><button type="button" class="btn sm pri" data-pushu>حفظ</button></div>`:'<p class="hint" style="margin:0 16px 12px">المدير ما جهّز خدمة الإشعارات بعد</p>'):''}
-   ${pushUrl()&&(st==='off'||st==='on')?`<div class="pushb">${st==='on'?`<button type="button" class="btn" data-pusht>📨 إشعار تجربة</button><button type="button" class="btn" data-pushx>إيقاف</button>`:`<button type="button" class="btn pri" data-pushon>🔔 فعّل الإشعارات</button>`}</div>`:''}
+   ${isAdmin()&&pushUrl()?`<div class="pushb"><button type="button" class="btn pri" data-pbc>📣 أرسل إشعار للموظفين</button></div>`:''}${pushUrl()&&(st==='off'||st==='on')?`<div class="pushb">${st==='on'?`<button type="button" class="btn" data-pusht>📨 إشعار تجربة</button><button type="button" class="btn" data-pushx>إيقاف</button>`:`<button type="button" class="btn pri" data-pushon>🔔 فعّل الإشعارات</button>`}</div>`:''}
    ${st==='on'&&cats.length?`<div class="pushcats">${cats.map(([k,l])=>`<label><input type="checkbox" data-pushcat="${k}" ${off.includes(k)?'':'checked'}> ${l}</label>`).join('')}</div>`:''}
    ${isAdmin()&&pushUrl()?`<p class="hint" style="margin:0 16px 12px;font-size:11px" dir="ltr">${esc(pushUrl())} <button type="button" class="lnk" data-pushu0>تغيير</button></p>`:''}</div>`}
 {const _m=V.more;if(_m)V.more=()=>_m()+pushCard()}
@@ -6716,6 +6722,24 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   if(t.closest('[data-pgchk]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.dataset.st='';if(Notification.permission==='granted')pushEnable();else pushGate();return}
   if(t.closest('[data-pgout]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.remove();logout()}},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const g=document.getElementById('pushGate');if(g){g.dataset.st='';try{pushGate()}catch(e){}}}});
+
+/* ---- the owner writes a notification and sends it to some or all staff ---- */
+function pushBcast(){if(!isAdmin())return;const subs=Object.values(PUSHS).filter(p=>p&&p.s&&p.u);const has=new Set(subs.map(p=>String(p.u).toLowerCase()));
+  const U=(USERS||[]).filter(u=>u.active!==false&&String(u.username).toLowerCase()!==String(ME.username).toLowerCase());
+  const RL={admin:'مدير',partner:'شريك',entry:'كاشير',wh:'أمين مستودع'};
+  $('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet pbc" role="dialog"><h3>📣 إشعار للموظفين</h3>
+   <textarea id="pbT" rows="3" maxlength="300" placeholder="اكتب الرسالة… مثلاً: بكرة الدوام يبدأ 8 الصبح"></textarea>
+   <div class="pbh"><b>يوصل لـ</b><span><button type="button" class="lnk" data-pball="1">الكل</button> · <button type="button" class="lnk" data-pball="0">ولا أحد</button></span></div>
+   <div class="pbl">${U.map(u=>{const on=has.has(String(u.username).toLowerCase());return `<label class="${on?'':'off'}"><input type="checkbox" value="${esc(u.username)}" ${on?'checked':'disabled'}><span>${esc(u.name||u.username)}<small>${RL[u.role]||''}${on?'':' · ما فعّل الإشعارات'}</small></span></label>`}).join('')||'<p class="hint">ما فيه موظفين</p>'}</div>
+   <div class="pbf"><button type="button" class="btn pri" data-pbsend>إرسال</button><button type="button" class="btn" data-pbx>إلغاء</button></div></div></div>`;
+  $('#ov').onclick=e=>{if(e.target.id==='ov'||e.target.closest('[data-pbx]')){$('#ovl').innerHTML='';return}
+    const a=e.target.closest('[data-pball]');if(a){document.querySelectorAll('.pbl input:not(:disabled)').forEach(i=>i.checked=a.dataset.pball==='1');return}
+    if(e.target.closest('[data-pbsend]')){const t=($('#pbT').value||'').trim();if(!t){toast('اكتب الرسالة أول');return}
+      const to=[...document.querySelectorAll('.pbl input:checked')].map(i=>i.value);if(!to.length){toast('اختر شخص واحد على الأقل');return}
+      const lines=t.split('\n');pushTo(to,'msg','📣 '+lines[0].slice(0,100),lines.slice(1).join('\n')+(lines.length>1?'\n':'')+'— '+(ME.name||ME.username),'./#home');clearTimeout(pushTo.t);
+      audit('إشعار','للموظفين',t.slice(0,80)+' → '+to.length);
+      pushFlush().then(r=>{const ok=(r&&r.res||[]).filter(x=>x.ok).length;$('#ovl').innerHTML='';toast(ok?`انرسل لـ ${ok} ${ok===1?'جوال':'جوالات'} ✓`:'ما انرسل: '+(r&&r.err||'تأكد من الخدمة'),5000)})}}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pbc]')){e.preventDefault();pushBcast()}},true);
 
 }
 </script>
