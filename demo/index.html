@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.206"><meta name="roshan-built" content="2026-12-13 17:59"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.207"><meta name="roshan-built" content="2026-12-14 00:22"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -246,6 +246,11 @@ html:has(#intro:not(.out)),html:has(#intro:not(.out)) body{background:var(--pd,#
 /* launch screen: glow in the middle fading to one flat brand colour at the edges, same as the strip iOS leaves at the bottom */
 #intro,#splash{background:radial-gradient(120% 70% at 50% 42%,var(--p,#6a2ad8) 0%,var(--pd,#48089a) 68%,var(--pd,#48089a) 100%)!important}
 html:has(#intro.out),html:not(:has(#intro)){background:var(--soft2,var(--bg))!important}
+.pushc .pushb{display:flex;gap:8px;padding:0 16px 12px;flex-wrap:wrap}.pushc .pushb .btn{flex:1}
+.pushc .pushcats{display:flex;flex-direction:column;gap:8px;padding:4px 16px 14px;font-size:14px}.pushc .pushcats label{display:flex;gap:8px;align-items:center}
+.pushc .pushset{display:flex;gap:8px;align-items:flex-end;padding:0 16px 12px}.pushc .pushset label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.pushc .pushset input{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
+.pushc .lnk{border:0;background:none;color:var(--p);font:inherit;text-decoration:underline;padding:0}
 
 
 /* ---- daily slip ---- */
@@ -1443,7 +1448,7 @@ function applySnapshot(snap){
   snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};lastSent[id]=JSON.stringify(v);LVL[id]=v.lvl;
     if(id==='users')USERS=Array.isArray(v.list)?clone(v.list):[];
     else if(id==='auth')AUTH=Object.assign({},v);
-    else if(id.startsWith('sess_')){EDITING[id]=v.edit||null}
+    else if(id.startsWith('sess_')){EDITING[id]=v.edit||null;try{PUSHS[id]=v.ps&&v.pu?{u:v.pu,s:v.ps,f:v.pf||[]}:null}catch(e){}}
     else if(id==='archive'){ARCH=v.months?clone(v):{months:{}}}
     else if(id==='meta'){if(!dirty.has('meta')){if(v.shop)A.shop=v.shop;{const sh=(A.biz||{}).shares;A.biz=v.biz||A.biz||{};if(sh&&!A.biz.shares)A.biz={...A.biz,shares:sh}}if(Array.isArray(v.cardFees))A.cardFees=v.cardFees;if(v.lists)A.lists=Object.assign(clone(DEF_LISTS),v.lists);if(Array.isArray(v.fundPolicy))A.fundPolicy=v.fundPolicy;A.updated=v.updated||'';A.listVer=v.listVer||0}if(!v.v&&v.month)legacyYm=v.month}
     else if(id==='pdOpen'){PDOPEN=v.b&&typeof v.b==='object'?clone(v.b):{}}
@@ -5607,14 +5612,14 @@ async function actEnd(){if(!ACT||!ACT.s.length)return;clearInterval(ACT_T);const
 document.addEventListener('visibilitychange',()=>{if(document.hidden)actSeen();else if(ACT)actSeen()});addEventListener('pagehide',()=>actSeen());
 async function actAll(){if(!FB_ON||!isAdmin())return null;try{const q=await DB.collection('act').get();const o={};q.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return {__err:(e&&e.code)||'error'}}}
 function sessStart(){if(!FB_ON||!AUTHN||!AUTHN.currentUser)return;actStart();const uid=AUTHN.currentUser.uid,ref=DB.doc('kv/sess_'+uid);SESS_ID=Math.random().toString(36).slice(2);
-  ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p'}).catch(()=>{});
+  ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p',...(typeof pushMine==='function'?pushMine():{})}).catch(()=>{});
   if(sessUnsub)sessUnsub();sessUnsub=ref.onSnapshot(d=>{const v=d.data()||{};if(v.sid&&v.sid!==SESS_ID)sessWarn(v,ref)},()=>{})}
 function sessStop(){if(sessUnsub){sessUnsub();sessUnsub=null}SESS_ID=null;const w=$('#sessW');if(w)w.remove()}
 function sessWarn(v,ref){if($('#sessW'))return;const t=v.at?new Date(v.at):null;const w=document.createElement('div');w.id='sessW';w.className='sessw';w.setAttribute('role','alertdialog');
   w.innerHTML=`<div class="sessc"><div class="sessi">📱</div><h3>حسابك مفتوح على جهاز ثاني</h3><p>انفتح حسابك <b>${esc(ME&&ME.username||'')}</b> على <b>${esc(v.dev||'جهاز آخر')}</b>${t?' الساعة '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):''}.<br>الحساب يشتغل على جهاز واحد بس — سجّل الخروج هنا، أو كمّل هنا ويطلع الجهاز الثاني.</p>
    <p class="sessn">إذا ما كنت أنت، غيّر كلمة المرور فوراً.</p><button type="button" class="btn pri" id="sessOut">تسجيل الخروج من هذا الجهاز</button><button type="button" class="btn" id="sessHere">أكمل هنا وأطلّع الجهاز الثاني</button></div>`;
   document.body.appendChild(w);$('#sessOut').onclick=()=>{sessStop();logout()};
-  $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p'}).catch(()=>{});w.remove()}}
+  $('#sessHere').onclick=()=>{SESS_ID=Math.random().toString(36).slice(2);ref.set({sid:SESS_ID,at:new Date().toISOString(),dev:devName(),lvl:'p',...(typeof pushMine==='function'?pushMine():{})}).catch(()=>{});w.remove()}}
 
 /* ===== Quick sign-in (like banking apps): a 5-digit code or Face ID, on this device only =====
    The password is kept on the device encrypted: with a key made from the code (PBKDF2 → AES-GCM),
@@ -6612,6 +6617,81 @@ function uxColors(){if(!uxOn())return;const v=document.getElementById('view');if
     const d=document.createElement('div');d.className='uxleg';d.innerHTML='<span><i style="background:var(--cin)"></i>داخل</span><span><i style="background:var(--cout)"></i>خارج / متأخر</span><span><i style="background:var(--cbal)"></i>رصيد</span><span><i style="background:var(--cpend)"></i>ينتظر موافقة</span><button type="button" aria-label="إخفاء">✕</button>';
     d.querySelector('button').onclick=()=>{try{localStorage.setItem('roshan-uxleg','1')}catch(e){}d.remove()};v.insertBefore(d,v.firstChild)}}
 {const _r2=render;render=function(){const o=_r2.apply(this,arguments);try{uxColors()}catch(e){}return o}}
+
+/* ---- mobile notifications (Web Push) ----
+   Each phone that turns them on stores its subscription in its own session doc (kv/sess_<uid>: pu = username, ps = subscription,
+   pf = categories turned off). When this device saves something another person must act on, it posts the message to the
+   owner's small Cloudflare Worker (biz.pushUrl), which signs, encrypts and hands it to Apple / Google. Works from the home-screen app. */
+const PUSH_PUB='BG9k3r8xE78uH0Gn4RNvRKctH_S9EVm9DjPMV9CLRYxvkmvmqmp1KAOVA3M3PCx_Sf2lvxijwl3MHX-aByOVZUM',PUSH_TOK='xcTkm5ocMWXxvr97B6TYFOuc';
+let PUSHS={};
+const PUSH_CATS=[['daily','🧾 اليوميات الجديدة والمرجعة'],['wh','📦 طلبات وإرجاع عهدة المستودع'],['ack','📥 مبالغ وصلتك تنتظر تأكيدك']];
+const pushLs=()=>{try{return JSON.parse(localStorage.getItem('roshan-push')||'null')}catch(e){return null}};
+const pushOff=()=>{try{return JSON.parse(localStorage.getItem('roshan-push-off')||'[]')}catch(e){return []}};
+function pushMine(){const s=pushLs();return s&&ME?{pu:ME.username,ps:s,pf:pushOff()}:{}}
+const pushUrl=()=>String((A.biz||{}).pushUrl||'').trim();
+const pushB64=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
+const pushStandalone=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+const pushIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+function pushState(){if(!FB_ON)return 'local';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return pushIOS()&&!pushStandalone()?'home':'nosup';
+  if(pushIOS()&&!pushStandalone())return 'home';if(Notification.permission==='denied')return 'denied';return pushLs()&&Notification.permission==='granted'?'on':'off'}
+async function pushSaveSess(extra){if(!DB||!AUTHN||!AUTHN.currentUser)return;await DB.doc('kv/sess_'+AUTHN.currentUser.uid).set({lvl:'p',...extra},{merge:true})}
+async function pushEnable(){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('ما سمحت بالإشعارات — فعّلها من إعدادات الجوال',5000);render();return}
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(PUSH_PUB)});
+  const j=s.toJSON();localStorage.setItem('roshan-push',JSON.stringify({endpoint:j.endpoint,keys:j.keys}));await pushSaveSess(pushMine());toast('تفعّلت الإشعارات على هذا الجوال ✓');render()}
+  catch(e){toast('ما قدرت أفعّل الإشعارات: '+(e&&e.message||e),6000)}}
+async function pushDisable(){try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  localStorage.removeItem('roshan-push');try{await pushSaveSess({ps:null})}catch(e){}toast('توقفت الإشعارات على هذا الجوال');render()}
+/* send: users = usernames to notify; the sender never notifies himself unless self=true */
+let PQ=[];
+function pushTo(users,cat,title,body,url,self){const U=new Set((users||[]).filter(Boolean).map(x=>String(x).toLowerCase()));if(!self&&ME)U.delete(String(ME.username).toLowerCase());if(!U.size)return;
+  const seen=new Set();Object.values(PUSHS).forEach(p=>{if(!p||!p.s||!p.s.endpoint||!U.has(String(p.u||'').toLowerCase())||(p.f||[]).includes(cat)||seen.has(p.s.endpoint))return;seen.add(p.s.endpoint);
+    PQ.push({sub:p.s,title,body,url:url||'./',tag:cat})});
+  if(self&&ME&&U.has(String(ME.username).toLowerCase())){const m=pushLs();if(m&&!seen.has(m.endpoint))PQ.push({sub:m,title,body,url:url||'./',tag:cat})}
+  clearTimeout(pushTo.t);pushTo.t=setTimeout(pushFlush,300)}
+async function pushFlush(){const u=pushUrl();const msgs=PQ.splice(0,40);if(!u||!msgs.length)return null;
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,msgs})});return r.ok?await r.json():{err:r.status}}catch(e){return {err:String(e&&e.message||e)}}}
+const usersBy=role=>(USERS||[]).filter(u=>u.role===role&&u.active!==false).map(u=>u.username);
+
+/* what changed since the last sync, saved by this device → who needs to hear about it */
+let PSEEN=null;
+const psig=r=>[r.st||'',r.returnedAt||''].join('|');
+function pushBase(){if(!loaded)return;const m=new Map();['days','spend','shifts'].forEach(k=>(A[k]||[]).forEach(r=>r&&r.id&&m.set(k+':'+r.id,psig(r))));PSEEN=m}
+function pushDiff(){if(!PSEEN||!ME||!pushUrl())return;const nm=ME.name||ME.username,adm=usersBy('admin'),wh=usersBy('wh');
+  const isNew=(k,r)=>!PSEEN.has(k+':'+r.id),chg=(k,r)=>PSEEN.has(k+':'+r.id)&&PSEEN.get(k+':'+r.id)!==psig(r);
+  (A.days||[]).forEach(r=>{if(isNew('days',r))pushTo(adm,'daily',`🧾 يومية فرع ${r.branch}`,`${dayLbl(r.date)} — سجّلها ${ME.name||ME.username}`,'./#daily');
+    else if(chg('days',r)&&r.returnedAt)pushTo([r.by],'daily','↩️ يومية مرجعة لك للتعديل',`فرع ${r.branch} · ${dayLbl(r.date)}${r.returnNote?' — '+r.returnNote:''}`,'./#daily')});
+  (A.spend||[]).forEach(r=>{if(r.pot!=='wh')return;
+    if(isNew('spend',r)){if(r.dir==='req'&&r.kind==='ret')pushTo(adm,'wh','↩️ إرجاع عهدة المستودع',`${ME.name||ME.username} رجّع ${fm(r.amt)} ر.س — أكّد الاستلام`,'./#spend');
+      else if(r.dir==='req')pushTo(adm,'wh','💵 طلب تعبئة عهدة المستودع',`${ME.name||ME.username} يطلب ${fm(r.amt)} ر.س${r.note?' — '+r.note:''}`,'./#spend');
+      else if(r.dir==='in'&&r.whNeed)pushTo(wh,'ack','📥 وصلك مبلغ للعهدة',`${fm(r.amt)} ر.س — افتح واضغط «استلمت»`,'./#home')}
+    else if(chg('spend',r)&&r.dir==='req'&&r.st==='no')pushTo([r.by],'wh','❌ انرفض طلبك',`${r.kind==='ret'?'إرجاع':'طلب تعبئة'} ${fm(r.amt)} ر.س`,'./#home')});
+  (A.shifts||[]).forEach(r=>{if(r.t==='whx'&&isNew('shifts',r))pushTo(wh,'ack','📥 الكاشير سلّمك مبلغ',`${r.byN||nm} · فرع ${r.branch} · ${fm(r.amt)} ر.س — اضغط «استلمت»`,'./#home')})}
+{const _c=commit;commit=function(){try{pushDiff()}catch(e){}pushBase();return _c.apply(this,arguments)}}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);try{if(!PQ.length)pushBase()}catch(e){}return o}}
+
+/* the card on «المزيد» */
+function pushCard(){if(!ME)return '';const st=pushState();if(st==='local')return '';const off=pushOff();
+  const line={home:'افتح البرنامج من الأيقونة اللي على الشاشة الرئيسية — الإشعارات ما تشتغل من سفاري',nosup:'هذا الجهاز أو المتصفح ما يدعم الإشعارات',denied:'الإشعارات مقفلة لهذا البرنامج — افتح إعدادات الجوال ← الإشعارات ← ROSHAN وشغّلها',
+    on:'مفعّلة على هذا الجوال ✓',off:'يوصلك تنبيه على شاشة الجوال حتى لو البرنامج مقفل'}[st];
+  const cats=PUSH_CATS.filter(([k])=>k==='daily'||k==='wh'?isAdmin()||ME.role==='entry'||ME.role==='wh':k==='ack'?ME.role==='wh'||isAdmin():true);
+  return `<div class="card pushc"><header><h3>🔔 إشعارات الجوال</h3></header><p class="hint" style="margin:0 16px 10px">${line}</p>
+   ${!pushUrl()?(isAdmin()?`<div class="pushset"><label>رابط خدمة الإشعارات<input id="pushU" dir="ltr" placeholder="https://roshan-push.….workers.dev"></label><button type="button" class="btn sm pri" data-pushu>حفظ</button></div>`:'<p class="hint" style="margin:0 16px 12px">المدير ما جهّز خدمة الإشعارات بعد</p>'):''}
+   ${pushUrl()&&(st==='off'||st==='on')?`<div class="pushb">${st==='on'?`<button type="button" class="btn" data-pusht>📨 إشعار تجربة</button><button type="button" class="btn" data-pushx>إيقاف</button>`:`<button type="button" class="btn pri" data-pushon>🔔 فعّل الإشعارات</button>`}</div>`:''}
+   ${st==='on'&&cats.length?`<div class="pushcats">${cats.map(([k,l])=>`<label><input type="checkbox" data-pushcat="${k}" ${off.includes(k)?'':'checked'}> ${l}</label>`).join('')}</div>`:''}
+   ${isAdmin()&&pushUrl()?`<p class="hint" style="margin:0 16px 12px;font-size:11px" dir="ltr">${esc(pushUrl())} <button type="button" class="lnk" data-pushu0>تغيير</button></p>`:''}</div>`}
+{const _m=V.more;if(_m)V.more=()=>_m()+pushCard()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-pushon]')){e.preventDefault();pushEnable();return}
+  if(t.closest('[data-pushx]')){e.preventDefault();pushDisable();return}
+  if(t.closest('[data-pusht]')){e.preventDefault();pushTo([ME.username],'test','🔔 روشان','الإشعارات شغالة على هذا الجوال ✓','./#home',true);clearTimeout(pushTo.t);
+    pushFlush().then(r=>{const x=r&&r.res&&r.res[0];toast(x&&x.ok?'انرسل — المفروض يوصلك خلال ثواني':'ما وصل: '+(r&&r.err||x&&x.status||'خطأ'),5000)});return}
+  if(t.closest('[data-pushu0]')){e.preventDefault();A.biz.pushUrl='';commit('','meta');return}
+  if(t.closest('[data-pushu]')){e.preventDefault();const v=($('#pushU').value||'').trim();if(!/^https:\/\/[^\s]+$/.test(v)){toast('الصق الرابط كامل يبدأ بـ https://');return}
+    fetch(v).then(r=>r.json()).then(j=>{if(!j||j.app!=='roshan-push')throw 0;if(j.pub!==PUSH_PUB){toast('هذي الخدمة بمفتاح مختلف — الصق كود الخدمة اللي أرسلته لك كما هو',6000);return}
+      A.biz=A.biz||{};A.biz.pushUrl=v.replace(/\/+$/,'');commit('انحفظ رابط الخدمة ✓ — الحين فعّل الإشعارات','meta')}).catch(()=>toast('الرابط ما يرد — تأكد إنك نشرت الخدمة ونسخت الرابط صح',6000));return}},true);
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-pushcat]');if(!c)return;let off=pushOff().filter(x=>x!==c.dataset.pushcat);if(!c.checked)off.push(c.dataset.pushcat);
+  localStorage.setItem('roshan-push-off',JSON.stringify(off));pushSaveSess({pf:off}).catch(()=>{})});
 
 }
 </script>
