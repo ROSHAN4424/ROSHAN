@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.216"><meta name="roshan-built" content="2026-12-14 17:51"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_PAYCAL=1</script><meta name="roshan-ver" content="1.0.217"><meta name="roshan-built" content="2026-12-14 18:54"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -267,6 +267,23 @@ body.pgate{overflow:hidden}
 .occc .occl{display:flex;flex-direction:column;padding:0 16px 8px}.occc .occr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.occc .occr:first-child{border-top:0}
 .occc .oci{font-size:22px}.occc .occr>span:nth-child(2){flex:1}.occc small{display:block;color:var(--mute);font-size:12px}
 .occc em{font-style:normal;font-weight:700;color:var(--p);background:var(--soft);padding:4px 10px;border-radius:99px;font-size:13px}.occc .occr.soon em{background:#fff1dc;color:#b26b00}
+/* payment calendar */
+.pcsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.pcsum>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}.pcsum small{display:block;color:var(--mute);font-size:12px}.pcsum b{font-size:17px}
+.pcwarn{border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.7;background:var(--soft)}.pcwarn.late{background:#fde5e1;color:#a1271b}.pcwarn.ok{background:#e3f4ea;color:#1b6b3f}.pcwarn.in{background:#e3f4ea;color:#1b6b3f}
+.pccal{padding:10px}.pcw,.pcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.pcw span{text-align:center;font-size:11px;color:var(--mute);padding:4px 0}
+.pcg .pcd{aspect-ratio:1/1.15;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0;font:inherit;color:inherit;gap:2px;min-width:0}
+.pcg .pcd b{font-size:13px}.pcg .pcd i{display:flex;gap:2px}.pcg .pcd small{font-size:9.5px;color:var(--mute);white-space:nowrap}
+.pcg .pcd.sel{border:2px solid var(--p);background:var(--soft)}.pcg .pcd.td b{color:var(--p);text-decoration:underline}
+.pcg .pcd.late{background:#fff1ef}.pcg .pcd.soon{background:#fff6e6}
+.pccal em,.pclg em{display:inline-block;width:7px;height:7px;border-radius:50%}
+em.late{background:#d93a3a}em.soon{background:#e08a00}em.up{background:var(--p)}em.ok{background:#14935f}em.in{background:#2a9d8f}em.wait{background:#e08a00}
+.pclg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--mute)}.pclg em{margin-inline-end:4px}
+.pcl{display:flex;flex-direction:column;padding:0 14px 8px}.pcr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pcr:first-child{border-top:0}
+.pcr .pci{font-size:20px}.pcr .pcn{flex:1;min-width:0}.pcr .pcn b{display:block;font-size:14px}.pcr .pcn small{color:var(--mute);font-size:12px}
+.pcr .pca{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.pcr .pca b{font-size:15px}.pcr.late .pca b{color:#d93a3a}.pcr.ok .pca b{color:#14935f;text-decoration:line-through;opacity:.7}.pcr.in .pca b{color:#14935f}
+em.pct{font-style:normal;font-weight:700;width:auto;height:auto;background:none!important;border-radius:0}em.pct.late{color:#d93a3a}em.pct.soon{color:#b26b00}em.pct.up{color:var(--p)}em.pct.ok,em.pct.in{color:#14935f}em.pct.wait{color:#b26b00}
+.pcset .pcs{display:flex;align-items:center;gap:8px;padding:0 16px 8px}.pcset input{width:70px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:center;background:var(--card);color:var(--ink)}
+a.pchome{display:block;color:inherit;text-decoration:none}
 
 
 /* ---- daily slip ---- */
@@ -6773,6 +6790,7 @@ function occEvents(){if(typeof depAll!=='function'||!fOn('deps'))return [];const
 function occDue(){const out=[];
   occSeasons().forEach(s=>{if(OCC_AHEAD.includes(s.days))out.push({id:`S:${s.k}:${s.date}:${s.days}`,cat:'occ',title:`${s.ic} ${s.n} ${occWhen(s.days)}`,body:`${dayLbl(s.date)} — ${s.tip}`,to:'adm'})});
   occEvents().forEach(x=>{if(EV_AHEAD.includes(x.days))out.push({id:`E:${x.id}:${x.ed}:${x.days}`,cat:'ev',title:`🎉 مناسبة #${x.no||''} ${occWhen(x.days)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`,to:'br',branch:x.branch})});
+  if(typeof pcReminders==='function')pcReminders().filter(m=>m.k===0).forEach(m=>out.push(m));
   return out}
 const occLs=()=>{try{return JSON.parse(localStorage.getItem('roshan-occ')||'{}')}catch(e){return {}}};
 async function occLocal(m){try{if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;const reg=await navigator.serviceWorker.ready;
@@ -6780,7 +6798,7 @@ async function occLocal(m){try{if(!('Notification' in window)||Notification.perm
 function occTick(){if(!ME||!loaded)return;occCronCheck();if(OCC_CRON){occUpload();return}const td=todayIso();const L=occLs();if(L._d===td)return;
   const due=occDue(),off=typeof pushOff==='function'?pushOff():[];const mine=myBranches();
   /* this device: remind itself (everyone: seasons; owner, partners and that branch's staff: event orders) */
-  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=m.to==='adm'||isAdmin()||isPartner()||mine.includes(m.branch);if(forMe)occLocal(m);L[m.id]=td});
+  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=m.to==='own'?isAdmin():(m.to==='adm'||isAdmin()||isPartner()||mine.includes(m.branch));if(forMe)occLocal(m);L[m.id]=td});
   /* the owner's device: push to everyone else who should know, once for all owners' devices */
   if(isAdmin()&&typeof pushTo==='function'&&typeof pushUrl==='function'&&pushUrl()){A.biz=A.biz||{};const S=A.biz.occSent||{};let ch=false;
     due.forEach(m=>{if(S[m.id])return;S[m.id]=td;ch=true;const U=(USERS||[]).filter(u=>u.active!==false);
@@ -6797,7 +6815,7 @@ function occCard(){if(!(isAdmin()||isPartner()))return '';const L=occSeasons().s
 if(typeof PUSH_CATS!=='undefined'){PUSH_CATS.push(['occ','🗓️ المواسم الرسمية (رمضان، الأعياد، الوطني، التأسيس)'],['ev','🎉 مواعيد مناسبات العملاء (العرابين)'])}
 
 /* who hears about it: seasons → everyone (staff and partners); event orders → owner, partners and that branch's cashier / keeper */
-function occRecips(m){return (USERS||[]).filter(u=>u.active!==false&&(m.to==='adm'||u.role==='admin'||u.role==='partner'||!u.branch||u.branch==='all'||u.branch===m.branch)).map(u=>u.username)}
+function occRecips(m){if(m.to==='own')return (USERS||[]).filter(u=>u.active!==false&&u.role==='admin').map(u=>u.username);return (USERS||[]).filter(u=>u.active!==false&&(m.to==='adm'||u.role==='admin'||u.role==='partner'||!u.branch||u.branch==='all'||u.branch===m.branch)).map(u=>u.username)}
 /* daily schedule in Cloudflare (Worker with a KV store + cron trigger): reminders go out at 8 am even if nobody opens the app */
 let OCC_CRON=(()=>{try{return localStorage.getItem('roshan-cron')==='1'}catch(e){return false}})();
 function occCronCheck(){const u=typeof pushUrl==='function'?pushUrl():'';if(!u){OCC_CRON=false;return}const td=todayIso();if(occCronCheck.d===td)return;occCronCheck.d=td;
@@ -6806,12 +6824,87 @@ const occAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n
 function occPlan(){const td=todayIso(),items=[];
   occSeasons().forEach(s=>OCC_AHEAD.forEach(off=>{const k=s.days-off;if(k<0||k>120)return;items.push({id:`S:${s.k}:${s.date}:${off}`,on:occAdd(td,k),cat:'occ',to:'adm',title:`${s.ic} ${s.n} ${occWhen(off)}`,body:`${dayLbl(s.date)} — ${s.tip}`})}));
   occEvents().forEach(x=>EV_AHEAD.forEach(off=>{const k=x.days-off;if(k<0||k>120)return;items.push({id:`E:${x.id}:${x.ed}:${off}`,on:occAdd(td,k),cat:'ev',to:'br',branch:x.branch,title:`🎉 مناسبة #${x.no||''} ${occWhen(off)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`})}));
+  if(typeof pcReminders==='function')pcReminders().forEach(m=>items.push(m));
   return items.map(m=>{const U=new Set(occRecips(m).map(x=>String(x).toLowerCase())),seen=new Set(),msgs=[];
     Object.values(typeof PUSHS!=='undefined'?PUSHS:{}).forEach(p=>{if(!p||!p.s||!p.s.endpoint||!U.has(String(p.u||'').toLowerCase())||(p.f||[]).includes(m.cat)||seen.has(p.s.endpoint))return;seen.add(p.s.endpoint);msgs.push({sub:p.s,title:m.title,body:m.body,url:'./#home',tag:m.id})});
     return {id:m.id,on:m.on,msgs}}).filter(it=>it.msgs.length)}
 function occUpload(){if(!isAdmin()||!OCC_CRON)return;const items=occPlan(),js=JSON.stringify(items);let h=5381;for(let i=0;i<js.length;i++)h=((h<<5)+h+js.charCodeAt(i))|0;const key=todayIso()+':'+h;
   try{if(localStorage.getItem('roshan-plan')===key)return}catch(e){}
   fetch(pushUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,plan:{items}})}).then(r=>r.json()).then(j=>{if(j&&j.ok)try{localStorage.setItem('roshan-plan',key)}catch(e){}}).catch(()=>{})}
+
+/* ---- payment calendar: everything that must be paid this month on one calendar (fixed expenses, salaries, supplier invoices),
+   plus customer event balances coming in; due / overdue alerts and phone reminders ---- */
+const pcOn=()=>!!window.ROSHAN_PAYCAL||((A.biz||{}).paycal===true);
+const pcDay=(d,ym)=>{const n=Number(ymEnd(ym).slice(8));return Math.min(Math.max(1,Number(d)||n),n)};
+const pcIso=(ym,d)=>ym+'-'+String(d).padStart(2,'0');
+function pcItems(ym){ym=ym||VM;const N=x=>Number(x)||0,inM=d=>String(d||'').slice(0,7)===ym,L=[],nodate=[];
+  const coDay=N((A.biz||{}).coPayDay)||30;
+  /* fixed expenses */
+  (A.fixedExp||[]).filter(f=>!f.off).forEach(f=>{const amt=N(f.amount);if(!amt)return;
+    const rows=(A.spend||[]).filter(r=>r.pot==='fixed'&&r.dir==='out'&&r.fxId===f.id&&inM(r.date)),paid=rows.filter(r=>!isPend(r)).reduce((a,r)=>a+SPN(r.amt),0),wait=rows.filter(r=>isPend(r)).reduce((a,r)=>a+SPN(r.amt),0);
+    const d=N(f.payDay||f.day);const it={k:'fixed',ic:'🏠',name:f.name,amt,paid,wait,rem:r2s(Math.max(0,amt-paid-wait)),go:'fixed'};
+    if(!d){nodate.push(it);return}it.day=pcDay(d,ym);L.push(it)});
+  /* salaries: one line per pay day */
+  {const by={};(A.staff||[]).filter(s=>s.status!=='left'&&s.status!=='inactive').forEach(s=>{const x=salOf(s);if(!x.due&&!x.paid)return;const d=pcDay(s.payDay||28,ym);
+    const g=by[d]||(by[d]={k:'pay',ic:'👥',name:'',amt:0,paid:0,wait:0,n:0,day:d,go:'pay',who:[]});g.amt+=x.due;g.paid+=x.paid;g.n++;g.who.push(s.name)});
+   Object.values(by).forEach(g=>{g.name=g.n===1?'راتب '+g.who[0]:`رواتب ${g.n} موظفين`;g.amt=r2s(g.amt);g.rem=r2s(Math.max(0,g.amt-g.paid));L.push(g)})}
+  /* supplier invoices: everything still owed is paid on the company pay day (default the 30th) */
+  {let owed=0,n=0;(A.companies||[]).forEach(c=>{try{const d=N(coLedger(c.id).due);if(d>0.009){owed+=d;n++}}catch(e){}});
+   const paidM=(A.spend||[]).filter(r=>r.pot==='co'&&r.dir==='out'&&!isPend(r)&&inM(r.paidOn||r.date)).reduce((a,r)=>a+SPN(r.amt),0);
+   if(owed>0.009||paidM>0.009)L.push({k:'co',ic:'🏭',name:n?`فواتير ${n} ${n===1?'شركة':'شركات'}`:'فواتير الشركات',amt:r2s(owed+paidM),paid:r2s(paidM),wait:0,rem:r2s(owed),day:pcDay(coDay,ym),go:'co'})}
+  /* money coming in: customer event balances */
+  if(typeof occEvents==='function')(typeof depAll==='function'?depAll(A.lists.salesBranches||[]):[]).filter(x=>x.st==='open'&&x.ed&&inM(x.ed)&&x.rem).forEach(x=>L.push({k:'ev',ic:'🎉',name:`مناسبة #${x.no||''} ${x.name||''}`.trim(),amt:x.rem,paid:0,wait:0,rem:x.rem,day:Number(x.ed.slice(8)),inc:1,go:'deposits'}));
+  L.forEach(it=>{it.date=pcIso(ym,it.day);it.done=!it.inc&&it.rem<0.01&&!(it.wait>0.009)});
+  return {L:L.sort((a,b)=>a.day-b.day||(a.inc?1:0)-(b.inc?1:0)),nodate}}
+function pcState(it){const td=todayIso();if(it.inc)return 'in';if(it.done)return 'ok';if(it.wait>0.009&&it.rem<0.01)return 'wait';if(it.date<td)return 'late';
+  const dd=Math.round((new Date(it.date+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);return dd<=3?'soon':'up'}
+const PC_L={late:'متأخر',soon:'قريب',up:'جاي',ok:'مسدد',wait:'ينتظر تحويل',in:'داخل'};
+
+V.paycal=()=>{if(!pcOn())return '<div class="empty">الميزة مقفلة</div>';const ym=VM,{L,nodate}=pcItems(ym),td=todayIso(),n=Number(ymEnd(ym).slice(8));
+  const out=L.filter(x=>!x.inc),req=r2s(out.reduce((a,x)=>a+x.amt,0)),paid=r2s(out.reduce((a,x)=>a+x.paid,0)),left=r2s(out.reduce((a,x)=>a+x.rem,0)),late=r2s(out.filter(x=>pcState(x)==='late').reduce((a,x)=>a+x.rem,0));
+  const inc=r2s(L.filter(x=>x.inc).reduce((a,x)=>a+x.rem,0));
+  let avail=0;['fixed','pay','co'].forEach(k=>{try{avail+=Math.max(0,SPN(spPot(k).rem))}catch(e){}});avail=r2s(avail);
+  const wk=L.filter(x=>!x.inc&&!x.done&&x.date>=td&&(new Date(x.date)-new Date(td))/864e5<=7),wkT=r2s(wk.reduce((a,x)=>a+x.rem,0));
+  const sel=tabState.pcD&&tabState.pcD<=n?tabState.pcD:(ym===td.slice(0,7)?Number(td.slice(8)):1);
+  /* calendar grid, week starts Sunday */
+  const first=new Date(ym+'-01T12:00:00').getDay(),cells=[];for(let i=0;i<first;i++)cells.push('<span class="pce"></span>');
+  for(let d=1;d<=n;d++){const its=L.filter(x=>x.day===d),iso=pcIso(ym,d);const sts=[...new Set(its.map(pcState))];const top=['late','soon','up','wait','ok','in'].find(s=>sts.includes(s));
+    const tot=r2s(its.filter(x=>!x.inc).reduce((a,x)=>a+(x.done?x.amt:x.rem),0));
+    cells.push(`<button type="button" class="pcd ${top||''} ${d===sel?'sel':''} ${iso===td?'td':''}" data-pcd="${d}"><b>${d}</b>${its.length?`<i>${sts.map(s=>`<em class="${s}"></em>`).join('')}</i><small>${tot>=1000?fm(tot/1000,1)+'k':tot?fm(tot,0):''}</small>`:''}</button>`)}
+  const dayIts=L.filter(x=>x.day===sel);
+  const row=x=>{const s=pcState(x);return `<div class="pcr ${s}"><span class="pci">${x.ic}</span><span class="pcn"><b>${esc(x.name)}</b><small>${dayLbl(x.date)} · <em class="pct ${s}">${PC_L[s]}</em>${x.paid>0.009&&!x.done?` · مدفوع ${fm(x.paid)}`:''}${x.wait>0.009&&x.rem>0.009?` · ينتظر تحويل ${fm(x.wait)}`:''}</small></span><span class="pca"><b class="n">${fm(x.done?x.amt:(x.rem||x.wait))}</b>${!x.inc&&!x.done&&x.rem>0.009&&canEd('spend')?`<button type="button" class="btn sm pri" data-pcgo="${x.go}">سدّد</button>`:x.inc?`<a class="btn sm" href="#deposits">عرض</a>`:''}</span></div>`};
+  return `<div class="ph"><div><h2>📅 تقويم المدفوعات</h2><p>${esc(ymName(ym))}</p></div></div>
+   <div class="pcsum"><div><small>المطلوب</small><b class="n">${fm(req)}</b></div><div><small>المدفوع</small><b class="n good">${fm(paid)}</b></div><div><small>الباقي</small><b class="n ${left?'bad':''}">${fm(left)}</b></div></div>
+   ${late?`<div class="pcwarn late">🔴 متأخر ما انسدد: <b>${fm(late)} ر.س</b></div>`:''}
+   ${wkT?`<div class="pcwarn ${avail+0.01<wkT?'late':'ok'}">${avail+0.01<wkT?'⚠️':'✓'} خلال 7 أيام لازم يطلع <b>${fm(wkT)}</b> · المتاح في بطاقات الثابتة والرواتب والشركات <b>${fm(avail)}</b>${avail+0.01<wkT?` — ناقص ${fm(r2s(wkT-avail))}`:''}</div>`:''}
+   ${inc?`<div class="pcwarn in">🎉 داخل هالشهر من باقي مناسبات العملاء: <b>${fm(inc)} ر.س</b></div>`:''}
+   <div class="card pccal"><div class="pcw">${['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>`<span>${x}</span>`).join('')}</div><div class="pcg">${cells.join('')}</div>
+    <div class="pclg">${['late','soon','up','ok','in'].map(s=>`<span><em class="${s}"></em>${PC_L[s]}</span>`).join('')}</div></div>
+   <div class="card"><header><h3>${dayLbl(pcIso(ym,sel))}</h3></header><div class="pcl">${dayIts.map(row).join('')||'<div class="empty">ما فيه مدفوعات هاليوم</div>'}</div></div>
+   <div class="card"><header><h3>كل مدفوعات الشهر</h3><small>${out.filter(x=>!x.done).length} باقية</small></header><div class="pcl">${L.map(row).join('')||'<div class="empty">ما فيه التزامات</div>'}</div></div>
+   ${nodate.length?`<div class="card"><header><h3>بدون موعد</h3></header><p class="hint" style="margin:0 16px 8px">حدد «يوم السداد في الشهر» لهالبنود من المصروفات الثابتة ← إدارة القائمة</p><div class="pcl">${nodate.map(x=>`<div class="pcr up"><span class="pci">${x.ic}</span><span class="pcn"><b>${esc(x.name)}</b></span><span class="pca"><b class="n">${fm(x.rem)}</b></span></div>`).join('')}</div></div>`:''}
+   ${isAdmin()?`<div class="card pcset"><header><h3>⚙️ يوم سداد فواتير الشركات</h3></header><div class="pcs"><span>كل شهر يوم</span><input id="pcCo" type="number" min="1" max="31" inputmode="numeric" value="${Number((A.biz||{}).coPayDay)||30}"><button type="button" class="btn sm pri" data-pcco>حفظ</button></div><p class="hint" style="margin:0 16px 12px">إذا الشهر أقصر (مثل فبراير) ينحسب آخر يوم فيه</p></div>`:''}`};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const d=t.closest('[data-pcd]');if(d){e.preventDefault();tabState.pcD=Number(d.dataset.pcd);render();return}
+  const g=t.closest('[data-pcgo]');if(g){e.preventDefault();const k=g.dataset.pcgo;tabState.sp=k;location.hash='#spend';return}
+  if(t.closest('[data-pcco]')){e.preventDefault();const v=Math.round(Number($('#pcCo').value));if(!(v>=1&&v<=31)){toast('اكتب رقم من 1 إلى 31');return}A.biz=A.biz||{};A.biz.coPayDay=v;commit('انحفظ ✓ — فواتير الشركات يوم '+v,'meta')}},true);
+
+/* where to find it: reports hub tile + a small card on the owner's home */
+{const _rh=V.rhub;if(_rh)V.rhub=()=>{const h=_rh();if(!pcOn()||!(isAdmin()||can('spend')))return h;return h.replace('<div class="rhub">','<div class="rhub"><a href="#paycal" class="rht"><span>📅</span><b>تقويم المدفوعات</b><small>الرواتب والثابتة والشركات بتواريخها</small></a>')}}
+function pcHomeCard(){if(!pcOn()||!(isAdmin()||can('spend')))return '';const {L}=pcItems(VM),td=todayIso();const up=L.filter(x=>!x.inc&&!x.done).filter(x=>pcState(x)==='late'||pcState(x)==='soon').slice(0,4);
+  const left=r2s(L.filter(x=>!x.inc).reduce((a,x)=>a+x.rem,0));if(!L.length)return '';
+  return `<a class="card pchome" href="#paycal"><header><h3>📅 تقويم المدفوعات</h3><small>باقي ${fm(left)} ر.س</small></header>${up.length?`<div class="pcl">${up.map(x=>{const s=pcState(x);return `<div class="pcr ${s}"><span class="pci">${x.ic}</span><span class="pcn"><b>${esc(x.name)}</b><small>${dayLbl(x.date)} · <em class="pct ${s}">${PC_L[s]}</em></small></span><span class="pca"><b class="n">${fm(x.rem)}</b></span></div>`}).join('')}</div>`:'<p class="hint" style="margin:0 16px 12px">ما فيه مدفوعات متأخرة أو خلال 3 أيام ✓</p>'}</a>`}
+{const _vs=V.summary;if(_vs)V.summary=()=>{const h=_vs();return typeof simpRole==='function'&&simpRole()?h:h+pcHomeCard()}}
+
+/* home alerts + phone reminders (3 days before, on the day, 2 days late) — to the owner */
+{const _al=alertsList;alertsList=function(){const out=_al.apply(this,arguments);try{if(pcOn()&&(isAdmin()||can('spend'))){const {L}=pcItems(thisMonth());
+  const late=L.filter(x=>pcState(x)==='late'),soon=L.filter(x=>pcState(x)==='soon');
+  if(late.length)out.push({bad:true,t:`🔴 مدفوعات متأخرة — ${late.length}`,s:late.slice(0,3).map(x=>x.name+' '+fm(x.rem)).join(' · ')+' — افتح تقويم المدفوعات',h:'paycal'});
+  if(soon.length)out.push({bad:false,t:`📅 مدفوعات خلال 3 أيام — ${soon.length}`,s:soon.slice(0,3).map(x=>x.name+' '+fm(x.rem)+' ('+occWhen(Math.round((new Date(x.date+'T12:00:00')-new Date(todayIso()+'T12:00:00'))/864e5))+')').join(' · '),h:'paycal'})}}catch(e){}return out}}
+function pcReminders(){if(!pcOn())return [];const td=todayIso(),out=[];[thisMonth(),shiftYm(thisMonth(),1)].forEach(ym=>{const vm=VM;let L=[];try{VM=ym;L=pcItems(ym).L}catch(e){}finally{VM=vm}
+  L.filter(x=>!x.inc&&!x.done).forEach(x=>{[[-3,`بعد 3 أيام`],[0,'اليوم'],[2,'متأخر يومين']].forEach(([off,w])=>{const on=occAdd(x.date,off);const k=Math.round((new Date(on+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);if(k<0||k>45)return;
+    out.push({id:`P:${x.k}:${x.name}:${x.date}:${off}`,on,k,cat:'pay',to:'own',title:`${off>0?'🔴':x.ic} ${x.name} ${w}`,body:`${fm(x.rem)} ر.س · ${dayLbl(x.date)}`})})})});return out}
+if(typeof PUSH_CATS!=='undefined')PUSH_CATS.push(['pay','📅 مواعيد المدفوعات (رواتب، ثابتة، شركات)']);
 
 }
 </script>
