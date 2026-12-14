@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.216"><meta name="roshan-built" content="2026-12-14 17:51"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.221"><meta name="roshan-built" content="2026-12-14 20:01"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -267,6 +267,36 @@ body.pgate{overflow:hidden}
 .occc .occl{display:flex;flex-direction:column;padding:0 16px 8px}.occc .occr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.occc .occr:first-child{border-top:0}
 .occc .oci{font-size:22px}.occc .occr>span:nth-child(2){flex:1}.occc small{display:block;color:var(--mute);font-size:12px}
 .occc em{font-style:normal;font-weight:700;color:var(--p);background:var(--soft);padding:4px 10px;border-radius:99px;font-size:13px}.occc .occr.soon em{background:#fff1dc;color:#b26b00}
+/* payment calendar */
+.pcsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.pcsum>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}.pcsum small{display:block;color:var(--mute);font-size:12px}.pcsum b{font-size:17px}
+.pcwarn{border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.7;background:var(--soft)}.pcwarn.late{background:#fde5e1;color:#a1271b}.pcwarn.ok{background:#e3f4ea;color:#1b6b3f}.pcwarn.in{background:#e3f4ea;color:#1b6b3f}
+.pccal{padding:10px}.pcw,.pcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.pcw span{text-align:center;font-size:11px;color:var(--mute);padding:4px 0}
+.pcg .pcd{aspect-ratio:1/1.15;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0;font:inherit;color:inherit;gap:2px;min-width:0}
+.pcg .pcd b{font-size:13px}.pcg .pcd i{display:flex;gap:2px}.pcg .pcd small{font-size:9.5px;color:var(--mute);white-space:nowrap}
+.pcg .pcd.sel{border:2px solid var(--p);background:var(--soft)}.pcg .pcd.td b{color:var(--p);text-decoration:underline}
+.pcg .pcd.late{background:#fff1ef}.pcg .pcd.soon{background:#fff6e6}
+.pccal em,.pclg em{display:inline-block;width:7px;height:7px;border-radius:50%}
+em.late{background:#d93a3a}em.soon{background:#e08a00}em.up{background:var(--p)}em.ok{background:#14935f}em.in{background:#2a9d8f}em.wait{background:#e08a00}
+.pclg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--mute)}.pclg em{margin-inline-end:4px}
+.pcl{display:flex;flex-direction:column;padding:0 14px 8px}.pcr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pcr:first-child{border-top:0}
+.pcr .pci{font-size:20px}.pcr .pcn{flex:1;min-width:0}.pcr .pcn b{display:block;font-size:14px}.pcr .pcn small{color:var(--mute);font-size:12px}
+.pcr .pca{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.pcr .pca b{font-size:15px}.pcr.late .pca b{color:#d93a3a}.pcr.ok .pca b{color:#14935f;text-decoration:line-through;opacity:.7}.pcr.in .pca b{color:#14935f}
+em.pct{font-style:normal;font-weight:700;width:auto;height:auto;background:none!important;border-radius:0}em.pct.late{color:#d93a3a}em.pct.soon{color:#b26b00}em.pct.up{color:var(--p)}em.pct.ok,em.pct.in{color:#14935f}em.pct.wait{color:#b26b00}
+.pcset .pcs{display:flex;align-items:center;gap:8px;padding:0 16px 8px}.pcset input{width:70px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:center;background:var(--card);color:var(--ink)}
+a.pchome{display:block;color:inherit;text-decoration:none}
+/* motion */
+@keyframes fxUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.fx #view>.fxin{animation:fxUp .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--fxd,0ms)}
+body.fx .btn,body.fx button,body.fx .tb1,body.fx a.card,body.fx .smbig,body.fx .smtile,body.fx .rht,body.fx .hndc{transition:transform .12s ease,filter .12s ease}
+body.fx .btn:active,body.fx button:active,body.fx .tb1:active,body.fx a.card:active,body.fx .smbig:active,body.fx .smtile:active,body.fx .rht:active,body.fx .hndc:active{transform:scale(.95);filter:brightness(.96)}
+#fxOk{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;pointer-events:none;animation:fxFade .2s ease both}
+#fxOk svg{width:96px;height:96px;background:rgba(255,255,255,.96);border-radius:50%;padding:14px;box-shadow:0 12px 40px rgba(20,147,95,.35);animation:fxPop .35s cubic-bezier(.2,1.4,.4,1) both}
+#fxOk circle{fill:none;stroke:#14935f;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:fxDraw .45s ease-out .05s forwards}
+#fxOk path{fill:none;stroke:#14935f;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:fxDraw .3s ease-out .35s forwards}
+#fxOk.out{animation:fxFadeOut .3s ease forwards}
+@keyframes fxDraw{to{stroke-dashoffset:0}}@keyframes fxPop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}@keyframes fxFade{from{opacity:0}}@keyframes fxFadeOut{to{opacity:0;transform:scale(1.08)}}
+@media (prefers-reduced-motion: reduce){body.fx #view>.fxin,#fxOk,#fxOk *{animation:none!important}}
+@media (prefers-reduced-motion: reduce){}
 
 
 /* ---- daily slip ---- */
@@ -3137,6 +3167,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
  ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
  ['pushforce','🔔','إشعارات إجبارية للموظفين','الكاشير وأمين المستودع ما يقدرون يستخدمون البرنامج إلا بعد ما يسمحون بالإشعارات'],
+ ['fx','🎬','الحركات','الأرقام تعدّ، البطاقات تطلع بالتتابع، ضغطة الأزرار، علامة ✓ عند الحفظ، والأشرطة تتعبى'],
  ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
  ['whx','💾','حفظ سحب المستودع من اليومية','زر 💾 جنب سطر المستودع يحفظ السحب الحين قبل اليومية'],
@@ -6773,6 +6804,7 @@ function occEvents(){if(typeof depAll!=='function'||!fOn('deps'))return [];const
 function occDue(){const out=[];
   occSeasons().forEach(s=>{if(OCC_AHEAD.includes(s.days))out.push({id:`S:${s.k}:${s.date}:${s.days}`,cat:'occ',title:`${s.ic} ${s.n} ${occWhen(s.days)}`,body:`${dayLbl(s.date)} — ${s.tip}`,to:'adm'})});
   occEvents().forEach(x=>{if(EV_AHEAD.includes(x.days))out.push({id:`E:${x.id}:${x.ed}:${x.days}`,cat:'ev',title:`🎉 مناسبة #${x.no||''} ${occWhen(x.days)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`,to:'br',branch:x.branch})});
+  if(typeof pcReminders==='function')pcReminders().filter(m=>m.k===0).forEach(m=>out.push(m));
   return out}
 const occLs=()=>{try{return JSON.parse(localStorage.getItem('roshan-occ')||'{}')}catch(e){return {}}};
 async function occLocal(m){try{if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;const reg=await navigator.serviceWorker.ready;
@@ -6780,7 +6812,7 @@ async function occLocal(m){try{if(!('Notification' in window)||Notification.perm
 function occTick(){if(!ME||!loaded)return;occCronCheck();if(OCC_CRON){occUpload();return}const td=todayIso();const L=occLs();if(L._d===td)return;
   const due=occDue(),off=typeof pushOff==='function'?pushOff():[];const mine=myBranches();
   /* this device: remind itself (everyone: seasons; owner, partners and that branch's staff: event orders) */
-  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=m.to==='adm'||isAdmin()||isPartner()||mine.includes(m.branch);if(forMe)occLocal(m);L[m.id]=td});
+  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=m.to==='own'?isAdmin():(m.to==='adm'||isAdmin()||isPartner()||mine.includes(m.branch));if(forMe)occLocal(m);L[m.id]=td});
   /* the owner's device: push to everyone else who should know, once for all owners' devices */
   if(isAdmin()&&typeof pushTo==='function'&&typeof pushUrl==='function'&&pushUrl()){A.biz=A.biz||{};const S=A.biz.occSent||{};let ch=false;
     due.forEach(m=>{if(S[m.id])return;S[m.id]=td;ch=true;const U=(USERS||[]).filter(u=>u.active!==false);
@@ -6797,7 +6829,7 @@ function occCard(){if(!(isAdmin()||isPartner()))return '';const L=occSeasons().s
 if(typeof PUSH_CATS!=='undefined'){PUSH_CATS.push(['occ','🗓️ المواسم الرسمية (رمضان، الأعياد، الوطني، التأسيس)'],['ev','🎉 مواعيد مناسبات العملاء (العرابين)'])}
 
 /* who hears about it: seasons → everyone (staff and partners); event orders → owner, partners and that branch's cashier / keeper */
-function occRecips(m){return (USERS||[]).filter(u=>u.active!==false&&(m.to==='adm'||u.role==='admin'||u.role==='partner'||!u.branch||u.branch==='all'||u.branch===m.branch)).map(u=>u.username)}
+function occRecips(m){if(m.to==='own')return (USERS||[]).filter(u=>u.active!==false&&u.role==='admin').map(u=>u.username);return (USERS||[]).filter(u=>u.active!==false&&(m.to==='adm'||u.role==='admin'||u.role==='partner'||!u.branch||u.branch==='all'||u.branch===m.branch)).map(u=>u.username)}
 /* daily schedule in Cloudflare (Worker with a KV store + cron trigger): reminders go out at 8 am even if nobody opens the app */
 let OCC_CRON=(()=>{try{return localStorage.getItem('roshan-cron')==='1'}catch(e){return false}})();
 function occCronCheck(){const u=typeof pushUrl==='function'?pushUrl():'';if(!u){OCC_CRON=false;return}const td=todayIso();if(occCronCheck.d===td)return;occCronCheck.d=td;
@@ -6806,12 +6838,33 @@ const occAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n
 function occPlan(){const td=todayIso(),items=[];
   occSeasons().forEach(s=>OCC_AHEAD.forEach(off=>{const k=s.days-off;if(k<0||k>120)return;items.push({id:`S:${s.k}:${s.date}:${off}`,on:occAdd(td,k),cat:'occ',to:'adm',title:`${s.ic} ${s.n} ${occWhen(off)}`,body:`${dayLbl(s.date)} — ${s.tip}`})}));
   occEvents().forEach(x=>EV_AHEAD.forEach(off=>{const k=x.days-off;if(k<0||k>120)return;items.push({id:`E:${x.id}:${x.ed}:${off}`,on:occAdd(td,k),cat:'ev',to:'br',branch:x.branch,title:`🎉 مناسبة #${x.no||''} ${occWhen(off)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`})}));
+  if(typeof pcReminders==='function')pcReminders().forEach(m=>items.push(m));
   return items.map(m=>{const U=new Set(occRecips(m).map(x=>String(x).toLowerCase())),seen=new Set(),msgs=[];
     Object.values(typeof PUSHS!=='undefined'?PUSHS:{}).forEach(p=>{if(!p||!p.s||!p.s.endpoint||!U.has(String(p.u||'').toLowerCase())||(p.f||[]).includes(m.cat)||seen.has(p.s.endpoint))return;seen.add(p.s.endpoint);msgs.push({sub:p.s,title:m.title,body:m.body,url:'./#home',tag:m.id})});
     return {id:m.id,on:m.on,msgs}}).filter(it=>it.msgs.length)}
 function occUpload(){if(!isAdmin()||!OCC_CRON)return;const items=occPlan(),js=JSON.stringify(items);let h=5381;for(let i=0;i<js.length;i++)h=((h<<5)+h+js.charCodeAt(i))|0;const key=todayIso()+':'+h;
   try{if(localStorage.getItem('roshan-plan')===key)return}catch(e){}
   fetch(pushUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,plan:{items}})}).then(r=>r.json()).then(j=>{if(j&&j.ok)try{localStorage.setItem('roshan-plan',key)}catch(e){}}).catch(()=>{})}
+
+/* ---- motion: count-up numbers, cards rising in turn, pressed buttons, ✓ on save, filling bars (switch: features → fx) ---- */
+const fxOn=()=>(typeof fOn==='function'?fOn('fx'):true)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let FX_LAST='';
+const fxEase=t=>1-Math.pow(1-t,3);
+/* 1) big numbers count up to their value */
+function fxCount(root){const els=[...root.querySelectorAll('b,strong,.n,.big')].filter(e=>!e.children.length&&!e.closest('button,input,select,.pcg,.uxlp')).filter(e=>{const fs=parseFloat(getComputedStyle(e).fontSize)||0;const r=e.getBoundingClientRect();return fs>=17&&r.top<innerHeight*1.2&&r.bottom>0}).slice(0,14);
+  els.forEach(e=>{const t=e.textContent,m=t.match(/^(\D*?)(-|−)?([\d,]+)(\.(\d+))?(\D*)$/);if(!m)return;const v=Number(m[3].replace(/,/g,'')+(m[4]||''));if(!(v>=10))return;
+    const dec=(m[5]||'').length,neg=m[2]||'',pre=m[1],suf=m[6],f=new Intl.NumberFormat('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),t0=performance.now(),D=650;
+    const step=now=>{if(!e.isConnected)return;const k=Math.min(1,(now-t0)/D);e.textContent=pre+(neg||'')+f.format(v*fxEase(k))+suf;if(k<1)requestAnimationFrame(step);else e.textContent=t};requestAnimationFrame(step)})}
+/* 2) cards rise one after another; 5) bars fill from empty */
+function fxEnter(root){[...root.children].filter(e=>e.offsetHeight).slice(0,12).forEach((e,i)=>{e.style.setProperty('--fxd',(i*45)+'ms');e.classList.remove('fxin');void e.offsetWidth;e.classList.add('fxin')});
+  root.querySelectorAll('[style*="width"]').forEach(b=>{const w=b.style.width;if(!/%$/.test(w))return;const p=b.parentElement;if(!p||p.offsetHeight>22||b.offsetHeight>22)return;b.style.transition='none';b.style.width='0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width .8s cubic-bezier(.2,.8,.2,1) .15s';b.style.width=w}))})}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);try{document.body.classList.toggle('fx',fxOn());if(fxOn()){const key=cur()+'|'+VM+'|'+(tabState.sp||'')+'|'+(tabState.dDay||'');
+  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);requestAnimationFrame(()=>fxCount(v))}}}}catch(e){}return o}}
+/* 4) a ✓ drawn in the middle of the screen when something is saved */
+function fxDone(){if(!fxOn())return;let d=document.getElementById('fxOk');if(d)d.remove();d=document.createElement('div');d.id='fxOk';
+  d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),750);setTimeout(()=>d.remove(),1100)}
+{const _c=commit;commit=function(msg){const o=_c.apply(this,arguments);try{if(msg&&typeof msg==='string'&&!/خطأ|ما قدر|فشل|تعذر|حذف|رفض|انلغى|إلغاء|ألغي/.test(msg))fxDone()}catch(e){}return o}}
 
 }
 </script>
