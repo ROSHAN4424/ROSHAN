@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_FX=1</script><meta name="roshan-ver" content="1.0.219"><meta name="roshan-built" content="2026-12-14 19:08"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_FX=1</script><meta name="roshan-ver" content="1.0.220"><meta name="roshan-built" content="2026-12-14 19:22"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -296,6 +296,13 @@ body.fx .btn:active,body.fx button:active,body.fx .tb1:active,body.fx a.card:act
 #fxOk.out{animation:fxFadeOut .3s ease forwards}
 @keyframes fxDraw{to{stroke-dashoffset:0}}@keyframes fxPop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}@keyframes fxFade{from{opacity:0}}@keyframes fxFadeOut{to{opacity:0;transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){body.fx #view>.fxin,#fxOk,#fxOk *{animation:none!important}}
+.smhd .fxins{display:block;color:var(--mute);font-size:13px;line-height:1.6;margin-top:2px}
+body.fx svg.smchart .fxline{stroke-dasharray:1;stroke-dashoffset:1;animation:fxLine 1.1s cubic-bezier(.4,0,.2,1) .2s forwards}
+body.fx svg.smchart .fxarea{opacity:0;animation:fxFade2 .6s ease .9s forwards}
+@keyframes fxLine{to{stroke-dashoffset:0}}@keyframes fxFade2{to{opacity:1}}
+#fxParty{position:fixed;inset:0;width:100vw;height:100vh;z-index:9600;pointer-events:none}
+@media (prefers-reduced-motion: reduce){body.fx svg.smchart .fxline{stroke-dasharray:none;animation:none}body.fx svg.smchart .fxarea{opacity:1;animation:none}}
+body.fx .smhd{flex-wrap:wrap;row-gap:10px}body.fx .smhd>div:first-child{flex:1 1 100%;min-width:0}body.fx .smhd .hhb,body.fx .smhd>.btn{flex:none}
 
 
 /* ---- daily slip ---- */
@@ -6858,11 +6865,32 @@ function fxEnter(root){[...root.children].filter(e=>e.offsetHeight).slice(0,12).
   root.querySelectorAll('[style*="width"]').forEach(b=>{const w=b.style.width;if(!/%$/.test(w))return;const p=b.parentElement;if(!p||p.offsetHeight>22||b.offsetHeight>22)return;b.style.transition='none';b.style.width='0%';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width .8s cubic-bezier(.2,.8,.2,1) .15s';b.style.width=w}))})}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{document.body.classList.toggle('fx',fxOn());if(fxOn()){const key=cur()+'|'+VM+'|'+(tabState.sp||'')+'|'+(tabState.dDay||'');
-  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);requestAnimationFrame(()=>fxCount(v))}}}}catch(e){}return o}}
+  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);fxCharts(v);requestAnimationFrame(()=>fxCount(v))}}}}catch(e){}return o}}
 /* 4) a ✓ drawn in the middle of the screen when something is saved */
 function fxDone(){if(!fxOn())return;let d=document.getElementById('fxOk');if(d)d.remove();d=document.createElement('div');d.id='fxOk';
   d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),750);setTimeout(()=>d.remove(),1100)}
 {const _c=commit;commit=function(msg){const o=_c.apply(this,arguments);try{if(msg&&typeof msg==='string'&&!/خطأ|ما قدر|فشل|تعذر|حذف|رفض|انلغى|إلغاء|ألغي/.test(msg))fxDone()}catch(e){}return o}}
+
+/* 5) greeting by time of day + one line about the last day's sales, in the home page's own heading */
+function fxInsight(){try{let line='';const D=smData(),tr=D.T.days.map(d=>Object.values((D.TR.perDay||{})[d]||{}).reduce((a,v)=>a+(Number(v)||0),0)),td=todayIso();let yi=-1;D.T.days.forEach((d,i)=>{if(d<td&&tr[i]>0)yi=i});
+  if(yi>=0){const y=tr[yi],vals=tr.filter((v,i)=>v>0&&i!==yi),avg=vals.length?vals.reduce((a,v)=>a+v,0)/vals.length:0,top=Math.max(...tr);const ytxt=D.T.days[yi]===occAdd(td,-1)?'أمس':dayLbl(D.T.days[yi]);
+    if(y>=top&&vals.length>=3){line=`🏆 مبيعات ${ytxt} ${fm(Math.round(y))} — أعلى يوم هالشهر!`;fxParty('rec:'+D.T.days[yi])}
+    else if(avg){const p=Math.round((y-avg)/avg*100);line=p>=3?`📈 مبيعات ${ytxt} ${fm(Math.round(y))} — أعلى من المعدل بـ ${p}%`:p<=-3?`📉 مبيعات ${ytxt} ${fm(Math.round(y))} — أقل من المعدل بـ ${-p}%`:`مبيعات ${ytxt} ${fm(Math.round(y))} — قريبة من المعدل`}}
+  return line}catch(e){return ''}}
+{const _vs=V.summary;if(_vs)V.summary=()=>{const h=_vs();if(!fxOn()||(typeof simpRole==='function'&&simpRole()))return h;const H=new Date().getHours(),hi=H<12?'صباح الخير':'مساء الخير',ic=H>=5&&H<17?'☀️':'🌙',ln=fxInsight();
+  return h.replace(/<h2>مرحباً([^<]*) 👋<\/h2>/,(m,n)=>`<h2>${hi}${n} ${ic}</h2>${ln?`<small class="fxins">${ln}</small>`:''}`)}}
+
+/* 6) line charts draw themselves */
+function fxCharts(root){root.querySelectorAll('svg.smchart').forEach(svg=>{svg.querySelectorAll('path,polyline').forEach(p=>{const fill=p.getAttribute('fill');if(fill&&fill!=='none'){p.classList.add('fxarea');return}
+  p.setAttribute('pathLength','1');p.classList.add('fxline')})})}
+
+/* 4) a short confetti burst for the few moments that deserve it (record day, closing a month in profit) — once per moment */
+function fxParty(key){if(!fxOn())return;try{const k='roshan-party';const s=JSON.parse(localStorage.getItem(k)||'{}');if(s[key])return;s[key]=todayIso();localStorage.setItem(k,JSON.stringify(s))}catch(e){return}
+  setTimeout(()=>{const c=document.createElement('canvas');c.id='fxParty';const dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;document.body.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);
+    const C=['#6a2ad8','#ffcf4d','#14935f','#ff6b6b','#4dabf7','#ffffff'],P=[...Array(110)].map(()=>({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,c:C[Math.random()*C.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+    const t0=performance.now();const tick=now=>{const t=now-t0;g.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.globalAlpha=Math.max(0,1-t/1900);g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()});
+      if(t<1900)requestAnimationFrame(tick);else c.remove()};requestAnimationFrame(tick)},500)}
+{const _c2=commit;commit=function(msg){const o=_c2.apply(this,arguments);try{if(fxOn()&&typeof msg==='string'&&/قفل|انقفل/.test(msg)&&!/فتح/.test(msg)){const o2=pnl(RG());if(o2&&o2.net>0)fxParty('lock:'+VM)}}catch(e){}return o}}
 
 }
 </script>
