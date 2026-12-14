@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.227"><meta name="roshan-built" content="2026-12-14 20:59"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.228"><meta name="roshan-built" content="2026-12-14 21:14"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6862,19 +6862,27 @@ function occUpload(){if(!isAdmin()||!OCC_CRON)return;const items=occPlan(),js=JS
 const fxOn=()=>(typeof fOn==='function'?fOn('fx'):true)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FX_LAST='';
 const fxEase=t=>1-Math.pow(1-t,3);
-/* 1) big numbers count up to their value */
-function fxCount(root){const els=[...root.querySelectorAll('b,strong,.n,.big')].filter(e=>!e.children.length&&!e.closest('button,input,select,.pcg,.uxlp')).filter(e=>{const fs=parseFloat(getComputedStyle(e).fontSize)||0;const r=e.getBoundingClientRect();return fs>=17&&r.top<innerHeight*1.2&&r.bottom>0}).slice(0,14);
-  els.forEach(e=>{const t=e.textContent,m=t.match(/^(\D*?)(-|−)?([\d,]+)(\.(\d+))?(\D*)$/);if(!m)return;const v=Number(m[3].replace(/,/g,'')+(m[4]||''));if(!(v>=10))return;
-    const dec=(m[5]||'').length,neg=m[2]||'',pre=m[1],suf=m[6],f=new Intl.NumberFormat('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),t0=performance.now(),D=650;
-    const step=now=>{if(!e.isConnected)return;const k=Math.min(1,(now-t0)/D);e.textContent=pre+(neg||'')+f.format(v*fxEase(k))+suf;if(k<1)requestAnimationFrame(step);else e.textContent=t};requestAnimationFrame(step)})}
+/* 1) every amount on the page counts up to its value — each one when its card shows (scrolled-to cards count when they come into view) */
+let FX_IO=null,FX_T0=0;
+const FX_NUM=/^(\s*[+−\-]?\s*)([\d,]+)(\.(\d+))?(\s*(?:ر\.س|%|k)?\s*)$/;
+function fxCountNode(n,delay){const t=n.nodeValue,m=t.match(FX_NUM);if(!m)return;const v=Number(m[2].replace(/,/g,'')+(m[3]||''));if(!(v>=10))return;
+  const dec=(m[4]||'').length,pre=m[1],suf=m[5],f=new Intl.NumberFormat('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),D=900;
+  n.nodeValue=pre+f.format(0)+suf;
+  setTimeout(()=>{const t0=performance.now();const step=now=>{if(!n.isConnected)return;const k=Math.min(1,(now-t0)/D);n.nodeValue=pre+f.format(v*fxEase(k))+suf;if(k<1)requestAnimationFrame(step);else n.nodeValue=t};requestAnimationFrame(step)},delay)}
+function fxCount(root){if(FX_IO)FX_IO.disconnect();
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>FX_NUM.test(n.nodeValue)&&/\d{2}/.test(n.nodeValue)&&!n.parentElement.closest('input,select,textarea,.pcg,.uxlp,.v2seg,.rgbar,.mbar,label,.hdots,time')?1:2});
+  const els=new Map();let n,c=0;while((n=w.nextNode())&&c<400){const el=n.parentElement;if((parseFloat(getComputedStyle(el).fontSize)||0)<13)continue;c++;if(!els.has(el))els.set(el,[]);els.get(el).push(n)}
+  FX_IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;FX_IO.unobserve(e.target);const tile=e.target.closest('.fxin');
+    const fxd=tile?parseFloat(getComputedStyle(tile).getPropertyValue('--fxd'))||0:0,delay=Math.max(0,FX_T0+fxd+250-performance.now());(els.get(e.target)||[]).forEach(x=>fxCountNode(x,delay))}),{threshold:.15});
+  els.forEach((_,el)=>FX_IO.observe(el))}
 /* 2) cards rise one after another; 5) bars fill from empty */
 const FX_TILE='.wcard,.card,.rht,.smtile,.smbig';
 function fxSeq(root){const out=[];[...root.children].filter(e=>e.offsetHeight).forEach(e=>{if(!e.matches(FX_TILE)){const T=[...e.querySelectorAll(FX_TILE)].filter(x=>x.offsetHeight&&!x.parentElement.closest(FX_TILE+',#view>:not('+FX_TILE.split(',').join('):not(')+')')||x.parentElement===e||x.parentElement.parentElement===e);if(T.length>=2){T.forEach(x=>out.push(x));return}}out.push(e)});return out}
-function fxEnter(root){let t=0;fxSeq(root).slice(0,14).forEach((e,i)=>{e.style.setProperty('--fxd',t+'ms');t+=e.matches(FX_TILE)?200:70;e.classList.remove('fxin');void e.offsetWidth;e.classList.add('fxin')});
+function fxEnter(root){FX_T0=performance.now();let t=0;fxSeq(root).slice(0,14).forEach((e,i)=>{e.style.setProperty('--fxd',t+'ms');t+=e.matches(FX_TILE)?200:70;e.classList.remove('fxin');void e.offsetWidth;e.classList.add('fxin')});
   root.querySelectorAll('[style*="width"]').forEach(b=>{const w=b.style.width;if(!/%$/.test(w))return;const p=b.parentElement;if(!p||p.offsetHeight>22||b.offsetHeight>22)return;b.style.transition='none';b.style.width='0%';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width .8s cubic-bezier(.2,.8,.2,1) .15s';b.style.width=w}))})}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{document.body.classList.toggle('fx',fxOn());if(fxOn()){const key=cur()+'|'+VM+'|'+(tabState.sp||'')+'|'+(tabState.dDay||'');
-  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);requestAnimationFrame(()=>fxCount(v))}}}}catch(e){}return o}}
+  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);fxCount(v)}}}}catch(e){}return o}}
 /* 4) a ✓ drawn in the middle of the screen when something is saved */
 function fxDone(){if(!fxOn())return;let d=document.getElementById('fxOk');if(d)d.remove();d=document.createElement('div');d.id='fxOk';
   d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),750);setTimeout(()=>d.remove(),1100)}
