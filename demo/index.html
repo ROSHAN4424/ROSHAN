@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.214"><meta name="roshan-built" content="2026-12-14 07:18"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.215"><meta name="roshan-built" content="2026-12-14 07:20"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6777,14 +6777,14 @@ function occDue(){const out=[];
 const occLs=()=>{try{return JSON.parse(localStorage.getItem('roshan-occ')||'{}')}catch(e){return {}}};
 async function occLocal(m){try{if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;const reg=await navigator.serviceWorker.ready;
   await reg.showNotification(m.title,{body:m.body,icon:'icon-192.png',badge:'icon-192.png',tag:m.id,dir:'rtl',lang:'ar',data:{url:'./#home'}})}catch(e){}}
-function occTick(){if(!ME||!loaded)return;const td=todayIso();const L=occLs();if(L._d===td)return;
+function occTick(){if(!ME||!loaded)return;occCronCheck();if(OCC_CRON){occUpload();return}const td=todayIso();const L=occLs();if(L._d===td)return;
   const due=occDue(),off=typeof pushOff==='function'?pushOff():[];const mine=myBranches();
-  /* this device: remind itself (owner: everything; cashier / keeper: seasons + their branch's event orders) */
-  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=isAdmin()||(!isPartner()&&(m.to==='adm'||mine.includes(m.branch)));if(forMe)occLocal(m);L[m.id]=td});
+  /* this device: remind itself (everyone: seasons; owner, partners and that branch's staff: event orders) */
+  due.forEach(m=>{if(L[m.id]||off.includes(m.cat))return;const forMe=m.to==='adm'||isAdmin()||isPartner()||mine.includes(m.branch);if(forMe)occLocal(m);L[m.id]=td});
   /* the owner's device: push to everyone else who should know, once for all owners' devices */
   if(isAdmin()&&typeof pushTo==='function'&&typeof pushUrl==='function'&&pushUrl()){A.biz=A.biz||{};const S=A.biz.occSent||{};let ch=false;
     due.forEach(m=>{if(S[m.id])return;S[m.id]=td;ch=true;const U=(USERS||[]).filter(u=>u.active!==false);
-      const to=U.filter(u=>u.role==='admin'||((u.role==='entry'||u.role==='wh')&&(m.to==='adm'||!u.branch||u.branch==='all'||u.branch===m.branch))).map(u=>u.username);
+      const to=occRecips(m);
       pushTo(to,m.cat,m.title,m.body,'./#home')});
     if(ch){Object.keys(S).forEach(k=>{if((new Date(td)-new Date(S[k]))/864e5>40)delete S[k]});A.biz.occSent=S;commit('','meta')}}
   L._d=td;Object.keys(L).forEach(k=>{if(k!=='_d'&&(new Date(td)-new Date(L[k]))/864e5>40)delete L[k]});try{localStorage.setItem('roshan-occ',JSON.stringify(L))}catch(e){}}
@@ -6795,6 +6795,23 @@ function occCard(){if(!(isAdmin()||isPartner()))return '';const L=occSeasons().s
   return `<div class="card occc"><header><h3>🗓️ المواسم الجاية</h3></header><div class="occl">${L.map(s=>`<div class="occr ${s.days<=14?'soon':''}"><span class="oci">${s.ic}</span><span><b>${s.n}</b><small>${dayLbl(s.date)}</small></span><em>${s.days===0?'اليوم':s.days===1?'بكرة':s.days+' يوم'}</em></div>`).join('')}</div><p class="hint" style="margin:0 16px 12px;font-size:11px">التواريخ الهجرية حسب تقويم أم القرى — ممكن تتغير يوم حسب رؤية الهلال</p></div>`}
 {const _vs=V.summary;if(_vs)V.summary=()=>{const h=_vs();return typeof simpRole==='function'&&simpRole()?h:h+occCard()}}
 if(typeof PUSH_CATS!=='undefined'){PUSH_CATS.push(['occ','🗓️ المواسم الرسمية (رمضان، الأعياد، الوطني، التأسيس)'],['ev','🎉 مواعيد مناسبات العملاء (العرابين)'])}
+
+/* who hears about it: seasons → everyone (staff and partners); event orders → owner, partners and that branch's cashier / keeper */
+function occRecips(m){return (USERS||[]).filter(u=>u.active!==false&&(m.to==='adm'||u.role==='admin'||u.role==='partner'||!u.branch||u.branch==='all'||u.branch===m.branch)).map(u=>u.username)}
+/* daily schedule in Cloudflare (Worker with a KV store + cron trigger): reminders go out at 8 am even if nobody opens the app */
+let OCC_CRON=(()=>{try{return localStorage.getItem('roshan-cron')==='1'}catch(e){return false}})();
+function occCronCheck(){const u=typeof pushUrl==='function'?pushUrl():'';if(!u){OCC_CRON=false;return}const td=todayIso();if(occCronCheck.d===td)return;occCronCheck.d=td;
+  fetch(u).then(r=>r.json()).then(j=>{OCC_CRON=!!(j&&j.cron);try{localStorage.setItem('roshan-cron',OCC_CRON?'1':'0')}catch(e){}if(OCC_CRON)occUpload()}).catch(()=>{})}
+const occAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function occPlan(){const td=todayIso(),items=[];
+  occSeasons().forEach(s=>OCC_AHEAD.forEach(off=>{const k=s.days-off;if(k<0||k>30)return;items.push({id:`S:${s.k}:${s.date}:${off}`,on:occAdd(td,k),cat:'occ',to:'adm',title:`${s.ic} ${s.n} ${occWhen(off)}`,body:`${dayLbl(s.date)} — ${s.tip}`})}));
+  occEvents().forEach(x=>EV_AHEAD.forEach(off=>{const k=x.days-off;if(k<0||k>30)return;items.push({id:`E:${x.id}:${x.ed}:${off}`,on:occAdd(td,k),cat:'ev',to:'br',branch:x.branch,title:`🎉 مناسبة #${x.no||''} ${occWhen(off)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`})}));
+  return items.map(m=>{const U=new Set(occRecips(m).map(x=>String(x).toLowerCase())),seen=new Set(),msgs=[];
+    Object.values(typeof PUSHS!=='undefined'?PUSHS:{}).forEach(p=>{if(!p||!p.s||!p.s.endpoint||!U.has(String(p.u||'').toLowerCase())||(p.f||[]).includes(m.cat)||seen.has(p.s.endpoint))return;seen.add(p.s.endpoint);msgs.push({sub:p.s,title:m.title,body:m.body,url:'./#home',tag:m.id})});
+    return {id:m.id,on:m.on,msgs}}).filter(it=>it.msgs.length)}
+function occUpload(){if(!isAdmin()||!OCC_CRON)return;const items=occPlan(),js=JSON.stringify(items);let h=5381;for(let i=0;i<js.length;i++)h=((h<<5)+h+js.charCodeAt(i))|0;const key=todayIso()+':'+h;
+  try{if(localStorage.getItem('roshan-plan')===key)return}catch(e){}
+  fetch(pushUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,plan:{items}})}).then(r=>r.json()).then(j=>{if(j&&j.ok)try{localStorage.setItem('roshan-plan',key)}catch(e){}}).catch(()=>{})}
 
 }
 </script>
