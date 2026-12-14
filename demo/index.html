@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.223"><meta name="roshan-built" content="2026-12-14 20:27"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.224"><meta name="roshan-built" content="2026-12-14 20:34"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -297,6 +297,7 @@ body.fx .btn:active,body.fx button:active,body.fx .tb1:active,body.fx a.card:act
 @keyframes fxDraw{to{stroke-dashoffset:0}}@keyframes fxPop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}@keyframes fxFade{from{opacity:0}}@keyframes fxFadeOut{to{opacity:0;transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){body.fx #view>.fxin,#fxOk,#fxOk *{animation:none!important}}
 @media (prefers-reduced-motion: reduce){}
+body.fx #view .fxin{animation:fxUp 1.2s cubic-bezier(.25,.6,.25,1) both;animation-delay:var(--fxd,0ms)}
 
 
 /* ---- daily slip ---- */
@@ -6856,7 +6857,9 @@ function fxCount(root){const els=[...root.querySelectorAll('b,strong,.n,.big')].
     const dec=(m[5]||'').length,neg=m[2]||'',pre=m[1],suf=m[6],f=new Intl.NumberFormat('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}),t0=performance.now(),D=650;
     const step=now=>{if(!e.isConnected)return;const k=Math.min(1,(now-t0)/D);e.textContent=pre+(neg||'')+f.format(v*fxEase(k))+suf;if(k<1)requestAnimationFrame(step);else e.textContent=t};requestAnimationFrame(step)})}
 /* 2) cards rise one after another; 5) bars fill from empty */
-function fxEnter(root){[...root.children].filter(e=>e.offsetHeight).slice(0,12).forEach((e,i)=>{e.style.setProperty('--fxd',(i*200)+'ms');e.classList.remove('fxin');void e.offsetWidth;e.classList.add('fxin')});
+const FX_TILE='.wcard,.card,.rht,.smtile,.smbig';
+function fxSeq(root){const out=[];[...root.children].filter(e=>e.offsetHeight).forEach(e=>{if(!e.matches(FX_TILE)){const T=[...e.querySelectorAll(FX_TILE)].filter(x=>x.offsetHeight&&!x.parentElement.closest(FX_TILE+',#view>:not('+FX_TILE.split(',').join('):not(')+')')||x.parentElement===e||x.parentElement.parentElement===e);if(T.length>=2){T.forEach(x=>out.push(x));return}}out.push(e)});return out}
+function fxEnter(root){let t=0;fxSeq(root).slice(0,14).forEach((e,i)=>{e.style.setProperty('--fxd',t+'ms');t+=e.matches(FX_TILE)?200:70;e.classList.remove('fxin');void e.offsetWidth;e.classList.add('fxin')});
   root.querySelectorAll('[style*="width"]').forEach(b=>{const w=b.style.width;if(!/%$/.test(w))return;const p=b.parentElement;if(!p||p.offsetHeight>22||b.offsetHeight>22)return;b.style.transition='none';b.style.width='0%';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width .8s cubic-bezier(.2,.8,.2,1) .15s';b.style.width=w}))})}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{document.body.classList.toggle('fx',fxOn());if(fxOn()){const key=cur()+'|'+VM+'|'+(tabState.sp||'')+'|'+(tabState.dDay||'');
