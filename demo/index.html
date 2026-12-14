@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.224"><meta name="roshan-built" content="2026-12-14 20:34"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.227"><meta name="roshan-built" content="2026-12-14 20:59"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -298,6 +298,16 @@ body.fx .btn:active,body.fx button:active,body.fx .tb1:active,body.fx a.card:act
 @media (prefers-reduced-motion: reduce){body.fx #view>.fxin,#fxOk,#fxOk *{animation:none!important}}
 @media (prefers-reduced-motion: reduce){}
 body.fx #view .fxin{animation:fxUp 1.2s cubic-bezier(.25,.6,.25,1) both;animation-delay:var(--fxd,0ms)}
+/* tidy layout */
+.tdpots{border-top:1px solid var(--line);margin-top:8px;padding:10px 14px 4px}.tdpots>small{display:block;color:var(--mute);font-size:12px;margin-bottom:6px}
+.tdlists .tdl{display:flex;flex-direction:column;padding:0 14px 8px}.tdlists .tdl a{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.tdlists .tdl a:first-child{border-top:0}
+.tdlists .tdl span{font-size:22px}.tdlists .tdl b{flex:0 0 auto}.tdlists .tdl small{flex:1;color:var(--mute);font-size:12px}.tdlists .tdl em{font-style:normal;color:var(--mute);font-size:18px}
+.tdrep{margin-top:14px}.tdrep .acc{margin:0 10px 8px}
+body.tidy .splist .wcard .wmini{display:none}
+#uxBackH{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--soft);color:var(--p);font:700 14px var(--ff);padding:7px 12px 7px 10px;border-radius:99px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#uxBackH .uxar{font-size:20px;line-height:1}body.uxbkh .ah .ahl{display:none}
+.tdmore{margin:6px 0 2px;border-top:1px dashed var(--line);padding-top:6px}.tdmore>summary{cursor:pointer;color:var(--p);font-weight:700;font-size:14px;padding:6px 0;list-style:none}.tdmore>summary::after{content:' ▾'}.tdmore[open]>summary::after{content:' ▴'}
+details.tdset>summary{list-style:none;cursor:pointer}details.tdset>summary h4::after{content:' ▾';color:var(--mute)}details.tdset[open]>summary h4::after{content:' ▴'}
 
 
 /* ---- daily slip ---- */
@@ -3168,6 +3178,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['qrinv','📷','قراءة QR الفاتورة','زر في نماذج فواتير ومشتريات الشركات يقرأ رمز الفاتورة الضريبية ويعبّي البيانات'],
  ['v2nav','🧭','التنقل الجديد','الشريط: الرئيسية · المالية · المصروفات · التقارير، وملفات الشركات'],
  ['pushforce','🔔','إشعارات إجبارية للموظفين','الكاشير وأمين المستودع ما يقدرون يستخدمون البرنامج إلا بعد ما يسمحون بالإشعارات'],
+ ['tidy','🧹','ترتيب مختصر','المالية والمصروفات بتبويبات أقل، التقارير صفحة وحدة، زر الرجوع مكان الشعار، والخانات النادرة مطوية'],
  ['fx','🎬','الحركات','الأرقام تعدّ، البطاقات تطلع بالتتابع، ضغطة الأزرار، علامة ✓ عند الحفظ، والأشرطة تتعبى'],
  ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
  ['newhome','🏠','الرئيسية الجديدة','شاشة تفاعلية مختصرة مع التزامات الشهر'],
@@ -6662,7 +6673,7 @@ function uxColors(){if(!uxOn())return;const v=document.getElementById('view');if
     else if(/^(الوارد|وارد|الإيرادات|إيراد|الدخل)$/.test(cap))n.classList.add('uxin');
     else if(/^(المصروف|مصروف|المصروفات|الصرف)$/.test(cap))n.classList.add('uxout')});
   v.querySelectorAll('.hndc,.al').forEach(c=>{if(/طلب|ينتظر|بانتظار|موافق|تأكيد|يأكد|استلام|رجّع|يرجّع/.test(c.textContent))c.classList.add('uxwait')});
-  if(document.body.dataset.v==='summary'&&!v.querySelector('.uxleg')&&!(()=>{try{return localStorage.getItem('roshan-uxleg')}catch(e){return 0}})()){
+  if(document.body.dataset.v==='summary'&&!(typeof tidyOn==='function'&&tidyOn())&&!v.querySelector('.uxleg')&&!(()=>{try{return localStorage.getItem('roshan-uxleg')}catch(e){return 0}})()){
     const d=document.createElement('div');d.className='uxleg';d.innerHTML='<span><i style="background:var(--cin)"></i>داخل</span><span><i style="background:var(--cout)"></i>خارج / متأخر</span><span><i style="background:var(--cbal)"></i>رصيد</span><span><i style="background:var(--cpend)"></i>ينتظر موافقة</span><button type="button" aria-label="إخفاء">✕</button>';
     d.querySelector('button').onclick=()=>{try{localStorage.setItem('roshan-uxleg','1')}catch(e){}d.remove()};v.insertBefore(d,v.firstChild)}}
 {const _r2=render;render=function(){const o=_r2.apply(this,arguments);try{uxColors()}catch(e){}return o}}
@@ -6868,6 +6879,48 @@ function fxEnter(root){let t=0;fxSeq(root).slice(0,14).forEach((e,i)=>{e.style.s
 function fxDone(){if(!fxOn())return;let d=document.getElementById('fxOk');if(d)d.remove();d=document.createElement('div');d.id='fxOk';
   d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),750);setTimeout(()=>d.remove(),1100)}
 {const _c=commit;commit=function(msg){const o=_c.apply(this,arguments);try{if(msg&&typeof msg==='string'&&!/خطأ|ما قدر|فشل|تعذر|حذف|رفض|انلغى|إلغاء|ألغي/.test(msg))fxDone()}catch(e){}return o}}
+
+/* ---- tidier layout (demo first: window.ROSHAN_TIDY; live switch: features → tidy) ----
+   1) money: الأرصدة · وسائل الدفع · الصناديق as one section (the big «التقرير الشامل» page becomes a PDF only)
+   3) one reports page: the tiles + every PDF export under them
+   4) home: one «مصروفات الشهر» card (commitments + card balances)
+   5) spending: البطاقات · فواتير الشركات; the staff / fixed / companies lists move to «المزيد ← القوائم» */
+const tidyOn=()=>!!window.ROSHAN_TIDY||(typeof fOn==='function'?fOn('tidy'):true);
+const TD_KIDS={};
+function tidyNav(){if(!window.V2T)return;const on=tidyOn();V2T.forEach(t=>{if(!TD_KIDS[t.k])TD_KIDS[t.k]=t.kids.slice();t.kids=TD_KIDS[t.k].slice()});if(!on)return;const T=k=>V2T.find(t=>t.k===k);
+  const m=T('money');if(m)m.kids=[['wallet','الأرصدة'],['flow','وسائل الدفع'],['boxes','الصناديق']];
+  const e=T('exp');if(e)e.kids=[['spend','البطاقات'],['invoices','فواتير الشركات']];
+  const r=T('rep');if(r)r.kids=r.kids.filter(([k])=>k!=='reports'&&k!=='finrep')}
+{const _bn4=buildNav;buildNav=function(){try{tidyNav()}catch(e){}return _bn4.apply(this,arguments)}}
+{const _ht4=hubTabs;hubTabs=function(){try{tidyNav()}catch(e){}return _ht4.apply(this,arguments)}}
+/* 3) reports: tiles, then all exports */
+{const _rh=V.rhub;if(_rh)V.rhub=()=>{let h=_rh();if(!tidyOn())return h;
+  h=h.replace(/<a href="#(finrep|reports)" class="rht">[\s\S]*?<\/a>/g,'');
+  const acc=tabState.acc||{},rl=typeof reportsList==='function'?reportsList().replace(/<details class="acc" data-acc="([^"]+)" open>/g,(m,k)=>acc[k]===true?m:`<details class="acc" data-acc="${k}">`):'';
+  return h+(rl?`<div class="card tdrep"><header><h3>📄 تصدير PDF</h3><small>${esc(RG().label)}</small></header>${rl}</div>`:'')}}
+/* 5) the lists the owner edits once in a while, under «المزيد» */
+{const _m=V.more;if(_m)V.more=()=>{const h=_m();if(!tidyOn())return h;const L=[['salaries','👥','الموظفين','الرواتب ويوم الاستحقاق والوثائق'],['fixedexp','🏠','المصروفات الثابتة','الإيجار والكهرباء ويوم السداد'],['companies','🏭','الشركات والموردين','الرقم الضريبي وكشف الحساب']].filter(([k])=>V[k]&&can(k));
+  if(!L.length)return h;return `<div class="card tdlists"><header><h3>📋 القوائم</h3></header><div class="tdl">${L.map(([k,ic,l,s])=>`<a href="#${k}"><span>${ic}</span><b>${l}</b><small>${s}</small><em>‹</em></a>`).join('')}</div></div>`+h}}
+/* 4) one spending card on the home page */
+function tidyHome(v){const cm=v.querySelector('.hcm'),hp=v.querySelector('.hpots');if(!cm||!hp)return;const row=hp.querySelector('.hpotr');if(!row)return;
+  const h3=cm.querySelector('header h3');if(h3)h3.textContent='مصروفات '+ymName(VM);
+  const box=document.createElement('div');box.className='tdpots';box.innerHTML='<small>أرصدة البطاقات</small>';box.appendChild(row);cm.appendChild(box);hp.remove()}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);try{if(tidyOn()){document.body.classList.add('tidy');const v=document.getElementById('view');if(v&&cur()==='summary')tidyHome(v)}}catch(e){}return o}}
+/* 1) back button sits in the header (where the logo is) instead of its own bar */
+{const _ub=uxBack;uxBack=function(){_ub();if(!tidyOn())return;const b=document.getElementById('uxBack'),ah=document.querySelector('.ah');if(!ah)return;let hb=document.getElementById('uxBackH');const on=!!(b&&!b.hidden);
+  if(b){b.hidden=true;document.body.classList.remove('uxbk')}
+  if(!on){if(hb)hb.remove();document.body.classList.remove('uxbkh');return}
+  if(!hb){hb=document.createElement('button');hb.type='button';hb.id='uxBackH';ah.insertBefore(hb,ah.firstChild)}
+  const s=b.querySelector('#uxBk span:last-child');hb.innerHTML=`<span class="uxar">‹</span><span>${esc(s?s.textContent:'رجوع')}</span>`;hb.onclick=()=>{const k=document.getElementById('uxBk');if(k)k.click()};document.body.classList.add('uxbkh')}}
+/* 2) «المواسم الجاية» only when one is within 30 days */
+{const _oc=occCard;occCard=function(){if(!tidyOn())return _oc();return occSeasons().some(s=>s.days<=30)?_oc():''}}
+/* 6) rarely used empty fields fold under «خيارات إضافية» */
+const TD_OPT=['note','notes','memo','att','attach','file','photo','pic','tags','otherNote','remark'];
+new MutationObserver(()=>{if(!tidyOn())return;const f=document.querySelector('#mf');if(!f||f.dataset.td)return;f.dataset.td=1;
+  const fl=[...f.querySelectorAll('.fl[data-f]')].filter(x=>TD_OPT.includes(x.dataset.f)&&!x.querySelector('[required]')&&!/\*/.test((x.querySelector('label')||{}).textContent||'')&&![...x.querySelectorAll('input,textarea,select')].some(i=>i.type!=='hidden'&&String(i.value||'').trim()));
+  if(!fl.length)return;const d=document.createElement('details');d.className='tdmore';d.innerHTML='<summary>خيارات إضافية</summary>';const host=fl[0].parentElement;host.appendChild(d);fl.forEach(x=>d.appendChild(x))}).observe(document.getElementById('ovl')||document.body,{childList:true,subtree:true});
+/* 7) «المزيد»: the admin settings group folds into one row */
+{const _m2=V.more;if(_m2)V.more=()=>{const h=_m2();if(!tidyOn())return h;return h.replace(/<div class="mgrp"><h4>الإدارة والإعدادات<\/h4>/,'<details class="mgrp tdset"><summary><h4>⚙️ الإدارة والإعدادات</h4></summary>').replace(/(<details class="mgrp tdset">[\s\S]*?)<\/div>(\s*<div class="mgrp"><h4>الحساب)/,'$1</details>$2')}}
 
 }
 </script>
