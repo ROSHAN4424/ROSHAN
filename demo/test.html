@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.215"><meta name="roshan-built" content="2026-12-14 07:20"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.216"><meta name="roshan-built" content="2026-12-14 17:51"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6804,8 +6804,8 @@ function occCronCheck(){const u=typeof pushUrl==='function'?pushUrl():'';if(!u){
   fetch(u).then(r=>r.json()).then(j=>{OCC_CRON=!!(j&&j.cron);try{localStorage.setItem('roshan-cron',OCC_CRON?'1':'0')}catch(e){}if(OCC_CRON)occUpload()}).catch(()=>{})}
 const occAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function occPlan(){const td=todayIso(),items=[];
-  occSeasons().forEach(s=>OCC_AHEAD.forEach(off=>{const k=s.days-off;if(k<0||k>30)return;items.push({id:`S:${s.k}:${s.date}:${off}`,on:occAdd(td,k),cat:'occ',to:'adm',title:`${s.ic} ${s.n} ${occWhen(off)}`,body:`${dayLbl(s.date)} — ${s.tip}`})}));
-  occEvents().forEach(x=>EV_AHEAD.forEach(off=>{const k=x.days-off;if(k<0||k>30)return;items.push({id:`E:${x.id}:${x.ed}:${off}`,on:occAdd(td,k),cat:'ev',to:'br',branch:x.branch,title:`🎉 مناسبة #${x.no||''} ${occWhen(off)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`})}));
+  occSeasons().forEach(s=>OCC_AHEAD.forEach(off=>{const k=s.days-off;if(k<0||k>120)return;items.push({id:`S:${s.k}:${s.date}:${off}`,on:occAdd(td,k),cat:'occ',to:'adm',title:`${s.ic} ${s.n} ${occWhen(off)}`,body:`${dayLbl(s.date)} — ${s.tip}`})}));
+  occEvents().forEach(x=>EV_AHEAD.forEach(off=>{const k=x.days-off;if(k<0||k>120)return;items.push({id:`E:${x.id}:${x.ed}:${off}`,on:occAdd(td,k),cat:'ev',to:'br',branch:x.branch,title:`🎉 مناسبة #${x.no||''} ${occWhen(off)}`,body:`${x.name||'—'}${x.ph?' · '+x.ph:''} · فرع ${x.branch}${x.rem?' · الباقي '+fm(x.rem)+' ر.س':''}`})}));
   return items.map(m=>{const U=new Set(occRecips(m).map(x=>String(x).toLowerCase())),seen=new Set(),msgs=[];
     Object.values(typeof PUSHS!=='undefined'?PUSHS:{}).forEach(p=>{if(!p||!p.s||!p.s.endpoint||!U.has(String(p.u||'').toLowerCase())||(p.f||[]).includes(m.cat)||seen.has(p.s.endpoint))return;seen.add(p.s.endpoint);msgs.push({sub:p.s,title:m.title,body:m.body,url:'./#home',tag:m.id})});
     return {id:m.id,on:m.on,msgs}}).filter(it=>it.msgs.length)}
