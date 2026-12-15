@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.228"><meta name="roshan-built" content="2026-12-14 21:14"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.229"><meta name="roshan-built" content="2026-12-15 07:12"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -308,6 +308,7 @@ body.tidy .splist .wcard .wmini{display:none}
 #uxBackH .uxar{font-size:20px;line-height:1}body.uxbkh .ah .ahl{display:none}
 .tdmore{margin:6px 0 2px;border-top:1px dashed var(--line);padding-top:6px}.tdmore>summary{cursor:pointer;color:var(--p);font-weight:700;font-size:14px;padding:6px 0;list-style:none}.tdmore>summary::after{content:' ▾'}.tdmore[open]>summary::after{content:' ▴'}
 details.tdset>summary{list-style:none;cursor:pointer}details.tdset>summary h4::after{content:' ▾';color:var(--mute)}details.tdset[open]>summary h4::after{content:' ▴'}
+.wcard.bxall{background:linear-gradient(135deg,#7a4a06,#c98a12 60%,#f2c14e)}
 
 
 /* ---- daily slip ---- */
@@ -6929,6 +6930,25 @@ new MutationObserver(()=>{if(!tidyOn())return;const f=document.querySelector('#m
   if(!fl.length)return;const d=document.createElement('details');d.className='tdmore';d.innerHTML='<summary>خيارات إضافية</summary>';const host=fl[0].parentElement;host.appendChild(d);fl.forEach(x=>d.appendChild(x))}).observe(document.getElementById('ovl')||document.body,{childList:true,subtree:true});
 /* 7) «المزيد»: the admin settings group folds into one row */
 {const _m2=V.more;if(_m2)V.more=()=>{const h=_m2();if(!tidyOn())return h;return h.replace(/<div class="mgrp"><h4>الإدارة والإعدادات<\/h4>/,'<details class="mgrp tdset"><summary><h4>⚙️ الإدارة والإعدادات</h4></summary>').replace(/(<details class="mgrp tdset">[\s\S]*?)<\/div>(\s*<div class="mgrp"><h4>الحساب)/,'$1</details>$2')}}
+
+/* ---- investment boxes move to the spending page (demo first: window.ROSHAN_BXSP; live switch: features → bxsp) ----
+   one card «الصناديق الاستثمارية» with the total of all boxes; tapping it opens the boxes page with every box card */
+const bxspOn=()=>!!window.ROSHAN_BXSP||(!!window.ROSHAN_BXSP_LIVE&&typeof fOn==='function'&&fOn('bxsp'));
+{const _tn=tidyNav;tidyNav=function(){_tn.apply(this,arguments);if(!bxspOn()||!window.V2T)return;const T=k=>V2T.find(t=>t.k===k);
+  const m=T('money');if(m)m.kids=m.kids.filter(([k])=>k!=='boxes');
+  const e=T('exp');if(e&&!e.kids.some(([k])=>k==='boxes'))e.kids=[...e.kids,['boxes','الصناديق']]}}
+{const _ht5=hubTabs;hubTabs=function(v){let h=_ht5.apply(this,arguments);if(!bxspOn())return h;
+  h=h.replace(/<a href="#boxes"[^>]*>[\s\S]*?<\/a>/g,'');
+  if(v==='boxes')h=h.replace(/<a href="#spend" class="">/,'<a href="#spend" class="on">');return h}}
+function bxspCard(){const rows=BOXES.map(([k,l,ic])=>({k,l,ic,...bxData(k)}));const T=f=>r2s(rows.reduce((a,r)=>a+SPN(r[f]),0));
+  return `<button type="button" class="wcard bxall" data-bxall>
+   <div class="wtop"><span>الصناديق</span><span class="wic2">💰</span></div><b class="wname">الصناديق الاستثمارية</b>
+   <div class="wbal"><small>إجمالي الأرصدة · ${esc(RG().label)}</small>${cur$(T('rem'))}<small>${rows.map(r=>r.ic+' '+esc(r.l.replace('صندوق ',''))+' '+fm(r.rem)).join(' · ')}</small></div>
+   <div class="wmini"><span>الإيراد<b class="n">${fm(T('inn'))}</b></span><span>المصروف<b class="n">${fm(T('out'))}</b></span><span>الرصيد<b class="n">${fm(T('rem'))}</b></span></div></button>`}
+{const _sp=V.spend;V.spend=function(){const h=_sp.apply(this,arguments);if(!bxspOn()||!h.includes('splist')||typeof BOXES==='undefined'||!can('boxes'))return h;
+  return h.replace(/<\/div>\s*$/,bxspCard()+'</div>')}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('[data-bxall]'))return;tabState.bx=null;location.hash='boxes';scrollTo(0,0)});
+{const _bx=V.boxes;V.boxes=function(){const h=_bx.apply(this,arguments);return bxspOn()?h.replace('<h2>الصناديق</h2>','<h2>الصناديق الاستثمارية</h2>'):h}}
 
 }
 </script>
