@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.232"><meta name="roshan-built" content="2026-12-18 12:58"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.233"><meta name="roshan-built" content="2026-12-25 10:24"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -310,6 +310,8 @@ body.tidy .splist .wcard .wmini{display:none}
 details.tdset>summary{list-style:none;cursor:pointer}details.tdset>summary h4::after{content:' ▾';color:var(--mute)}details.tdset[open]>summary h4::after{content:' ▴'}
 .wcard.bxall{background:linear-gradient(135deg,#7a4a06,#c98a12 60%,#f2c14e)}
 html:not(:has(#intro)),html:not(:has(#intro)) body{background:var(--soft2)!important}
+.sptrip:has(> span:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+body.fix25 .hcs{overflow:hidden}
 
 
 /* ---- daily slip ---- */
@@ -3951,10 +3953,10 @@ function spMoves(pot,inMonth=true){const R=RG();const ok=x=>{const d=String(x).s
   return m.sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.at||'').localeCompare(a.at||''))}
 function spPot(pot){
   if(pot==='br'){const brs=gfB(myBranches().filter(b=>salesBranches(S).includes(b)));const by={};let inn=0,out=0,wh=0,rem=0;const src={};
-    brs.forEach(b=>by[b]={cash:0,gas:0,fuel:0,other:0,wh:0,rem:0,n:0});
-    spDaysR().filter(d=>brs.includes(d.branch)).forEach(d=>{const r=adjRow(d),x=by[d.branch];x.n++;x.cash+=SPN(r.cash);['gas','fuel','other'].forEach(k=>x[k]+=SPN(r[k]));x.rem+=SPN(r.cash)-SPN(r.gas)-SPN(r.fuel)-SPN(r.other)-SPN(r.pd)});
-    brs.forEach(b=>{const x=by[b];inn+=x.cash;out+=x.gas+x.fuel+x.other;wh+=x.wh;rem+=x.rem;src['daily:'+b]=x.cash});
-    return {inn,out,rem,wh,by,src,open:0}}
+    brs.forEach(b=>by[b]={cash:0,gas:0,fuel:0,other:0,wh:0,rem:0,n:0,pd:0});
+    spDaysR().filter(d=>brs.includes(d.branch)).forEach(d=>{const r=adjRow(d),x=by[d.branch];x.n++;x.cash+=SPN(r.cash);['gas','fuel','other'].forEach(k=>x[k]+=SPN(r[k]));x.rem+=SPN(r.cash)-SPN(r.gas)-SPN(r.fuel)-SPN(r.other)-SPN(r.pd);x.pd+=SPN(r.pd)});
+    let pd=0;brs.forEach(b=>{const x=by[b];inn+=x.cash;out+=x.gas+x.fuel+x.other;wh+=x.wh;rem+=x.rem;pd+=x.pd;src['daily:'+b]=x.cash});
+    return {inn,out,rem,wh,by,src,open:0,pd:r2s(pd)}}
   const cur0=spMoves(pot),old=spMoves(pot,false).filter(r=>!isPend(r)),cur=cur0.filter(r=>!isPend(r));const bal=a=>a.reduce((s,r)=>s+(r.dir==='in'?1:-1)*SPN(r.amt),0);
   const inn=cur.filter(r=>r.dir==='in').reduce((s,r)=>s+SPN(r.amt),0),out=cur.filter(r=>r.dir==='out').reduce((s,r)=>s+SPN(r.amt),0),open=bal(old);
   const pend=(A.spend||[]).filter(r=>r.pot===pot&&isPend(r)),pendT=r2s(pend.reduce((a,r)=>a+SPN(r.amt),0));
@@ -3971,7 +3973,9 @@ function salOf(s){const n=Number(ymEnd(VM).slice(8));const m=(s.m||{})[VM]||{};c
 function fxPaid(f){return (A.spend||[]).filter(r=>r.pot==='fixed'&&r.dir==='out'&&r.fxId===f.id&&String(r.date).startsWith(VM)).reduce((a,r)=>a+SPN(r.amt),0)}
 function coPaid(c){const m=(A.spend||[]).filter(r=>(r.pot==='co'||r.pot==='wh'||r.pot==='dly')&&r.dir==='out'&&r.coId===c.id&&String(r.date).startsWith(VM));return {co:m.filter(r=>r.pot==='co').reduce((a,r)=>a+SPN(r.amt),0),wh:m.filter(r=>r.pot==='wh').reduce((a,r)=>a+SPN(r.amt),0),n:m.length}}
 const cur$=v=>`<b class="n">${fm(v)}<small class="cur">ر.س</small></b>`;
-const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span><span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
+const brPdOn=()=>!!window.ROSHAN_FIXPD||(typeof fOn==='function'&&!!window.ROSHAN_FIXPD_LIVE&&fOn('fixpd'));
+if(brPdOn())document.body.classList.add('fix25');
+const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span>${brPdOn()&&p.pd>0.009?`<span><small>سحبيات الشركاء</small><b class="n">${fm(p.pd)}</b></span>`:''}<span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
 V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
   return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(RG().label)} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>${rgChip()}
@@ -3991,7 +3995,7 @@ function spDetail(k,opt={}){const P=POTS.find(p=>p[0]===k);const p=spPot(k);
   const head=(opt.my?'':`<div style="display:flex;justify-content:space-between;gap:8px"><button type="button" class="btn sm" data-spback>‹ المصروفات</button><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-copyrep="spend" aria-label="نسخ">📋 نسخ</button><button type="button" class="btn sm pri" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير تقرير البطاقة</button></span></div>`)+`${rgChip()}
    <div class="wcard ${P[3]} big"><div class="wtop"><span>${P[1]}</span><span class="wic2">${P[2]}</span></div><div class="wbal"><small>المتبقي</small>${cur$(p.rem-(p.pendT||0))}${p.open?`<small>رصيد سابق ${fm(p.open)} ر.س</small>`:''}</div>${spTrip(p)}${spBudBar(k)}</div>${k==='wh'?whAdminBox():''}`;
   if(k==='br'){const rows=spDaysR().filter(d=>p.by[d.branch]).flatMap(d=>expRowsOf(d).filter(e=>e.c!=='wh'&&e.c!=='pd').map(e=>({d,e}))).sort((a,b)=>String(b.d.date).localeCompare(a.d.date));const cl=c=>(EXC.find(x=>x[0]===c)||[])[2]||c;
-    return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
+    return head+`<div class="wvsrcs">${Object.entries(p.by).map(([b,x])=>`<div class="wvsrc"><div class="wsh" style="cursor:default"><span class="wic">🏪</span><span class="wst"><b>فرع ${esc(b)}</b><small>نقد ${fm(x.cash)} · غاز ${fm(x.gas)} · بنزين ${fm(x.fuel)} · أخرى ${fm(x.other)}${brPdOn()&&x.pd>0.009?` · سحبيات الشركاء ${fm(x.pd)}`:''}</small></span><span class="wcol"><b class="n">${fm(x.gas+x.fuel+x.other)}</b><small>مصروف</small></span><span class="wcol"><b class="n good">${fm(x.rem)}</b><small>متبقي</small></span></div></div>`).join('')}</div>
      <div class="card"><header><h3>مصروفات الفروع بالتفصيل</h3><small>${rows.length} بند</small></header><div class="wdays">${rows.map(({d,e})=>`<div><span>${esc(d.branch)} · ${esc(dl2(d.date))}<small> — ${esc(cl(e.c))}${e.n?' · '+esc(e.n):''}</small></span><b class="n">${fm(e.a)}</b></div>`).join('')||'<div class="empty">ما فيه مصروفات هالشهر</div>'}</div></div>`}
   const acts=`<div class="spacts">${canEd('spend')?`<button type="button" class="btn" data-spin="${k}">＋ إضافة إيراد</button>`:''}${isAdmin()&&k!=='br'?`<button type="button" class="btn" data-spretf="${k}">↩️ إرجاع للمحفظة</button>`:''}${k==='wh'&&!(isPartner()&&!canEd('spend'))?`<button type="button" class="btn pri" data-spout="wh">− صرف من العهدة</button>`:''}${k==='dly'&&canEd('spend')?`<button type="button" class="btn pri" data-spout="dly">− مصروف يومي</button>`:''}</div>`;
   let items='';
