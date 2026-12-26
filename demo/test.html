@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_FIXPD=1</script><meta name="roshan-ver" content="1.0.233"><meta name="roshan-built" content="2026-12-25 10:24"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.234"><meta name="roshan-built" content="2026-12-26 20:52"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3973,7 +3973,7 @@ function salOf(s){const n=Number(ymEnd(VM).slice(8));const m=(s.m||{})[VM]||{};c
 function fxPaid(f){return (A.spend||[]).filter(r=>r.pot==='fixed'&&r.dir==='out'&&r.fxId===f.id&&String(r.date).startsWith(VM)).reduce((a,r)=>a+SPN(r.amt),0)}
 function coPaid(c){const m=(A.spend||[]).filter(r=>(r.pot==='co'||r.pot==='wh'||r.pot==='dly')&&r.dir==='out'&&r.coId===c.id&&String(r.date).startsWith(VM));return {co:m.filter(r=>r.pot==='co').reduce((a,r)=>a+SPN(r.amt),0),wh:m.filter(r=>r.pot==='wh').reduce((a,r)=>a+SPN(r.amt),0),n:m.length}}
 const cur$=v=>`<b class="n">${fm(v)}<small class="cur">ر.س</small></b>`;
-const brPdOn=()=>!!window.ROSHAN_FIXPD||(typeof fOn==='function'&&!!window.ROSHAN_FIXPD_LIVE&&fOn('fixpd'));
+const brPdOn=()=>true;
 if(brPdOn())document.body.classList.add('fix25');
 const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span>${brPdOn()&&p.pd>0.009?`<span><small>سحبيات الشركاء</small><b class="n">${fm(p.pd)}</b></span>`:''}<span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
 V.spend=()=>{
