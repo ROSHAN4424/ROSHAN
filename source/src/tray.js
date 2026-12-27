@@ -8,7 +8,7 @@ const trayVia=v=>viaLbl(v||'cash');
 const trayParts=T=>T&&T.via==='split'&&T.split?Object.entries(T.split).filter(p=>Number(p[1])>0):[[(T&&T.via)||'cash',Number(T&&T.a)||0]];
 const trayViaT=T=>T&&T.via==='split'?trayParts(T).map(([k,v])=>trayVia(k)+' '+fm(v)).join(' + '):trayVia(T&&T.via);
 const trayCash=T=>trayParts(T).filter(p=>p[0]==='cash').reduce((a,p)=>a+(Number(p[1])||0),0);
-const tray2On=()=>!!window.ROSHAN_TRAY2||(!!window.ROSHAN_TRAY2_LIVE);
+const tray2On=()=>true;
 function trayHtml(x){if(!trayOn()||!x||!x.via||x.rf&&!x.tray)return '';const T=x.tray,B=x.trayBack;
   if(!T)return x.st==='open'?`<div class="trayb"><button type="button" class="btn sm" data-trayadd="${esc(x.id)}">🍽️ تأمين الصواني</button></div>`:'';
   const head=`🍽️ <b>صواني ${fm(T.n)}</b> · تأمين <b class="n">${fm(T.a)}</b> ر.س · ${esc(trayViaT(T))}`;

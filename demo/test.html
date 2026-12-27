@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_TRAY2=1</script><meta name="roshan-ver" content="1.0.239"><meta name="roshan-built" content="2026-12-27 22:20"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.240"><meta name="roshan-built" content="2026-12-27 22:23"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6973,7 +6973,7 @@ const trayVia=v=>viaLbl(v||'cash');
 const trayParts=T=>T&&T.via==='split'&&T.split?Object.entries(T.split).filter(p=>Number(p[1])>0):[[(T&&T.via)||'cash',Number(T&&T.a)||0]];
 const trayViaT=T=>T&&T.via==='split'?trayParts(T).map(([k,v])=>trayVia(k)+' '+fm(v)).join(' + '):trayVia(T&&T.via);
 const trayCash=T=>trayParts(T).filter(p=>p[0]==='cash').reduce((a,p)=>a+(Number(p[1])||0),0);
-const tray2On=()=>!!window.ROSHAN_TRAY2||(!!window.ROSHAN_TRAY2_LIVE);
+const tray2On=()=>true;
 function trayHtml(x){if(!trayOn()||!x||!x.via||x.rf&&!x.tray)return '';const T=x.tray,B=x.trayBack;
   if(!T)return x.st==='open'?`<div class="trayb"><button type="button" class="btn sm" data-trayadd="${esc(x.id)}">🍽️ تأمين الصواني</button></div>`:'';
   const head=`🍽️ <b>صواني ${fm(T.n)}</b> · تأمين <b class="n">${fm(T.a)}</b> ر.س · ${esc(trayViaT(T))}`;
