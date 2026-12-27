@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.243"><meta name="roshan-built" content="2026-12-27 22:43"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.244"><meta name="roshan-built" content="2026-12-27 22:47"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6745,7 +6745,7 @@ function pushDiff(){if(!PSEEN||!ME||!pushUrl())return;const nm=ME.name||ME.usern
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{if(!PQ.length)pushBase()}catch(e){}return o}}
 
 /* the card on «المزيد» */
-function pushCard(){if(!ME)return '';const st=pushState();if(st==='local')return '';const off=pushOff();
+function pushCard(){if(!ME||!isAdmin())return '';const st=pushState();if(st==='local')return '';const off=pushOff();
   const line={home:'افتح البرنامج من الأيقونة اللي على الشاشة الرئيسية — الإشعارات ما تشتغل من سفاري',nosup:'هذا الجهاز أو المتصفح ما يدعم الإشعارات',denied:'الإشعارات مقفلة لهذا البرنامج — افتح إعدادات الجوال ← الإشعارات ← ROSHAN وشغّلها',
     on:'مفعّلة على هذا الجوال ✓',off:'يوصلك تنبيه على شاشة الجوال حتى لو البرنامج مقفل'}[st];
   const cats=PUSH_CATS.filter(([k])=>k==='daily'||k==='wh'?isAdmin()||ME.role==='entry'||ME.role==='wh':k==='ack'?ME.role==='wh'||isAdmin():true);

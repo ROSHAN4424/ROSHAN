@@ -51,7 +51,7 @@ function pushDiff(){if(!PSEEN||!ME||!pushUrl())return;const nm=ME.name||ME.usern
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{if(!PQ.length)pushBase()}catch(e){}return o}}
 
 /* the card on «المزيد» */
-function pushCard(){if(!ME)return '';const st=pushState();if(st==='local')return '';const off=pushOff();
+function pushCard(){if(!ME||!isAdmin())return '';const st=pushState();if(st==='local')return '';const off=pushOff();
   const line={home:'افتح البرنامج من الأيقونة اللي على الشاشة الرئيسية — الإشعارات ما تشتغل من سفاري',nosup:'هذا الجهاز أو المتصفح ما يدعم الإشعارات',denied:'الإشعارات مقفلة لهذا البرنامج — افتح إعدادات الجوال ← الإشعارات ← ROSHAN وشغّلها',
     on:'مفعّلة على هذا الجوال ✓',off:'يوصلك تنبيه على شاشة الجوال حتى لو البرنامج مقفل'}[st];
   const cats=PUSH_CATS.filter(([k])=>k==='daily'||k==='wh'?isAdmin()||ME.role==='entry'||ME.role==='wh':k==='ack'?ME.role==='wh'||isAdmin():true);
