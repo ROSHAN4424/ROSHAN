@@ -304,14 +304,14 @@ function dpWidget(segK,aK,title){const f=$('#mf');if(!f)return;const seg=f.query
 const SPL=o=>o.via==='split'?Object.keys(o).filter(k=>k.startsWith('p_')).reduce((s,k)=>s+(Number(o[k])||0),0):(Number(o.a)||0);
 function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;if(x){const LK=evLinked();const lk=evPartsOf(x).find(p=>LK[evKey(p)]);if(lk)return toast('مبالغ المناسبة #'+(x.no||'')+' مضافة في يومية '+LK[evKey(lk)].date+' — للتعديل شيلها من اليومية أول',4000)}const bs=myBranches().filter(b=>salesBranches(S).includes(b));
   openForm({title:x?'تعديل مناسبة'+(x.no?' #'+x.no:''):'🎉 مناسبة جديدة',hint:'سجّل المناسبة ومبلغها والعربون هنا للمتابعة — ياخذ رقم تلقائي.<br>يوم المناسبة تضيف المبالغ في اليومية: في النقد أو البنك اضغط <b>«＋ مناسبة»</b> واختر رقمها.',
-    row:x?{...x,via:x.via||'cash',...Object.fromEntries(Object.entries(x.split||{}).map(([k,v])=>['p_'+k,v]))}:{date:todayIso(),via:'cash',branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
+    row:x?{...x,...(typeof trayRow==='function'?trayRow(x):{}),via:x.via||'cash',...Object.fromEntries(Object.entries(x.split||{}).map(([k,v])=>['p_'+k,v]))}:{date:todayIso(),via:'cash',tr_via:'cash',branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
     fields:[...(bs.length>1?[{k:'branch',l:'الفرع',t:'seg',w:1,req:1,o:()=>bs.map(b=>[b,b])}]:[]),{k:'ed',l:'تاريخ المناسبة',t:'date',req:1},
       {k:'tot',l:'إجمالي مبلغ الطلب',t:'num',req:1,valid:(v,o)=>v>0?(SPL(o)>v?'العربون أكبر من الإجمالي':''):'اكتب إجمالي الطلب'},
       {k:'via',l:'وين وصل العربون',t:'seg',w:1,req:1,o:()=>[...DEP_VIA(),['split','✂️ مقسّم']]},
       {k:'a',l:'العربون',t:'num',req:1,show:o=>o.via!=='split',valid:v=>v>0?'':'اكتب مبلغ العربون'},
       ...DEP_VIA().map(([k,l],i)=>({k:'p_'+k,l:'العربون — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.via==='split',valid:i?null:(v,o)=>SPL(o)>0?'':'اكتب مبلغ العربون لكل طريقة'})),{k:'date',l:'تاريخ استلام العربون',t:'date',req:1},
-      {k:'ph',l:'رقم الزبون',t:'text',req:1},{k:'pl',l:'مكان المناسبة',t:'text'},{k:'n',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
+      {k:'ph',l:'رقم الزبون',t:'text',req:1},{k:'pl',l:'مكان المناسبة',t:'text'},{k:'n',l:'ملاحظة',t:'text',w:1},...(typeof trayFields==='function'?trayFields(x):[])],
+    onSave:o=>{if(typeof trayTake==='function')trayTake(o,x);if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
       const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.via==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.via==='split'){const ks=Object.keys(sp);if(ks.length===1){o.via=ks[0];o.a=sp[ks[0]];o.split=null}else{o.split=sp;o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}}else o.split=null;
       if(x){Object.assign(x,o,{edited:ME.username});audit('تعديل','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(o.a))}
