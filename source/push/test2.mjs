@@ -1,0 +1,13 @@
+import W from './worker.js';
+import fs from 'node:fs';
+const K=JSON.parse(fs.readFileSync('keys.json'));
+const store={};const env={ROSHAN:{get:async(k,t)=>store[k]?JSON.parse(store[k]):null,put:async(k,v)=>{store[k]=v}}};
+let calls=0;globalThis.fetch=async()=>{calls++;return {status:201}};
+import nodeCrypto from 'node:crypto';const ua=nodeCrypto.createECDH('prime256v1');ua.generateKeys();
+const sub={endpoint:'https://web.push.apple.com/x',keys:{p256dh:Buffer.from(ua.getPublicKey()).toString('base64url'),auth:nodeCrypto.randomBytes(16).toString('base64url')}};
+const td=new Date(Date.now()+3*3600e3).toISOString().slice(0,10),tm=new Date(Date.now()+27*3600e3).toISOString().slice(0,10);
+let r=await W.fetch(new Request('https://x/',{method:'GET'}),env);console.log('get',await r.text());
+r=await W.fetch(new Request('https://x/',{method:'POST',body:JSON.stringify({k:K.tok,plan:{items:[{id:'a',on:td,msgs:[{sub,title:'t',body:'b'},{sub,title:'t2'}]},{id:'b',on:tm,msgs:[{sub,title:'x'}]}]}})}),env);console.log('plan',await r.text());
+let p=[];await W.scheduled({}, env, {waitUntil:x=>p.push(x)});await Promise.all(p);console.log('calls after cron',calls,'sent',store.sent);
+p=[];await W.scheduled({}, env, {waitUntil:x=>p.push(x)});await Promise.all(p);console.log('calls after 2nd cron (no dup)',calls);
+r=await W.fetch(new Request('https://x/',{method:'GET'}),{});console.log('get no kv',await r.text());

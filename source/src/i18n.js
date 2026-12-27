@@ -1,0 +1,65 @@
+/* ================= Language (Arabic / English) ================= */
+const LANG=(()=>{try{return localStorage.getItem('roshan-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
+const I18N=__I18N__;
+let TRX=null;
+const AR_RE=/[\u0600-\u06FF]/;
+function trStr(s){
+  if(LANG!=='en'||!s||!AR_RE.test(s))return s;
+  if(!TRX){const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    TRX=new RegExp('(?<![\\u0600-\\u06FF])('+ks.join('|')+')(?![\\u0600-\\u06FF])','g')}
+  return s.replace(TRX,m=>I18N[m]).replace(/،/g,',').replace(/؟/g,'?').replace(/[«»]/g,'"').replace(/؛/g,';');
+}
+function trText(n){
+  const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+  const t=n.nodeValue;if(!AR_RE.test(t))return;
+  if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.textContent);
+  const x=trStr(t);if(x!==t)n.nodeValue=x;
+}
+function trNode(root){
+  if(LANG!=='en'||!root)return;
+  if(root.nodeType===3)return trText(root);
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const a=[];while(n=w.nextNode())a.push(n);a.forEach(trText);
+  const els=[root,...root.querySelectorAll('[placeholder],[title],[aria-label],[alt]')];
+  for(const el of els){if(!el.getAttribute)continue;for(const at of ['placeholder','title','aria-label','alt']){const v=el.getAttribute(at);if(v&&AR_RE.test(v))el.setAttribute(at,trStr(v))}}
+}
+{const b=document.getElementById('langBtn');if(b){b.textContent=LANG==='en'?'العربية':'English';b.onclick=()=>setLang(LANG==='en'?'ar':'en')}}
+function setLang(l){try{localStorage.setItem('roshan-lang',l)}catch(e){}location.reload()}
+if(LANG==='en'){
+  document.documentElement.lang='en';document.documentElement.dir='ltr';document.title='ROSHAN';
+  trNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&AR_RE.test(v))m.target.setAttribute(m.attributeName,trStr(v))}else m.addedNodes.forEach(trNode)}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+}
+
+/* ================= text size (drag slider) ================= */
+const FS_MIN=80,FS_MAX=140;
+function getFS(){try{const v=Number(localStorage.getItem('roshan-fs'));return v>=FS_MIN&&v<=FS_MAX?v:100}catch(e){return 100}}
+function applyFS(v){['view','ovl','pop','lockBar'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.zoom=v===100?'':(v/100)});const o=document.getElementById('fsVal');if(o)o.textContent=v+'%'}
+applyFS(getFS());
+
+/* ================= opening intro + chime ================= */
+const SND_ON=()=>{try{return localStorage.getItem('roshan-snd')!=='off'}catch(e){return true}};
+let AC=null,chimed=false;
+function chime(){
+  if(chimed||!SND_ON())return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();
+    if(AC.state==='suspended'){AC.resume().then(()=>{if(AC.state==='running')playChime()}).catch(()=>{});return}playChime()}catch(e){}
+}
+function playChime(){
+  if(chimed)return;chimed=true;const t0=AC.currentTime+.03,out=AC.createGain();out.gain.value=.55;out.connect(AC.destination);
+  const note=(f,t,d,v)=>{[[1,'sine',v],[2,'triangle',v*.18],[3.01,'sine',v*.06]].forEach(([m,ty,g])=>{const o=AC.createOscillator(),e=AC.createGain();o.type=ty;o.frequency.value=f*m;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.012);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e);e.connect(out);o.start(t);o.stop(t+d+.05)})};
+  [[523.25,0],[659.25,.11],[783.99,.22],[1046.5,.36]].forEach(([f,t])=>note(f,t0+t,1.1,.22));
+  [523.25,783.99,1318.5].forEach(f=>note(f,t0+.62,1.8,.11));
+}
+(function intro(){
+  const el=document.getElementById('intro');if(!el)return;const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(LANG==='en'){const s=el.querySelector('.in-sub');if(s)s.textContent='Roshan Sweets'}
+  chime();
+  const kick=()=>{chime();document.removeEventListener('pointerdown',kick,true);document.removeEventListener('keydown',kick,true)};
+  document.addEventListener('pointerdown',kick,true);document.addEventListener('keydown',kick,true);
+  setTimeout(()=>{document.removeEventListener('pointerdown',kick,true);document.removeEventListener('keydown',kick,true)},9000);
+  let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),600)};
+  setTimeout(()=>el.classList.add('logo'),fast?200:1400);setTimeout(end,fast?900:2900);
+  el.addEventListener('click',()=>{chime();el.classList.add('logo');setTimeout(end,350)});
+})();
