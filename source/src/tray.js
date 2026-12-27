@@ -9,7 +9,7 @@ const trayParts=T=>T&&T.via==='split'&&T.split?Object.entries(T.split).filter(p=
 const trayViaT=T=>T&&T.via==='split'?trayParts(T).map(([k,v])=>trayVia(k)+' '+fm(v)).join(' + '):trayVia(T&&T.via);
 const trayCash=T=>trayParts(T).filter(p=>p[0]==='cash').reduce((a,p)=>a+(Number(p[1])||0),0);
 const tray2On=()=>true;
-const tray3On=()=>!!window.ROSHAN_TRAY3;
+const tray3On=()=>true;
 /* the refund goes back the way the insurance came in; a partial refund is shared out in the same proportions */
 function trayAlloc(T,a){const P=trayParts(T),tot=P.reduce((s,p)=>s+(Number(p[1])||0),0)||1;let left=r2s(a);const out={};P.forEach(([k,v],i)=>{const x=i===P.length-1?left:r2s(a*(Number(v)||0)/tot);out[k]=x;left=r2s(left-x)});return out}
 function trayBy(T,a){const al=trayAlloc(T,a),ks=Object.keys(al).filter(k=>al[k]>0.009);return ks.length>1?{via:'split',split:Object.fromEntries(ks.map(k=>[k,al[k]]))}:{via:ks[0]||trayParts(T)[0][0],split:null}}
