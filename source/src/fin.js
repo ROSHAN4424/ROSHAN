@@ -100,6 +100,7 @@ const RPT=()=>{const brs=myBranches().filter(b=>salesBranches(S).includes(b)),mo
    ['whrep','i-spend','التقرير الشامل للمستودع','الوارد والمصروف حسب المصدر والصنف وديون الموردين','whrep','whrep',()=>{tabState.sp='wh'}],
    ['bx','i-fund','الصناديق','الإيراد والمصروف والرصيد — كلها أو صندوق واحد','boxes','boxes',()=>{},[['كل الصناديق',()=>{tabState.bx=null}],...BOXES.map(b=>[b[2]+' '+b[1],()=>{tabState.bx=b[0]}])]]]],
  ['📋 أخرى',[...(fOn('deps')?[['deposits','i-files','عرابين المناسبات','القادمة والسابقة — رقم الزبون والمكان والمبلغ','deposits','deposits',()=>{}]]:[]),
+   ...(fOn('deps')&&typeof trayRptOn==='function'&&trayRptOn()?[['traysum','i-files','تأمين الصواني','المستلم والمرجّع والمحتفظ فيه والباقي عند الزبائن — بطريقة الدفع','deposits','traysum',()=>{}]]:[]),
    ['tax','i-tax','إقرار ضريبة القيمة المضافة','الربع الحالي: الإقرار وتحليل الإيرادات والمشتريات','tax','tax',()=>{}]],1]]};
 function reportsList(){
   const rows=RPT().map(([g,items,closed])=>{const its=items.filter(x=>can(x[4])&&(!x[7]||x[7].length));if(!its.length)return '';const st=(tabState.acc||{})['rp-'+g];

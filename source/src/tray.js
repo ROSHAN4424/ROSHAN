@@ -99,3 +99,24 @@ PDF.tray=()=>{const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x||!x.tray)
     '<h2 data-b>البيانات</h2>'+ptable([{h:'البند',v:r=>r[0]},{h:'التفاصيل',v:r=>r[1]}],info)+
     '<h2 data-b>الحركات</h2>'+ptable([{h:'الحركة',v:p=>p.t},{h:'الطريقة',v:p=>trayVia(p.k).replace(/^\S+ /,'')},{h:'التاريخ',v:p=>p.d},{h:'المبلغ',v:p=>p.a,n:1}],rows,['الصافي عندنا','','',rows.reduce((s,p)=>s+p.a,0)])+pfoot()}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trayxp]');if(!b)return;e.preventDefault();tabState.evId=b.dataset.trayxp;exportSheet('tray')});
+/* report «تأمين الصواني» (reports → أخرى): the month's tray insurance in one place */
+const trayRptOn=()=>trayOn()&&!!window.ROSHAN_TRAYRPT;
+XP_NAME.traysum='تأمين الصواني';
+PDF.traysum=()=>{const R=RG(),bs=myBranches(),inR=d=>d&&String(d)>=R.from&&String(d)<=R.to;const N=x=>Number(x)||0;
+  const all=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.tray);
+  const heldAt=x=>String(x.tray.date)<=R.to&&!(x.trayBack&&String(x.trayBack.date)<=R.to);
+  const rows=all.filter(x=>inR(x.tray.date)||(x.trayBack&&inR(x.trayBack.date))||heldAt(x)).sort((a,b)=>String(a.tray.date).localeCompare(b.tray.date));
+  const by={};const add=(k,f,v)=>{by[k]=by[k]||{in:0,out:0,held:0};by[k][f]+=v};
+  let inA=0,inN=0,outA=0,keep=0,heldA=0,heldN=0;
+  rows.forEach(x=>{const T=x.tray,B=x.trayBack;
+    if(inR(T.date)){inA+=N(T.a);inN+=N(T.n);trayParts(T).forEach(([k,v])=>add(k,'in',N(v)))}
+    if(B&&inR(B.date)){outA+=N(B.a);keep+=Math.max(0,N(T.a)-N(B.a));trayParts(B).filter(p=>N(p[1])>0).forEach(([k,v])=>add(k,'out',N(v)))}
+    if(heldAt(x)){heldA+=N(T.a);heldN+=N(T.n);trayParts(T).forEach(([k,v])=>add(k,'held',N(v)))}});
+  const st=x=>{const B=x.trayBack;if(!B||String(B.date)>R.to)return 'عند الزبون';return B.ok?'رجعت سليمة':'رجعت '+B.n+'/'+x.tray.n+(B.dmg?' · كسر':'')};
+  const ways=Object.entries(by).map(([k,v])=>({k,...v}));
+  return {name:'تأمين-الصواني-'+R.from.slice(0,7),html:pdfHead('تأمين الصواني',null,['باقي عند الزبائن',fm(heldA)+' ر.س'])+
+    pk([['استلمنا خلال الفترة',r2s(inA)],['رجّعنا للزبائن',r2s(outA)],['محتفظين فيه',r2s(keep)],['باقي عند الزبائن',r2s(heldA)]])+
+    `<p style="margin:6px 0 10px;font-size:12px">استلمنا ${fm(inN)} صينية · باقي عند الزبائن ${fm(heldN)} صينية. التأمين مبلغ أمانة يرجع للزبون — ما يدخل ضمن إيرادات المحل ولا مالية روشان.</p>`+
+    '<h2 data-b>حسب طريقة الدفع</h2>'+ptable([{h:'الطريقة',v:w=>trayVia(w.k).replace(/^\S+ /,'')},{h:'استلمنا',v:w=>r2s(w.in),n:1},{h:'رجّعنا',v:w=>r2s(w.out),n:1},{h:'باقي عند الزبائن',v:w=>r2s(w.held),n:1}],ways,['الإجمالي',r2s(inA),r2s(outA),r2s(heldA)])+
+    '<h2 data-b>التأمينات</h2>'+ptable([{h:'المناسبة',v:x=>'#'+(x.no||'')+' · '+(x.ed||'')},{h:'الزبون',v:x=>x.ph||'—'},{h:'الفرع',v:x=>x.branch},{h:'استلام',v:x=>x.tray.date},{h:'صواني',v:x=>x.tray.n},{h:'الطريقة',v:x=>trayViaT(x.tray).replace(/[💵🏦]\s?/g,'')},{h:'الحالة',v:st},{h:'التأمين',v:x=>N(x.tray.a),n:1},{h:'المرجّع',v:x=>x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0,n:1}],rows,
+      ['الإجمالي','','','','','','',r2s(rows.reduce((s,x)=>s+N(x.tray.a),0)),r2s(rows.reduce((s,x)=>s+(x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0),0))])+pfoot()}};
