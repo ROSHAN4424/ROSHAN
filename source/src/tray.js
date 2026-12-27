@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 {const _dv=V.deposits;V.deposits=function(){const h=_dv.apply(this,arguments);if(!trayOn())return h;const bs=myBranches();
   const held=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.tray&&!x.trayBack);if(!held.length)return h;
   const S=held.reduce((s,x)=>s+(Number(x.tray.a)||0),0),N=held.reduce((s,x)=>s+(Number(x.tray.n)||0),0),C=held.reduce((s,x)=>s+trayCash(x.tray),0);
-  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين الصواني عند الزبائن',S,N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية'))}}
+  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين صواني ما رجعت (عندنا)',S,N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية'))}}
 /* reminder: trays still out 3+ days after the event */
 {const _al2=alertsList;alertsList=function(){const out=_al2.apply(this,arguments);try{if(trayOn()&&(can('deposits')||isAdmin())){const td=todayIso(),mb=myBranches();
   (A.deps||[]).filter(x=>mb.includes(x.branch)&&x.tray&&!x.trayBack&&!x.rf&&x.ed).forEach(x=>{const d=Math.round((new Date(td+'T00:00')-new Date(x.ed+'T00:00'))/864e5);
@@ -84,8 +84,8 @@ document.addEventListener('input',e=>{if(!tray2On()||!e.target.closest||!e.targe
 {const _dh=depHomeCard;depHomeCard=function(){const h=_dh.apply(this,arguments);try{if(!trayOn()||!fOn('deps')||!can('deposits'))return h;const mb=myBranches();
   const held=(A.deps||[]).filter(x=>mb.includes(x.branch)&&x.tray&&!x.trayBack&&!x.rf);if(!held.length)return h;
   const S=held.reduce((s,x)=>s+(Number(x.tray.a)||0),0),N=held.reduce((s,x)=>s+(Number(x.tray.n)||0),0);
-  if(h&&h.includes('</small></span><b class="n">'))return h.replace('</small></span><b class="n">',`</small><small class="trayh">🍽️ تأمين صواني عند الزبائن <b class="n">${fm(S)}</b> ر.س · ${fm(N)} صينية — خارج المالية</small></span><b class="n">`);
-  return h+`<a class="dephc" href="#deposits"><span class="i1">🍽️</span><span class="t"><b>تأمين الصواني عند الزبائن · ${held.length}</b><small>${fm(N)} صينية — خارج المالية</small></span><b class="n">${fm(S)}<small> ر.س</small></b></a>`}catch(e){return h}}}
+  if(h&&h.includes('</small></span><b class="n">'))return h.replace('</small></span><b class="n">',`</small><small class="trayh">🍽️ تأمين صواني ما رجعت (عندنا) <b class="n">${fm(S)}</b> ر.س · ${fm(N)} صينية — خارج المالية</small></span><b class="n">`);
+  return h+`<a class="dephc" href="#deposits"><span class="i1">🍽️</span><span class="t"><b>تأمين صواني ما رجعت (عندنا) · ${held.length}</b><small>${fm(N)} صينية — خارج المالية</small></span><b class="n">${fm(S)}<small> ر.س</small></b></a>`}catch(e){return h}}}
 /* export: a receipt of the tray insurance for one event (PDF / image / share, from the export sheet) */
 XP_NAME.tray='تأمين الصواني';
 PDF.tray=()=>{const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x||!x.tray)return {name:'تأمين الصواني',html:''};const T=x.tray,B=x.trayBack;
@@ -114,9 +114,9 @@ PDF.traysum=()=>{const R=RG(),bs=myBranches(),inR=d=>d&&String(d)>=R.from&&Strin
     if(heldAt(x)){heldA+=N(T.a);heldN+=N(T.n);trayParts(T).forEach(([k,v])=>add(k,'held',N(v)))}});
   const st=x=>{const B=x.trayBack;if(!B||String(B.date)>R.to)return 'عند الزبون';return B.ok?'رجعت سليمة':'رجعت '+B.n+'/'+x.tray.n+(B.dmg?' · كسر':'')};
   const ways=Object.entries(by).map(([k,v])=>({k,...v}));
-  return {name:'تأمين-الصواني-'+R.from.slice(0,7),html:pdfHead('تأمين الصواني',null,['باقي عند الزبائن',fm(heldA)+' ر.س'])+
-    pk([['استلمنا خلال الفترة',r2s(inA)],['رجّعنا للزبائن',r2s(outA)],['محتفظين فيه',r2s(keep)],['باقي عند الزبائن',r2s(heldA)]])+
-    `<p style="margin:6px 0 10px;font-size:12px">استلمنا ${fm(inN)} صينية · باقي عند الزبائن ${fm(heldN)} صينية. التأمين مبلغ أمانة يرجع للزبون — ما يدخل ضمن إيرادات المحل ولا مالية روشان.</p>`+
-    '<h2 data-b>حسب طريقة الدفع</h2>'+ptable([{h:'الطريقة',v:w=>trayVia(w.k).replace(/^\S+ /,'')},{h:'استلمنا',v:w=>r2s(w.in),n:1},{h:'رجّعنا',v:w=>r2s(w.out),n:1},{h:'باقي عند الزبائن',v:w=>r2s(w.held),n:1}],ways,['الإجمالي',r2s(inA),r2s(outA),r2s(heldA)])+
+  return {name:'تأمين-الصواني-'+R.from.slice(0,7),html:pdfHead('تأمين الصواني',null,['تأمين صواني ما رجعت (عندنا)',fm(heldA)+' ر.س'])+
+    pk([['استلمنا خلال الفترة',r2s(inA)],['رجّعنا للزبائن',r2s(outA)],['محتفظين فيه',r2s(keep)],['تأمين صواني ما رجعت (عندنا)',r2s(heldA)]])+
+    `<p style="margin:6px 0 10px;font-size:12px">استلمنا ${fm(inN)} صينية · صواني ما رجعت ${fm(heldN)} صينية وتأمينها عندنا. التأمين مبلغ أمانة يرجع للزبون — ما يدخل ضمن إيرادات المحل ولا مالية روشان.</p>`+
+    '<h2 data-b>حسب طريقة الدفع</h2>'+ptable([{h:'الطريقة',v:w=>trayVia(w.k).replace(/^\S+ /,'')},{h:'استلمنا',v:w=>r2s(w.in),n:1},{h:'رجّعنا',v:w=>r2s(w.out),n:1},{h:'ما رجعت (عندنا)',v:w=>r2s(w.held),n:1}],ways,['الإجمالي',r2s(inA),r2s(outA),r2s(heldA)])+
     '<h2 data-b>التأمينات</h2>'+ptable([{h:'المناسبة',v:x=>'#'+(x.no||'')+' · '+(x.ed||'')},{h:'الزبون',v:x=>x.ph||'—'},{h:'الفرع',v:x=>x.branch},{h:'استلام',v:x=>x.tray.date},{h:'صواني',v:x=>x.tray.n},{h:'الطريقة',v:x=>trayViaT(x.tray).replace(/[💵🏦]\s?/g,'')},{h:'الحالة',v:st},{h:'التأمين',v:x=>N(x.tray.a),n:1},{h:'المرجّع',v:x=>x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0,n:1}],rows,
       ['الإجمالي','','','','','','',r2s(rows.reduce((s,x)=>s+N(x.tray.a),0)),r2s(rows.reduce((s,x)=>s+(x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0),0))])+pfoot()}};
