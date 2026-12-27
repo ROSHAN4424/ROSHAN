@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.240"><meta name="roshan-built" content="2026-12-27 22:23"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_TRAY3=1</script><meta name="roshan-ver" content="1.0.241"><meta name="roshan-built" content="2026-12-27 22:34"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -6974,10 +6974,14 @@ const trayParts=T=>T&&T.via==='split'&&T.split?Object.entries(T.split).filter(p=
 const trayViaT=T=>T&&T.via==='split'?trayParts(T).map(([k,v])=>trayVia(k)+' '+fm(v)).join(' + '):trayVia(T&&T.via);
 const trayCash=T=>trayParts(T).filter(p=>p[0]==='cash').reduce((a,p)=>a+(Number(p[1])||0),0);
 const tray2On=()=>true;
+const tray3On=()=>!!window.ROSHAN_TRAY3;
+/* the refund goes back the way the insurance came in; a partial refund is shared out in the same proportions */
+function trayAlloc(T,a){const P=trayParts(T),tot=P.reduce((s,p)=>s+(Number(p[1])||0),0)||1;let left=r2s(a);const out={};P.forEach(([k,v],i)=>{const x=i===P.length-1?left:r2s(a*(Number(v)||0)/tot);out[k]=x;left=r2s(left-x)});return out}
+function trayBy(T,a){const al=trayAlloc(T,a),ks=Object.keys(al).filter(k=>al[k]>0.009);return ks.length>1?{via:'split',split:Object.fromEntries(ks.map(k=>[k,al[k]]))}:{via:ks[0]||trayParts(T)[0][0],split:null}}
 function trayHtml(x){if(!trayOn()||!x||!x.via||x.rf&&!x.tray)return '';const T=x.tray,B=x.trayBack;
   if(!T)return x.st==='open'?`<div class="trayb"><button type="button" class="btn sm" data-trayadd="${esc(x.id)}">🍽️ تأمين الصواني</button></div>`:'';
   const head=`🍽️ <b>صواني ${fm(T.n)}</b> · تأمين <b class="n">${fm(T.a)}</b> ر.س · ${esc(trayViaT(T))}`;
-  if(B){const kept=r2s((Number(T.a)||0)-(Number(B.a)||0));return `<div class="trayc ok"><div>${head}</div><small>${B.ok?'✓ رجعت سليمة':'⚠️ رجعت '+fm(B.n)+' من '+fm(T.n)+(B.n<T.n?' — ناقصة':'')+(B.dmg?' · فيها كسر':'')} · ${esc(dl2(B.date))} · رجّعنا للزبون <b class="n">${fm(B.a)}</b> ر.س ${esc(trayVia(B.via))}${kept>0.009?` · محتفظين بـ ${fm(kept)} (خارج المالية)`:''}${B.by?' · '+esc(nameOf(B.by)):''}${B.n2?' · '+esc(B.n2):''}</small>
+  if(B){const kept=r2s((Number(T.a)||0)-(Number(B.a)||0));return `<div class="trayc ok"><div>${head}</div><small>${B.ok?'✓ رجعت سليمة':'⚠️ رجعت '+fm(B.n)+' من '+fm(T.n)+(B.n<T.n?' — ناقصة':'')+(B.dmg?' · فيها كسر':'')} · ${esc(dl2(B.date))} · رجّعنا للزبون <b class="n">${fm(B.a)}</b> ر.س ${esc(B.via==='split'?trayViaT(B):trayVia(B.via))}${kept>0.009?` · محتفظين بـ ${fm(kept)} (خارج المالية)`:''}${B.by?' · '+esc(nameOf(B.by)):''}${B.n2?' · '+esc(B.n2):''}</small>
     ${isAdmin()?`<div class="trayb"><button type="button" class="btn sm" data-trayundo="${esc(x.id)}">تراجع</button></div>`:''}</div>`}
   return `<div class="trayc"><div>${head}</div><small>⏳ الصواني عند الزبون من ${esc(dl2(T.date))} — التأمين عند ${T.via==='cash'?'الكاشير':T.via==='split'?(trayCash(T)?'الكاشير والحساب':'الحسابات'):'الحساب'} وما يدخل مالية روشان${T.by?' · '+esc(nameOf(T.by)):''}</small>
    <div class="trayb"><button type="button" class="btn sm pri" data-trayback="${esc(x.id)}">↩ إرجاع الصواني</button><button type="button" class="btn sm" data-trayadd="${esc(x.id)}">✏️ تعديل</button></div></div>`}
@@ -6989,15 +6993,15 @@ function trayForm(id){const x=trayDep(id);if(!x)return toast('ما لقيت ال
       audit(T?'تعديل':'إضافة','تأمين الصواني','مناسبة #'+(x.no||'')+' · '+t.n+' صينية · '+fm(t.a)+' · '+trayViaT(t));commit('تم حفظ تأمين الصواني','deps')},
     onDel:T&&(isAdmin()||T.by===ME.username)?()=>{delete x.tray;audit('حذف','تأمين الصواني','مناسبة #'+(x.no||''));commit('تم الحذف','deps')}:null});trayWidget()}
 function trayBackForm(id){const x=trayDep(id);if(!x||!x.tray)return;const T=x.tray;
-  openForm({title:'↩ إرجاع الصواني'+(x.no?' — مناسبة #'+x.no:''),hint:`أخذ <b>${fm(T.n)}</b> صينية وتأمين <b class="n">${fm(T.a)}</b> ر.س (${esc(trayViaT(T))}).<br>إذا رجعت كاملة وسليمة يرجع التأمين كامل. المبلغ اللي ما يرجع يبقى <b>خارج مالية روشان</b>.`,
+  openForm({title:'↩ إرجاع الصواني'+(x.no?' — مناسبة #'+x.no:''),hint:`أخذ <b>${fm(T.n)}</b> صينية وتأمين <b class="n">${fm(T.a)}</b> ر.س (${esc(trayViaT(T))}).<br>إذا رجعت كاملة وسليمة يرجع التأمين كامل${tray3On()?' بنفس طريقة الدفع':''}. المبلغ اللي ما يرجع يبقى <b>خارج مالية روشان</b>.${tray3On()?'<br><span id="trRef"></span>':''}`,
     row:{st:'ok',n:T.n,a:T.a,via:T.via==='split'?trayParts(T)[0][0]:T.via,date:todayIso()},
     fields:[{k:'st',l:'حالة الصواني',t:'seg',w:1,req:1,o:()=>[['ok','✓ كاملة وسليمة'],['bad','⚠️ ناقصة أو فيها كسر']]},
       {k:'n',l:'عدد الصواني الراجعة',t:'num',req:1,show:o=>o.st==='bad',valid:(v,o)=>o.st!=='bad'||(v>=0&&v<=T.n)?'':'العدد بين 0 و '+T.n},
       {k:'dmg',l:'فيها كسر؟',t:'seg',w:1,show:o=>o.st==='bad',o:()=>[['','لا'],['1','نعم']]},
       {k:'a',l:'المبلغ المرجّع للزبون',t:'num',req:1,show:o=>o.st==='bad',valid:(v,o)=>o.st!=='bad'||(v>=0&&v<=Number(T.a)+0.001)?'':'المبلغ بين 0 و '+fm(T.a)},
-      {k:'via',l:'رجّعناه عن طريق',t:'seg',w:1,req:1,o:()=>DEP_VIA()},{k:'date',l:'تاريخ الإرجاع',t:'date',req:1},{k:'n2',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{const ok=o.st!=='bad';x.trayBack={ok,n:ok?T.n:Number(o.n)||0,dmg:ok?false:!!o.dmg,a:ok?Number(T.a)||0:r2s(Number(o.a)||0),via:o.via||T.via,date:o.date,n2:o.n2||null,by:ME.username,at:new Date().toISOString()};
-      audit('إرجاع','تأمين الصواني','مناسبة #'+(x.no||'')+' · رجعت '+x.trayBack.n+'/'+T.n+(ok?' سليمة':'')+' · مرجّع '+fm(x.trayBack.a));commit(ok?'تم إرجاع الصواني والتأمين ✓':'تم تسجيل الإرجاع','deps')}})}
+      ...(tray3On()?[]:[{k:'via',l:'رجّعناه عن طريق',t:'seg',w:1,req:1,o:()=>DEP_VIA()}]),{k:'date',l:'تاريخ الإرجاع',t:'date',req:1},{k:'n2',l:'ملاحظة',t:'text',w:1}],
+    onSave:o=>{const ok=o.st!=='bad';x.trayBack={ok,n:ok?T.n:Number(o.n)||0,dmg:ok?false:!!o.dmg,a:ok?Number(T.a)||0:r2s(Number(o.a)||0),...(tray3On()?trayBy(T,ok?Number(T.a)||0:Number(o.a)||0):{via:o.via||T.via}),date:o.date,n2:o.n2||null,by:ME.username,at:new Date().toISOString()};
+      audit('إرجاع','تأمين الصواني','مناسبة #'+(x.no||'')+' · رجعت '+x.trayBack.n+'/'+T.n+(ok?' سليمة':'')+' · مرجّع '+fm(x.trayBack.a));commit(ok?'تم إرجاع الصواني والتأمين ✓':'تم تسجيل الإرجاع','deps')}});if(tray3On()){const f=$('#mf');const upd=()=>{const el=document.getElementById('trRef');if(!el||!f)return;const st=(f.querySelector('.seg[data-k="st"]')||{dataset:{}}).dataset.v;const ai=f.querySelector('[data-k="a"]');const a=st==='bad'?Number(ai&&ai.value)||0:Number(T.a)||0;const al=trayAlloc(T,a);el.innerHTML='↩ يرجع للزبون: <b>'+Object.entries(al).filter(p=>p[1]>0.009).map(([k,v])=>esc(trayVia(k))+' '+fm(v)).join(' + ')+(a>0?'':'0')+'</b> ر.س'};if(f){f.addEventListener('input',upd);f.addEventListener('change',upd);f.addEventListener('click',()=>setTimeout(upd,0))}upd()}}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
   if(b=t.closest('[data-trayadd]')){e.preventDefault();trayForm(b.dataset.trayadd);return}
   if(b=t.closest('[data-trayback]')){e.preventDefault();trayBackForm(b.dataset.trayback);return}
