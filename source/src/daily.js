@@ -311,12 +311,12 @@ function depForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;if(x){const
       {k:'a',l:'العربون',t:'num',req:1,show:o=>o.via!=='split',valid:v=>v>0?'':'اكتب مبلغ العربون'},
       ...DEP_VIA().map(([k,l],i)=>({k:'p_'+k,l:'العربون — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.via==='split',valid:i?null:(v,o)=>SPL(o)>0?'':'اكتب مبلغ العربون لكل طريقة'})),{k:'date',l:'تاريخ استلام العربون',t:'date',req:1},
       {k:'ph',l:'رقم الزبون',t:'text',req:1},{k:'pl',l:'مكان المناسبة',t:'text'},{k:'n',l:'ملاحظة',t:'text',w:1},...(typeof trayFields==='function'?trayFields(x):[])],
-    onSave:o=>{if(typeof trayTake==='function')trayTake(o,x);if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
+    onSave:o=>{if(typeof trayTakeDep==='function')trayTakeDep(o,x);if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
       const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.via==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.via==='split'){const ks=Object.keys(sp);if(ks.length===1){o.via=ks[0];o.a=sp[ks[0]];o.split=null}else{o.split=sp;o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}}else o.split=null;
       if(x){Object.assign(x,o,{edited:ME.username});audit('تعديل','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(o.a))}
       else{A.deps=A.deps||[];const no=1+Math.max(0,...A.deps.map(d=>Number(d.no)||0));A.deps.push({...o,no,id:uid('dc'),by:ME.username,at:new Date().toISOString()});audit('إضافة','العرابين','مناسبة #'+no+' · عربون '+fm(o.a)+' · '+viaTxt(o))}commit('تم حفظ المناسبة','deps')},
-    onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null});dpWidget('via','a','وين وصل العربون')}
+    onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','العرابين','مناسبة #'+(x.no||'')+' · عربون '+fm(x.a));commit('تم الحذف','deps')}:null});dpWidget('via','a','وين وصل العربون');if(typeof trayWidget==='function')trayWidget()}
 const depCashForm=depForm;
 function depDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت العربون');const {x}=f;const CS=!!f.cash;const paid=Number(x.a0??x.a)||0,rem=x.tot?Math.max(0,(Number(x.tot)||0)-paid):'';const br=CS?x.branch:f.r.branch;
   openForm({title:'تسديد باقي المناسبة'+(x.no?' #'+x.no:''),hint:`العربون <b class="n">${fm(paid)}</b> ر.س${x.tot?` من إجمالي <b class="n">${fm(x.tot)}</b> — الباقي <b class="n">${fm(rem)}</b> ر.س`:''}<br>بعد ما تسجّل التسديد، أضف المبالغ في يومية <b>فرع ${esc(br)}</b>: في النقد أو البنك اضغط «＋ مناسبة» واختر <b>#${esc(x.no||'')}</b>.`,
