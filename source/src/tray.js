@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 {const _dv=V.deposits;V.deposits=function(){const h=_dv.apply(this,arguments);if(!trayOn())return h;const bs=myBranches();
   const held=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.tray&&!x.trayBack);if(!held.length)return h;
   const S=held.reduce((s,x)=>s+(Number(x.tray.a)||0),0),N=held.reduce((s,x)=>s+(Number(x.tray.n)||0),0),C=held.reduce((s,x)=>s+trayCash(x.tray),0);
-  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين صواني ما رجعت (عندنا)',S,N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية'))}}
+  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين صواني ما رجعت (عندنا)',S,(typeof ux2On==='function'&&ux2On()?N+' صينية · '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد '+fm(C):''):N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية')))}}
 /* reminder: trays still out 3+ days after the event */
 {const _al2=alertsList;alertsList=function(){const out=_al2.apply(this,arguments);try{if(trayOn()&&(can('deposits')||isAdmin())){const td=todayIso(),mb=myBranches();
   (A.deps||[]).filter(x=>mb.includes(x.branch)&&x.tray&&!x.trayBack&&!x.rf&&x.ed).forEach(x=>{const d=Math.round((new Date(td+'T00:00')-new Date(x.ed+'T00:00'))/864e5);

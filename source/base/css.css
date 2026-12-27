@@ -305,3 +305,28 @@ body.fix25 .hcs{overflow:hidden}
 .trayb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media (prefers-color-scheme:dark){.trayc{background:#3a2f17;border-color:#5b4a22}.trayc.ok{background:#173426;border-color:#245a3e}}
 .dephc .trayh{display:block;margin-top:2px}
+/* ---- ux2 ---- */
+body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#a35400!important}
+body.ux2 .wcard.wdep{color:#2b1a00}
+body.ux2 .wcard.wdep .wmini span{background:rgba(255,255,255,.42);color:#2b1a00}
+body.ux2 .wcard.wdep .wmini b,body.ux2 .wcard.wdep .wname,body.ux2 .wcard.wdep .wbal{color:#2b1a00}
+body.ux2 .dch.ok:not(.on) b{color:#0b6b43}
+body.ux2 .pr.neg .n{color:#c22121}
+body.ux2 .dch small,body.ux2 .wmini span,body.ux2 .hbr small,body.ux2 .salnums span{font-size:12px}
+body.ux2 :is(.spx,.depb a,[data-ndall],.hh1b a,.hcmp,.colall button,.rgflt,.pdh button){position:relative}
+body.ux2 :is(.spx,[data-ndall],.hh1b a,.hcmp,.colall button)::after{content:'';position:absolute;inset:-9px -7px}
+body.ux2 .depb a::after{content:'';position:absolute;inset:-12px -3px}
+body.ux2 .spx{width:40px;height:40px;display:inline-grid;place-items:center}
+body.ux2:has(#view .rgbar) .ah .mpill{display:none}
+body.ux2 .rv .rvx small{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.ux2 .ph p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+body.ux2 .ph p.open{-webkit-line-clamp:unset;display:block}
+body.ux2 .ux2hide{display:none!important}
+body.ux2 .salsum{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:10px 0 2px}
+body.ux2 .salsum span{background:var(--soft2,#f3f1fb);border-radius:12px;padding:8px 10px;display:grid;gap:2px}
+body.ux2 .salsum small{font-size:12px;color:var(--mute,#667)}
+body.ux2 .salsum b{font-size:17px}
+body.ux2 .salmore{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#e5e3f0);background:var(--card,#fff);font:inherit;font-size:13px;color:var(--p,#5a1fd1)}
+body.ux2 .salc.salmin:not(.salopen) :is(.salnums,.saldocs,.salbtn){display:none}
+@media (prefers-color-scheme:dark){body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#ffb454!important}body.ux2 .dch.ok:not(.on) b{color:#4ddc9a}body.ux2 .pr.neg .n{color:#ff7a7a}}
+body.ux2 .salc.salmin .salsum{margin-top:2px}

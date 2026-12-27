@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1</script><meta name="roshan-ver" content="1.0.247"><meta name="roshan-built" content="2026-12-27 22:59"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_UX2=1</script><meta name="roshan-ver" content="1.0.248"><meta name="roshan-built" content="2026-12-28 01:37"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -317,6 +317,31 @@ body.fix25 .hcs{overflow:hidden}
 .trayb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media (prefers-color-scheme:dark){.trayc{background:#3a2f17;border-color:#5b4a22}.trayc.ok{background:#173426;border-color:#245a3e}}
 .dephc .trayh{display:block;margin-top:2px}
+/* ---- ux2 ---- */
+body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#a35400!important}
+body.ux2 .wcard.wdep{color:#2b1a00}
+body.ux2 .wcard.wdep .wmini span{background:rgba(255,255,255,.42);color:#2b1a00}
+body.ux2 .wcard.wdep .wmini b,body.ux2 .wcard.wdep .wname,body.ux2 .wcard.wdep .wbal{color:#2b1a00}
+body.ux2 .dch.ok:not(.on) b{color:#0b6b43}
+body.ux2 .pr.neg .n{color:#c22121}
+body.ux2 .dch small,body.ux2 .wmini span,body.ux2 .hbr small,body.ux2 .salnums span{font-size:12px}
+body.ux2 :is(.spx,.depb a,[data-ndall],.hh1b a,.hcmp,.colall button,.rgflt,.pdh button){position:relative}
+body.ux2 :is(.spx,[data-ndall],.hh1b a,.hcmp,.colall button)::after{content:'';position:absolute;inset:-9px -7px}
+body.ux2 .depb a::after{content:'';position:absolute;inset:-12px -3px}
+body.ux2 .spx{width:40px;height:40px;display:inline-grid;place-items:center}
+body.ux2:has(#view .rgbar) .ah .mpill{display:none}
+body.ux2 .rv .rvx small{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.ux2 .ph p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+body.ux2 .ph p.open{-webkit-line-clamp:unset;display:block}
+body.ux2 .ux2hide{display:none!important}
+body.ux2 .salsum{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:10px 0 2px}
+body.ux2 .salsum span{background:var(--soft2,#f3f1fb);border-radius:12px;padding:8px 10px;display:grid;gap:2px}
+body.ux2 .salsum small{font-size:12px;color:var(--mute,#667)}
+body.ux2 .salsum b{font-size:17px}
+body.ux2 .salmore{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#e5e3f0);background:var(--card,#fff);font:inherit;font-size:13px;color:var(--p,#5a1fd1)}
+body.ux2 .salc.salmin:not(.salopen) :is(.salnums,.saldocs,.salbtn){display:none}
+@media (prefers-color-scheme:dark){body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#ffb454!important}body.ux2 .dch.ok:not(.on) b{color:#4ddc9a}body.ux2 .pr.neg .n{color:#ff7a7a}}
+body.ux2 .salc.salmin .salsum{margin-top:2px}
 
 
 /* ---- daily slip ---- */
@@ -7011,7 +7036,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 {const _dv=V.deposits;V.deposits=function(){const h=_dv.apply(this,arguments);if(!trayOn())return h;const bs=myBranches();
   const held=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.tray&&!x.trayBack);if(!held.length)return h;
   const S=held.reduce((s,x)=>s+(Number(x.tray.a)||0),0),N=held.reduce((s,x)=>s+(Number(x.tray.n)||0),0),C=held.reduce((s,x)=>s+trayCash(x.tray),0);
-  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين صواني ما رجعت (عندنا)',S,N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية'))}}
+  return h.replace('<div class="kpis">','<div class="kpis">'+kpi('🍽️ تأمين صواني ما رجعت (عندنا)',S,(typeof ux2On==='function'&&ux2On()?N+' صينية · '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد '+fm(C):''):N+' صينية عند '+held.length+(held.length>2&&held.length<11?' زبائن':' زبون')+(C?' · نقد عند الكاشير '+fm(C):'')+' — خارج المالية')))}}
 /* reminder: trays still out 3+ days after the event */
 {const _al2=alertsList;alertsList=function(){const out=_al2.apply(this,arguments);try{if(trayOn()&&(can('deposits')||isAdmin())){const td=todayIso(),mb=myBranches();
   (A.deps||[]).filter(x=>mb.includes(x.branch)&&x.tray&&!x.trayBack&&!x.rf&&x.ed).forEach(x=>{const d=Math.round((new Date(td+'T00:00')-new Date(x.ed+'T00:00'))/864e5);
@@ -7086,6 +7111,25 @@ PDF.traysum=()=>{const R=RG(),bs=myBranches(),inR=d=>d&&String(d)>=R.from&&Strin
     '<h2 data-b>حسب طريقة الدفع</h2>'+ptable([{h:'الطريقة',v:w=>trayVia(w.k).replace(/^\S+ /,'')},{h:'استلمنا',v:w=>r2s(w.in),n:1},{h:'رجّعنا',v:w=>r2s(w.out),n:1},{h:'ما رجعت (عندنا)',v:w=>r2s(w.held),n:1}],ways,['الإجمالي',r2s(inA),r2s(outA),r2s(heldA)])+
     '<h2 data-b>التأمينات</h2>'+ptable([{h:'المناسبة',v:x=>'#'+(x.no||'')+' · '+(x.ed||'')},{h:'الزبون',v:x=>x.ph||'—'},{h:'الفرع',v:x=>x.branch},{h:'استلام',v:x=>x.tray.date},{h:'صواني',v:x=>x.tray.n},{h:'الطريقة',v:x=>trayViaT(x.tray).replace(/[💵🏦]\s?/g,'')},{h:'الحالة',v:st},{h:'التأمين',v:x=>N(x.tray.a),n:1},{h:'المرجّع',v:x=>x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0,n:1}],rows,
       ['الإجمالي','','','','','','',r2s(rows.reduce((s,x)=>s+N(x.tray.a),0)),r2s(rows.reduce((s,x)=>s+(x.trayBack&&String(x.trayBack.date)<=R.to?N(x.trayBack.a):0),0))])+pfoot()}};
+
+/* ---- UI/UX pass 2 (demo first: window.ROSHAN_UX2; live: features → ux2) ----
+   readable contrast, bigger tap areas, one month picker per screen, no tiny text,
+   compact salary cards, tidier event page, no cut-off lines, one-line page notes */
+const ux2On=()=>!!window.ROSHAN_UX2||(!!window.ROSHAN_UX2_LIVE&&typeof fOn==='function'&&fOn('ux2'));
+if(ux2On())document.body.classList.add('ux2');
+function ux2After(){if(!ux2On())return;const v=$('#view');if(!v)return;const r=cur();
+  /* salaries: each employee shows name + due + left; the rest opens on tap */
+  if(r==='salaries'||r==='payroll')v.querySelectorAll('.salc:not([data-ux2])').forEach(c=>{c.dataset.ux2='1';const nums=c.querySelector('.salnums');if(!nums)return;
+    const get=l=>{const s=[...nums.children].find(x=>(x.querySelector('small,em,i,label')||x).textContent.trim().startsWith(l)||x.textContent.trim().startsWith(l));return s?(s.querySelector('b')||s).textContent.trim():''};
+    const due=get('المستحق'),left=get('المتبقي');const sum=document.createElement('div');sum.className='salsum';
+    sum.innerHTML=`<span><small>المستحق</small><b class="n">${esc(due)}</b></span><span><small>المتبقي له</small><b class="n">${esc(left)}</b></span><button type="button" class="salmore" aria-expanded="false">التفاصيل ⌄</button>`;
+    nums.before(sum);c.classList.add('salmin')});
+  /* event orders: hide empty number boxes */
+  if(r==='deposits')v.querySelectorAll('.kpis .kpi').forEach(k=>{const n=(k.querySelector('b,.n')||{}).textContent||'';const s=(k.querySelector(':scope>small')||{}).textContent||'';if(/^\s*0\s*(ر\.س)?\s*$/.test(n.replace(/ر\.س/,''))&&/^[\s—-]*$/.test(s))k.classList.add('ux2hide')})}
+{const _r2=render;render=function(){const x=_r2.apply(this,arguments);try{ux2After()}catch(e){}return x}}
+document.addEventListener('click',e=>{if(!ux2On()||!e.target.closest)return;
+  const m=e.target.closest('.salmore');if(m){const c=m.closest('.salc');const o=c.classList.toggle('salopen');m.setAttribute('aria-expanded',o);m.textContent=o?'إخفاء ⌃':'التفاصيل ⌄';return}
+  const p=e.target.closest('.ph p');if(p){p.classList.toggle('open')}});
 
 }
 </script>
