@@ -100,7 +100,7 @@ PDF.tray=()=>{const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x||!x.tray)
     '<h2 data-b>الحركات</h2>'+ptable([{h:'الحركة',v:p=>p.t},{h:'الطريقة',v:p=>trayVia(p.k).replace(/^\S+ /,'')},{h:'التاريخ',v:p=>p.d},{h:'المبلغ',v:p=>p.a,n:1}],rows,['الصافي عندنا','','',rows.reduce((s,p)=>s+p.a,0)])+pfoot()}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trayxp]');if(!b)return;e.preventDefault();tabState.evId=b.dataset.trayxp;exportSheet('tray')});
 /* report «تأمين الصواني» (reports → أخرى): the month's tray insurance in one place */
-const trayRptOn=()=>trayOn()&&!!window.ROSHAN_TRAYRPT;
+const trayRptOn=()=>trayOn();
 XP_NAME.traysum='تأمين الصواني';
 PDF.traysum=()=>{const R=RG(),bs=myBranches(),inR=d=>d&&String(d)>=R.from&&String(d)<=R.to;const N=x=>Number(x)||0;
   const all=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.tray);
