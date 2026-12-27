@@ -30,7 +30,7 @@ function pdfHead(title,sub,right){
   const no='RSH-'+VM.replace('-','')+'-'+String(Math.abs([...title].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%900+100);
   const d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
   return `<div class="ih" data-b><div class="ilogo"><img src="${(typeof brandLogoUrl==='function'&&brandLogoUrl())||WM_P}" alt="ROSHAN"></div><div class="ittl"><div class="en">${esc(en)}</div><div class="ar">${esc(title)}</div></div></div>
-  <div class="ib" data-b><div class="ifrom"><b>${esc(S.shop||'حلويات روشان')}</b><div>${(S.biz||A.biz||{}).vat?'الرقم الضريبي: '+esc((S.biz||A.biz).vat):'برنامج حسابات روشان'}${(A.biz||{}).cr?' · س.ت '+esc(A.biz.cr):''}</div><div>${esc(sub||'الفترة: '+mName())}</div></div>
+  <div class="ib" data-b><div class="ifrom"><b>${esc((S.shop&&typeof S.shop==='object'?S.shop.name:S.shop)||'حلويات روشان')}</b><div>${(S.biz||A.biz||{}).vat?'الرقم الضريبي: '+esc((S.biz||A.biz).vat):'برنامج حسابات روشان'}${(A.biz||{}).cr?' · س.ت '+esc(A.biz.cr):''}</div><div>${esc(sub||'الفترة: '+mName())}</div></div>
    ${right?`<div class="ibal"><small>${esc(right[0])}</small><b>${esc(right[1])}</b></div>`:''}</div>
   <div class="im" data-b><div class="imt"><span>رقم المستند</span><b dir="ltr">${no}</b></div><div class="imt"><span>الفترة</span><b>${esc(mName())}</b></div><div class="imt"><span>تاريخ الإصدار</span><b dir="ltr">${dd}</b></div><div class="imt"><span>المسؤول عن الشهر</span><b>${esc(monthOwner()||'—')}</b></div><div class="imt"><span>أعدّه</span><b>${esc(ME?ME.name:'')}</b></div></div>`}
 const pfoot=()=>`<div class="ft" data-b>أُعدّ بواسطة ${esc(ME?ME.name:'')} · ${new Date().toLocaleString('en-GB')} · برنامج حسابات روشان</div>`;
