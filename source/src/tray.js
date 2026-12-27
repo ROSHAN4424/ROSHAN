@@ -2,7 +2,7 @@
    A refundable deposit for serving trays, inside an event order. It is held money only:
    it never enters the dailies, the wallet, the cards or the profit. The cashier takes it,
    and gives it back when the trays come back. Stored on the event: x.tray, x.trayBack. */
-const trayOn=()=>!!window.ROSHAN_TRAY||(!!window.ROSHAN_TRAY_LIVE&&typeof fOn==='function'&&fOn('tray'));
+const trayOn=()=>!!window.ROSHAN_TRAY||(typeof fOn==='function'?fOn('tray'):true);
 const trayDep=id=>(A.deps||[]).find(d=>d.id===id);
 const trayVia=v=>viaLbl(v||'cash');
 function trayHtml(x){if(!trayOn()||!x||!x.via||x.rf&&!x.tray)return '';const T=x.tray,B=x.trayBack;
@@ -52,3 +52,9 @@ function trayRow(x){const T=x&&x.tray;return T?{tr_a:T.a,tr_n:T.n,tr_via:T.via}:
 function trayTake(o,x){if(!('tr_a' in o)&&!('tr_n' in o))return;const a=r2s(Number(o.tr_a)||0),n=Number(o.tr_n)||0,via=o.tr_via||'cash';delete o.tr_a;delete o.tr_n;delete o.tr_via;
   const T=x&&x.tray;if(a>0&&n>0)o.tray={...(T||{}),n,a,via,date:(T&&T.date)||o.date||todayIso(),by:(T&&T.by)||ME.username,at:(T&&T.at)||new Date().toISOString()};
   else if(T&&!x.trayBack)o.tray=null}
+/* home: total tray insurance held, on the event-orders card (or its own card when no event is open) */
+{const _dh=depHomeCard;depHomeCard=function(){const h=_dh.apply(this,arguments);try{if(!trayOn()||!fOn('deps')||!can('deposits'))return h;const mb=myBranches();
+  const held=(A.deps||[]).filter(x=>mb.includes(x.branch)&&x.tray&&!x.trayBack&&!x.rf);if(!held.length)return h;
+  const S=held.reduce((s,x)=>s+(Number(x.tray.a)||0),0),N=held.reduce((s,x)=>s+(Number(x.tray.n)||0),0);
+  if(h&&h.includes('</small></span><b class="n">'))return h.replace('</small></span><b class="n">',`</small><small class="trayh">🍽️ تأمين صواني عند الزبائن <b class="n">${fm(S)}</b> ر.س · ${fm(N)} صينية — خارج المالية</small></span><b class="n">`);
+  return h+`<a class="dephc" href="#deposits"><span class="i1">🍽️</span><span class="t"><b>تأمين الصواني عند الزبائن · ${held.length}</b><small>${fm(N)} صينية — خارج المالية</small></span><b class="n">${fm(S)}<small> ر.س</small></b></a>`}catch(e){return h}}}

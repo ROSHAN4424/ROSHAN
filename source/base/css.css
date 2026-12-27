@@ -304,3 +304,4 @@ body.fix25 .hcs{overflow:hidden}
 .trayc.ok{background:#eefaf3;border-color:#bfe8cf}.trayc small{color:var(--mut,#667);line-height:1.6}
 .trayb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media (prefers-color-scheme:dark){.trayc{background:#3a2f17;border-color:#5b4a22}.trayc.ok{background:#173426;border-color:#245a3e}}
+.dephc .trayh{display:block;margin-top:2px}
