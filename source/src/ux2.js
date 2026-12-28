@@ -1,7 +1,7 @@
 /* ---- UI/UX pass 2 (demo first: window.ROSHAN_UX2; live: features → ux2) ----
    readable contrast, bigger tap areas, one month picker per screen, no tiny text,
    compact salary cards, tidier event page, no cut-off lines, one-line page notes */
-const ux2On=()=>!!window.ROSHAN_UX2||(!!window.ROSHAN_UX2_LIVE&&typeof fOn==='function'&&fOn('ux2'));
+const ux2On=()=>!!window.ROSHAN_UX2||(typeof fOn==='function'?fOn('ux2'):true);
 if(ux2On())document.body.classList.add('ux2');
 function ux2After(){if(!ux2On())return;const v=$('#view');if(!v)return;const r=cur();
   /* salaries: each employee shows name + due + left; the rest opens on tap */
