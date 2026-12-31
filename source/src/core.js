@@ -112,7 +112,7 @@ async function safeSet(id,body){const ref=DB.doc('kv/'+id);
 async function flush(){
   if(flushing)return;flushing=true;
   try{
-    if(!DB){lsSet('roshan-local-v2',{A,ARCH});dirty.clear();setSync('محفوظ على هذا الجهاز فقط','err');return}
+    if(!DB){lsSet(LSP+'v2',{A,ARCH});dirty.clear();setSync('محفوظ على هذا الجهاز فقط','err');return}
     while(dirty.size){const k=[...dirty][0];dirty.delete(k);
       const docs=docsFor(k);
       for(const id in docs){const body=docs[id];if(FB_ON){body.lvl=lvlOf(id);if(body.lvl==='s'&&!fullRead())continue}const js=JSON.stringify(body);if(lastSent[id]===js)continue;
@@ -128,7 +128,9 @@ function commit(msg,...keys){
   clearTimeout(flushT);setSync('تعديلات غير محفوظة…','busy');flushT=setTimeout(flush,700);
   refreshView();if(msg)toast(msg);render();
 }
-async function saveDoc(path,body){if(DB)return DB.doc(path).set(body);lsSet('roshan-local-'+path.replace('/','-'),body)}
+/* the demo keeps its own local data, apart from anything else on this site */
+const LSP=window.ROSHAN_DEMO?'roshan-demo5-':'roshan-local-';
+async function saveDoc(path,body){if(DB)return DB.doc(path).set(body);lsSet(LSP+path.replace('/','-'),body)}
 let PDOPEN=null;
 function applySnapshot(snap){
   const inc={},legacy={};let legacyYm=null;
@@ -194,12 +196,15 @@ async function startDb(force){
     clearTimeout(timer);setSync(e.code==='revoked'?'انتهت صلاحية الوصول':'انقطع الاتصال بالبيانات','err');if(!loaded)boot()});
 }
 function loadLocal(){
-  const st=lsGet('roshan-local-v2');if(st&&st.A){A=Object.assign(A,st.A);DATA_KEYS.forEach(k=>A[k]=A[k]||[]);ARCH=st.ARCH||{months:{}}}
-  const u=lsGet('roshan-local-kv-users');if(u)USERS=u.list||[];const a=lsGet('roshan-local-kv-auth');if(a)AUTH=a;
+  const st=lsGet(LSP+'v2');if(st&&st.A){A=Object.assign(A,st.A);DATA_KEYS.forEach(k=>A[k]=A[k]||[]);ARCH=st.ARCH||{months:{}}}
+  const u=lsGet(LSP+'kv-users');if(u)USERS=u.list||[];const a=lsGet(LSP+'kv-auth');if(a)AUTH=a;
   refreshView();setSync('وضع محلي — البيانات على هذا الجهاز فقط','err');boot();
 }
 /* import a backup: new format {v:2,data:{...}} or the old one-month format */
-function importBackup(o){
+let IMPDUP=0;
+function importBackup(o){IMPDUP=0;
+  if(o&&o.v===2&&o.merge&&o.data&&window.ROSHAN_IMPFIX)for(const k in o.data){const rows=o.data[k];if(!Array.isArray(rows))continue;const seen=new Map();
+    rows.forEach(r=>{if(!r||!r.id)return;const j=JSON.stringify(r);if(seen.has(r.id)){if(seen.get(r.id)!==j){r.id=r.id+'-'+rnd(5);IMPDUP++}}else seen.set(r.id,j)})}
   if(o&&o.v===2&&o.merge&&o.data){ // add-only import: never deletes or overwrites existing records
     let n=0;if(o.remove)for(const k in o.remove){if(!Array.isArray(A[k]))continue;const rm=new Set(o.remove[k]);const b=A[k].length;A[k]=A[k].filter(r=>!rm.has(r.id));n+=b-A[k].length}
     if(o.upsert)for(const k in o.data){if(!Array.isArray(A[k]))continue;for(const r of o.data[k]){const i=A[k].findIndex(x=>x.id===r.id);if(i>=0){A[k][i]=clone(r);n++}}}
@@ -257,7 +262,7 @@ function boot(){
 document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye),sh=i.type==='password';i.type=sh?'text':'password';b.classList.toggle('on',sh);b.innerHTML=sh?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';b.setAttribute('aria-label',sh?'إخفاء كلمة المرور':'إظهار كلمة المرور')});
 $('#fSign').onsubmit=async e=>{e.preventDefault();const n=$('#sName').value.trim(),un=$('#sUser').value.trim(),p=$('#sPass').value,p2=$('#sPass2').value,er=$('#sErr');
   if(FB_ON?FB_SETUP:USERS.length){er.textContent='يوجد حساب أدمن مسبقاً — سجّل الدخول';showForm('fIn');return}
-  if(!n||!un||p.length<4){er.textContent='أكمل الحقول (كلمة المرور 4 أحرف على الأقل)';return}if(p!==p2){er.textContent='كلمتا المرور غير متطابقتين';return}
+  if(!n||!un||p.length<(window.ROSHAN_DEMO?1:4)){er.textContent='أكمل الحقول (كلمة المرور 4 أحرف على الأقل)';return}if(p!==p2){er.textContent='كلمتا المرور غير متطابقتين';return}
   if(FB_ON){if(!/^[A-Za-z0-9._-]{3,}$/.test(un)){er.textContent='اسم المستخدم: حروف إنجليزية وأرقام فقط';return}if(p.length<6){er.textContent='كلمة المرور 6 أحرف على الأقل';return}return fbSignup(n,un,p,er)}
   const salt=rnd(10),key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);
   const u={id:uid('u'),name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,salt,hash:await hash(p,salt),created:new Date().toISOString()};
