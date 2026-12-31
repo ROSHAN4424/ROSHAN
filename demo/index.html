@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.249"><meta name="roshan-built" content="2026-12-28 06:42"><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2026-12-31 18:46"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3124,8 +3124,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ulog]');if
 const nmKey=x=>String(x||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ');
 function importMerge(d){if(d.biz&&typeof d.biz==='object'){A.biz={...(A.biz||{}),...Object.fromEntries(Object.entries(d.biz).filter(([k,v])=>v!==''&&v!=null))}}A.staff=A.staff||[];A.permits=A.permits||[];let sa=0,su=0,pa=0,ps=0;const lists=A.lists=A.lists||{};
   const addL=(k,v)=>{if(!v)return;lists[k]=lists[k]||[];if(!lists[k].includes(v))lists[k].push(v)};
-  (d.staff||[]).forEach(x=>{if(!x||!x.name)return;const e=A.staff.find(s=>nmKey(s.name)===nmKey(x.name));
-    const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null&&k!=='m'));
+  (d.staff||[]).forEach(x=>{if(!x||!x.name)return;const e=A.staff.find(s=>nmKey(s.name)===nmKey(x.name))||(x.iqamaNo?A.staff.find(s=>String(s.iqamaNo||'').trim()===String(x.iqamaNo).trim()):null);
+    if(!e&&x.onlyUpdate)return;const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null&&k!=='m'&&k!=='onlyUpdate'&&!(e&&k==='name')));
     if(e){Object.assign(e,clean);if(x.m){e.m=e.m||{};Object.entries(x.m).forEach(([ym,v])=>e.m[ym]={...(e.m[ym]||{}),...v})}su++}
     else{A.staff.push({id:uid('st'),payDay:'28',status:'active',...clean,m:x.m||{}});sa++}
     addL('jobTitles',x.title);addL('nationalities',x.nationality);addL('branches',x.branch)});
@@ -3136,15 +3136,19 @@ function importMerge(d){if(d.biz&&typeof d.biz==='object'){A.biz={...(A.biz||{})
     if(e){Object.assign(e,clean);cu++}else{A.companies.push({id:uid('co'),supply:'أخرى',...clean});ca++}});
   (d.fixedExp||[]).forEach(x=>{if(!x||!x.name)return;const e=A.fixedExp.find(f=>nmKey(f.name)===nmKey(x.name));const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null));
     if(e){Object.assign(e,clean);fu++}else{A.fixedExp.push({id:uid('fx'),taxable:false,...clean});fa++}});
+  let ka=0,ku=0;A.cars=A.cars||[];const pk=v=>String(v||'').replace(/\s+/g,'');
+  (d.cars||[]).forEach(x=>{if(!x||!x.plate)return;const e=A.cars.find(c=>pk(c.plate)===pk(x.plate));const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''&&v!=null&&k!=='id'));
+    if(e){Object.assign(e,clean);ku++}else{A.cars.push({id:uid('car'),...clean});ka++}});
+  if(ka+ku)audit('استيراد','السيارات',`سيارات +${ka} / تحديث ${ku}`);
   if(ca+cu+fa+fu)audit('استيراد','الشركات والمصروفات الثابتة',`شركات +${ca} / تحديث ${cu} · ثابتة +${fa} / تحديث ${fu}`);
   audit('استيراد','الموظفين والتصاريح',`موظفين +${sa} / تحديث ${su} · تصاريح +${pa} / مكرر ${ps}`);
-  commit([sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:''].filter(Boolean).join('، ')?'تم الاستيراد: '+[sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:''].filter(Boolean).join('، '):'تم حفظ بيانات المنشأة','staff','permits','companies','fixedExp','meta');return {sa,su,pa,ps}}
+  commit([sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:'',ka+ku?`${ka} سيارة${ku?' و'+ku+' تحديث':''}`:''].filter(Boolean).join('، ')?'تم الاستيراد: '+[sa+su?`${sa} موظف جديد${su?' و'+su+' تحديث':''}`:'',pa+ps?`${pa} تصريح${ps?' ('+ps+' مكرر)':''}`:'',ca+cu?`${ca} شركة${cu?' و'+cu+' تحديث':''}`:'',fa+fu?`${fa} مصروف ثابت${fu?' و'+fu+' تحديث':''}`:'',ka+ku?`${ka} سيارة${ku?' و'+ku+' تحديث':''}`:''].filter(Boolean).join('، '):'تم حفظ بيانات المنشأة','staff','permits','companies','fixedExp','cars','meta');return {sa,su,pa,ps,ka,ku}}
 document.addEventListener('change',e=>{if(e.target.id!=='impMerge')return;if(!isAdmin())return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{let d;try{d=JSON.parse(String(rd.result||'').replace(/^\uFEFF/,'').trim())}catch(x){toast('الملف ما ينقرأ — تأكد إنك اخترت ملف روشان (.json) نفسه',5000);e.target.value='';return}if(d&&d.v===2&&d.merge&&d.data){const nd=(d.data.days||[]).length,ns=(d.data.spend||[]).length;
       if(!confirm(`ملف دمج${d.source?' — '+d.source:''}\nفيه ${nd} يومية و${ns} حركة (مصروفات، رواتب، شركات وفواتير…).\nيضيفها بدون ما يحذف أو يغيّر شي — واليوم الموجود عندك يتركه. أضيفها؟`)){e.target.value='';return}
       IMPORTED=-1;importBackup(d);ensureFunds();ensureLists();audit('إضافة','النسخ الاحتياطي','دمج ملف: '+IMPORTED+' سجل');commit('تمت إضافة '+IMPORTED+' سجل بدون حذف أي شي ✓',...DATA_KEYS);e.target.value='';return}
-    try{if(!d||(!d.staff&&!d.permits&&!d.biz&&!d.companies&&!d.fixedExp))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length,nc=(d.companies||[]).length,nf=(d.fixedExp||[]).length;
-    if(nc+nf){if(!confirm(`الملف فيه ${nc} شركة و${nf} مصروف ثابت${n||m?` و${n} موظف و${m} تصريح`:''}. أضيفها؟ (ما ينمسح شي)`))return}else if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast(x&&x.message?'تعذّر الاستيراد: '+x.message:'الملف ما فيه موظفين ولا تصاريح ولا بيانات منشأة',5000)}e.target.value=''};rd.readAsText(f,'utf-8')},true);
+    try{if(!d||(!d.staff&&!d.permits&&!d.biz&&!d.companies&&!d.fixedExp&&!d.cars))throw 0;const n=(d.staff||[]).length,m=(d.permits||[]).length,nc=(d.companies||[]).length,nf=(d.fixedExp||[]).length,nk=(d.cars||[]).length;
+    if(nc+nf){if(!confirm(`الملف فيه ${nc} شركة و${nf} مصروف ثابت${n||m?` و${n} موظف و${m} تصريح`:''}. أضيفها؟ (ما ينمسح شي)`))return}else if(!confirm(d.biz&&!n&&!m?'الملف فيه بيانات المنشأة (الاسم الضريبي، الرقم الضريبي، السجل التجاري). أحفظها؟':`الملف فيه ${n} موظف و${m} تصريح${nk?' و'+nk+' سيارة':''}${d.biz?' وبيانات المنشأة':''}. أضيفها؟ (ما ينمسح شي)`))return;importMerge(d)}catch(x){toast(x&&x.message?'تعذّر الاستيراد: '+x.message:'الملف ما فيه موظفين ولا تصاريح ولا بيانات منشأة',5000)}e.target.value=''};rd.readAsText(f,'utf-8')},true);
 
 /* ===== هوية البرنامج: the admin picks the colours for everyone (saved with the business settings) ===== */
 const BRANDS=[
