@@ -330,3 +330,4 @@ body.ux2 .salmore{min-height:44px;padding:0 12px;border-radius:12px;border:1px s
 body.ux2 .salc.salmin:not(.salopen) :is(.salnums,.saldocs,.salbtn){display:none}
 @media (prefers-color-scheme:dark){body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#ffb454!important}body.ux2 .dch.ok:not(.on) b{color:#4ddc9a}body.ux2 .pr.neg .n{color:#ff7a7a}}
 body.ux2 .salc.salmin .salsum{margin-top:2px}
+#mf .srlist.srone .srow.on input{display:none}
