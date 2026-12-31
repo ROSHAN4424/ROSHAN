@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_IMPFIX=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 00:13"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_IMPFIX=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 00:22"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -1642,6 +1642,11 @@ async function hash(pw,salt){try{const b=await crypto.subtle.digest('SHA-256',ne
   catch(e){let h=0;for(const c of salt+'|'+pw)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(n));r.forEach(x=>s+=a[x%a.length]);return s};
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
+/* demo only: three ready accounts, password = the same digit — 1 owner, 2 cashier, 3 warehouse */
+async function demoUsers(){if(!window.ROSHAN_DEMO||(typeof FB_ON!=='undefined'&&FB_ON))return;const sb=(A.lists&&A.lists.salesBranches&&A.lists.salesBranches[0])||'all';let ch=0;
+  for(const [un,name,role,branch,perms] of [['1','المالك (تجريبي)','admin','all',[]],['2','الكاشير (تجريبي)','entry',sb,['daily','branches','deposits']],['3','أمين المستودع (تجريبي)','wh','all',['warehouse','whin']]]){
+    if(USERS.some(u=>String(u.username).toLowerCase()===un))continue;const salt=rnd(10);USERS.push({id:uid('u'),name,username:un,role,branch,perms,canDelete:role==='admin',active:true,salt,hash:await hash(un,salt),created:new Date().toISOString()});ch++}
+  if(ch)await saveUsers()}
 async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:JSON.parse(JSON.stringify(USERS)),lvl:'p'})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
 /* sign out never waits on the network: the login screen shows at once, and if the account is somehow still signed in after a moment the page reloads */
@@ -1672,10 +1677,11 @@ $('#fSign').onsubmit=async e=>{e.preventDefault();const n=$('#sName').value.trim
   const u={id:uid('u'),name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,salt,hash:await hash(p,salt),created:new Date().toISOString()};
   USERS=[u];AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};
   try{await saveUsers();await saveDoc('kv/auth',FB_ON?{...AUTH,lvl:'s'}:AUTH)}catch(x){er.textContent='تعذّر الحفظ — تحقق من صلاحيتك على الصفحة';USERS=[];return}
+  if(window.ROSHAN_DEMO)try{await demoUsers()}catch(x){}
   $('#keyTxt').textContent=key;showForm('fKey');$('#keyOk').onclick=()=>enterApp(u);
 };
 $('#keyCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#keyTxt').textContent).then(()=>toast('تم النسخ'),()=>toast('انسخه يدوياً'))};
-$('#fIn').onsubmit=async e=>{e.preventDefault();const er=$('#lErr');if(FB_ON){const p=$('#lPass').value;$('#lPass').value='';return fbLogin($('#lUser').value,p,er)}const u=findUser($('#lUser').value);
+$('#fIn').onsubmit=async e=>{e.preventDefault();const er=$('#lErr');if(window.ROSHAN_DEMO&&!FB_ON){try{await demoUsers()}catch(x){}}if(FB_ON){const p=$('#lPass').value;$('#lPass').value='';return fbLogin($('#lUser').value,p,er)}const u=findUser($('#lUser').value);
   if(!u||u.hash!==await hash($('#lPass').value,u.salt)){er.textContent='اسم المستخدم أو كلمة المرور غير صحيحة';return}
   if(u.active===false){er.textContent='هذا الحساب موقوف — راجع المدير';return}
   er.textContent='';$('#lPass').value='';u.last=new Date().toISOString();enterApp(u);saveUsers().catch(()=>{});
@@ -7155,7 +7161,7 @@ document.addEventListener('click',e=>{if(!ux2On()||!e.target.closest)return;
   if(D&&D.me()){const has=(D.A.shop||{}).demoV===5;if(has){if(!window.__dvm){window.__dvm=1;try{if(!location.hash)location.hash='summary';D.render()}catch(e){}}ok=(ok||0)+1;if(ok>=4){seeded=true;return}}else if(n-last>8){last=n;ok=0;importBackup(SEED);D.A.biz=Object.assign({},D.A.biz||{},SEED.biz);D.A.shop=SEED.shop;D.commit('النسخة التجريبية جاهزة — ابدأ الإدخال ✓','days','spend','shifts','staff','companies','fixedExp','permits','meta');setTimeout(()=>{location.hash='summary';try{D.render()}catch(e){}},300)}}
  }catch(e){console.log('demo boot',e)}if(!seeded)setTimeout(tick,300)};
  setTimeout(tick,800);
- const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: 1 / 1';rb.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 11px/1.9 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(rb));if(document.body)document.body.appendChild(rb);
+ const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: المالك 1 · الكاشير 2 · المستودع 3 (كلمة السر نفس الرقم)';rb.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 11px/1.9 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(rb));if(document.body)document.body.appendChild(rb);
 })();
 </script></body>
 </html>

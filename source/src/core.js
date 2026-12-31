@@ -238,6 +238,11 @@ async function hash(pw,salt){try{const b=await crypto.subtle.digest('SHA-256',ne
   catch(e){let h=0;for(const c of salt+'|'+pw)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(n));r.forEach(x=>s+=a[x%a.length]);return s};
 const findUser=u=>USERS.find(x=>x.username.toLowerCase()===String(u||'').trim().toLowerCase());
+/* demo only: three ready accounts, password = the same digit — 1 owner, 2 cashier, 3 warehouse */
+async function demoUsers(){if(!window.ROSHAN_DEMO||(typeof FB_ON!=='undefined'&&FB_ON))return;const sb=(A.lists&&A.lists.salesBranches&&A.lists.salesBranches[0])||'all';let ch=0;
+  for(const [un,name,role,branch,perms] of [['1','المالك (تجريبي)','admin','all',[]],['2','الكاشير (تجريبي)','entry',sb,['daily','branches','deposits']],['3','أمين المستودع (تجريبي)','wh','all',['warehouse','whin']]]){
+    if(USERS.some(u=>String(u.username).toLowerCase()===un))continue;const salt=rnd(10);USERS.push({id:uid('u'),name,username:un,role,branch,perms,canDelete:role==='admin',active:true,salt,hash:await hash(un,salt),created:new Date().toISOString()});ch++}
+  if(ch)await saveUsers()}
 async function saveUsers(){if(FB_ON)USERS.forEach(u=>{delete u.hash;delete u.salt});await saveDoc('kv/users',{list:JSON.parse(JSON.stringify(USERS)),lvl:'p'})}
 function refreshSession(){if(!ME)return;const u=findUser(ME.username);if(!u||u.active===false||(!FB_ON&&u.hash!==ME.hash)){logout('تم تغيير بيانات حسابك، سجّل الدخول مجدداً');return}ME=u}
 /* sign out never waits on the network: the login screen shows at once, and if the account is somehow still signed in after a moment the page reloads */
@@ -268,10 +273,11 @@ $('#fSign').onsubmit=async e=>{e.preventDefault();const n=$('#sName').value.trim
   const u={id:uid('u'),name:n,username:un,role:'admin',branch:'all',perms:[],canDelete:true,active:true,salt,hash:await hash(p,salt),created:new Date().toISOString()};
   USERS=[u];AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};
   try{await saveUsers();await saveDoc('kv/auth',FB_ON?{...AUTH,lvl:'s'}:AUTH)}catch(x){er.textContent='تعذّر الحفظ — تحقق من صلاحيتك على الصفحة';USERS=[];return}
+  if(window.ROSHAN_DEMO)try{await demoUsers()}catch(x){}
   $('#keyTxt').textContent=key;showForm('fKey');$('#keyOk').onclick=()=>enterApp(u);
 };
 $('#keyCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#keyTxt').textContent).then(()=>toast('تم النسخ'),()=>toast('انسخه يدوياً'))};
-$('#fIn').onsubmit=async e=>{e.preventDefault();const er=$('#lErr');if(FB_ON){const p=$('#lPass').value;$('#lPass').value='';return fbLogin($('#lUser').value,p,er)}const u=findUser($('#lUser').value);
+$('#fIn').onsubmit=async e=>{e.preventDefault();const er=$('#lErr');if(window.ROSHAN_DEMO&&!FB_ON){try{await demoUsers()}catch(x){}}if(FB_ON){const p=$('#lPass').value;$('#lPass').value='';return fbLogin($('#lUser').value,p,er)}const u=findUser($('#lUser').value);
   if(!u||u.hash!==await hash($('#lPass').value,u.salt)){er.textContent='اسم المستخدم أو كلمة المرور غير صحيحة';return}
   if(u.active===false){er.textContent='هذا الحساب موقوف — راجع المدير';return}
   er.textContent='';$('#lPass').value='';u.last=new Date().toISOString();enterApp(u);saveUsers().catch(()=>{});
