@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.12"><meta name="roshan-built" content="2027-01-01 13:25"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.14"><meta name="roshan-built" content="2027-01-01 13:44"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -675,6 +675,78 @@ html.stk .wlist.stkl>.wcard .sppend,html.stk .wlist.stkl>.wcard .wbud,html.stk .
 .stkph>div:first-child>h2,.stkph>div:first-child>p{display:none}
 .stkph{margin-top:4px}
 .stkdots+.v2hero{margin-top:6px}
+/* ---- Card pages, calm (html.stk3): the deck glides in once, under it the total and a clean info list ---- */
+html.stk3 .stkl+.stkdots+.v2hero,html.stk3 .stkdots~.v2hero{background:none;color:var(--ink);padding:6px 2px 0;margin:4px 0 14px;align-items:center;text-align:center;gap:0}
+html.stk3 .stkdots~.v2hero>small{color:var(--mut);opacity:1;font-size:13px;font-weight:600}
+html.stk3 .stkdots~.v2hero>b.n{font-size:40px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:2px 0 16px;color:var(--ink)}
+html.stk3 .stkdots~.v2hero .v2src{display:flex;flex-direction:column;gap:0;overflow:visible;margin:0;width:100%;background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:4px 16px;text-align:start}
+html.stk3 .stkdots~.v2hero .v2src::before{content:"التفاصيل";display:block;font-size:15px;font-weight:800;color:var(--ink);padding:12px 0 6px}
+html:lang(en).stk3 .stkdots~.v2hero .v2src::before{content:"Details"}
+html.stk3 .stkdots~.v2hero .v2src span{flex-direction:row;justify-content:space-between;align-items:center;background:none;border-radius:0;padding:13px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px;opacity:1}
+html.stk3 .stkdots~.v2hero .v2src span b{color:var(--ink);font-size:15.5px;font-weight:700}
+html.stk3 .stkdots~.stkph{margin-top:0}
+/* entrance: the deck slides in from the side with a soft settle; the rest rises after it */
+@keyframes stkGlide{from{transform:translateX(38%) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes stkRise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+html.stk3 .stkin>.stkl{animation:stkGlide .62s cubic-bezier(.22,1,.36,1) both}
+html.stk3 .stkin>.stkdots{animation:stkRise .4s cubic-bezier(.22,1,.36,1) .25s both}
+html.stk3 .stkin>.stkdots~.v2hero{animation:stkRise .5s cubic-bezier(.22,1,.36,1) .32s both}
+html.stk3 .stkin>.stkdots~.stkph,html.stk3 .stkin>.stkdots~.ph{animation:stkRise .5s cubic-bezier(.22,1,.36,1) .42s both}
+html[dir=ltr].stk3 .stkin>.stkl{animation-name:stkGlideL}
+@keyframes stkGlideL{from{transform:translateX(-38%) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){html.stk3 .stkin>*{animation:none!important}}
+/* ==== Sign-in, dark and calm (html.lg4) ==== */
+html.lg4 #login{--lg4bg:#0b0a12;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--p,#5b2bd6) 22%,transparent),transparent 70%),var(--lg4bg)!important;color:#fff}
+html.lg4 #login .lg2w{display:none!important}
+html.lg4 #login .lg{min-height:100dvh;display:flex;flex-direction:column;background:none}
+html.lg4 #login .lg img.lwm{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;right:auto;inset-inline-start:auto;transform:translateX(-50%);width:150px!important;animation:emFade 500ms var(--ease-out) both}
+html.lg4 #login .lg2h{order:3;flex:1;min-height:0;margin:0;padding:calc(150px + env(safe-area-inset-top,0px)) 28px 26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff}
+html.lg4 #login .lg2h h2{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:0 0 8px;color:#fff}
+html.lg4 #login .lg2h p{font-size:15px;color:#ffffffa0;margin:0}
+html.lg4 #login .lcard{order:4;flex:0 0 auto;margin:0 10px;border-radius:32px;padding:24px 20px 20px;gap:14px;background:#fff;box-shadow:0 -20px 60px -30px #000;justify-content:flex-start;animation:lg4sheet 700ms cubic-bezier(.32,.72,0,1) 120ms both}
+html.lg4 #login .lcard::before{display:none}
+@keyframes lg4sheet{from{transform:translateY(110%)}to{transform:none}}
+html.lg4 #login .fl input,html.lg4 #login .fl select{height:56px!important;border:1.5px solid transparent!important;border-radius:16px!important;background:#f3f3f7!important;box-shadow:none!important;text-align:right!important;padding-inline:48px 16px!important;font-size:16px;color:var(--ink,#16141f)}
+html.lg4 #login .fl .pw input{padding-inline:48px 48px!important}
+html.lg4 #login .fl input[dir=ltr]:not(:placeholder-shown){text-align:left!important;direction:ltr}
+html.lg4 #login .fl input:focus{border-color:color-mix(in srgb,var(--p) 60%,transparent)!important;background:#fff!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 12%,transparent)!important}
+html.lg4 #login .fl input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #f3f3f7 inset!important}
+html.lg4 #login .fl::before{top:18px!important;inset-inline-start:16px!important;background:#8d8b9c;opacity:1}
+html.lg4 #login .fl:focus-within::before{background:var(--p)}
+html.lg4 #login .pw button{inset-inline-end:6px;height:56px}
+html.lg4 #login .fl.lg4bad input{border-color:#e5484d!important;background:#fff6f6!important}
+html.lg4 #login .fl.lg4bad::before{background:#e5484d}
+html.lg4 .lg4msg{display:flex;align-items:center;gap:6px;margin:6px 4px 0;color:#d93036;font-size:12.5px;font-weight:600;animation:lg4msg 220ms var(--ease-out) both}
+html.lg4 .lg4msg::before{content:"!";display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e5484d;color:#fff;font-size:10.5px;font-weight:800}
+@keyframes lg4msg{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html.lg4 #login .lcard .btn.pri{height:56px;border-radius:16px;font-size:17px;font-weight:700;margin-top:2px;box-shadow:0 12px 24px -14px color-mix(in srgb,var(--p) 90%,transparent)}
+html.lg4 #login .lcard .btn.pri:active{transform:scale(.98)}
+html.lg4 #login #toRec{align-self:center;justify-self:center;margin:0!important;font-size:13.5px;color:var(--p)}
+html.lg4 #login .lfoot{order:6;background:none;color:#ffffff55;padding:12px 0 calc(12px + env(safe-area-inset-bottom));font-size:11.5px}
+html.lg4 #login .langb{color:#fff;border-color:#ffffff33}
+html.lg4 #login .lcard h2,html.lg4 #login .lcard>p{color:var(--ink,#16141f)}
+html.lg4 #login.lg2quiet:not(.lg2rev) .lcard{animation:none!important;transform:translateY(110%);opacity:1}
+html.lg4 #login.lg2quiet:not(.lg2rev) .lg img.lwm{opacity:0}
+html.lg4 #login.lg2rev .lcard{animation:lg4sheet 700ms cubic-bezier(.32,.72,0,1) both!important}
+html.lg4 #login.lg2rev .lg2h{animation:lg2up 600ms var(--ease-out) 80ms both!important}
+/* opening → sign-in */
+html.lg4 #intro.lg4i{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--p,#5b2bd6) 22%,transparent),transparent 70%),#0b0a12!important;transition:opacity 500ms var(--ease-out),visibility 500ms}
+html.lg4 #intro.lg4i>*:not(.lg4ln):not(.lg4mk){display:none!important}
+html.lg4 #intro.lg4i .lg4ln{position:absolute;top:50%;left:50%;width:min(230px,60vw);height:2px;margin:-1px 0 0 calc(min(230px,60vw)/-2);border-radius:2px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px #fff8;transform:scaleX(0);opacity:0;transition:transform 520ms cubic-bezier(.65,0,.35,1),opacity 300ms}
+html.lg4 #intro.lg4i.st1 .lg4ln{transform:scaleX(1);opacity:1;animation:lg4lnOut 500ms ease 650ms forwards}
+@keyframes lg4lnOut{to{opacity:0;transform:scaleX(1) scaleY(.5)}}
+html.lg4 #intro.lg4i .lg4mk{position:absolute;top:50%;left:50%;width:min(220px,58vw);transform:translate(-50%,-50%);clip-path:inset(0 100% 0 0);transition:clip-path 800ms cubic-bezier(.65,0,.35,1) 420ms,top 750ms cubic-bezier(.32,.72,0,1),width 750ms cubic-bezier(.32,.72,0,1),transform 750ms cubic-bezier(.32,.72,0,1)}
+html.lg4 #intro.lg4i .lg4mk img{display:block;width:100%}
+html.lg4 #intro.lg4i.st1 .lg4mk{clip-path:inset(0 0 0 0)}
+html.lg4 #intro.lg4i .lg4sh{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffffb0 50%,transparent 65%);mix-blend-mode:overlay;transform:translateX(-120%);animation:lg4sh 900ms ease 1150ms forwards;-webkit-mask:var(--m) center/contain no-repeat}
+@keyframes lg4sh{to{transform:translateX(120%)}}
+html.lg4 #intro.lg4i.st2 .lg4mk{top:calc(64px + env(safe-area-inset-top,0px));width:150px;transform:translate(-50%,0)}
+html.lg4 #intro.lg4i.iqapp{background:#f2f2f7!important}
+html.lg4 #intro.lg4i.iqapp>*{opacity:0;transition:opacity 200ms}
+@media (prefers-reduced-motion:reduce){html.lg4 #intro.lg4i *{transition-duration:1ms!important;animation:none!important}html.lg4 #login .lcard{animation:emFade 200ms ease both!important}}
+html.lg4 #intro{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--p,#5b2bd6) 22%,transparent),transparent 70%),#0b0a12!important}
+html.lg4 #intro>*:not(.lg4ln):not(.lg4mk){display:none!important}
+html.lg4:has(#login:not([hidden])){background:#0b0a12!important}
 
 
 /* ---- daily slip ---- */
@@ -4363,7 +4435,7 @@ if(brPdOn())document.body.classList.add('fix25');
 const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span>${brPdOn()&&p.pd>0.009?`<span><small>سحبيات الشركاء</small><b class="n">${fm(p.pd)}</b></span>`:''}<span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
 /* total of all expense cards for the viewed month (shown under the card deck) */
 function spTotHero(pots){const P=pots.map(([k,l])=>[l.replace(/^مصروفات /,''),spPot(k)]);const out=P.reduce((a,[,p])=>a+SPN(p.out),0),inn=P.reduce((a,[,p])=>a+SPN(p.inn),0),rem=P.reduce((a,[,p])=>a+SPN(p.rem-(p.pendT||0)),0);
-  return `<div class="v2hero v2av spth"><small>إجمالي المصروفات · ${esc(RG().label)}</small><b class="n">${fm(out)}</b><div class="v2src"><span>الإيرادات<b class="n">${fm(inn)}</b></span><span>المتبقي<b class="n">${fm(rem)}</b></span>${P.filter(([,p])=>SPN(p.out)>0.009).map(([l,p])=>`<span>${esc(l)}<b class="n">${fm(p.out)}</b></span>`).join('')}</div></div>`}
+  return `<div class="v2hero v2av spth"><small>إجمالي المصروفات · ${esc(RG().label)}</small><b class="n">${fm(out)}</b><div class="v2src"><span>الإيرادات<b class="n">${fm(inn)}</b></span><span>المتبقي<b class="n">${fm(rem)}</b></span>${P.filter(([,p])=>window.ROSHAN_STK3||SPN(p.out)>0.009).map(([l,p])=>`<span>${esc(l)}<b class="n">${fm(p.out)}</b></span>`).join('')}</div></div>`}
 V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
   return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(RG().label)} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>${rgChip()}${window.ROSHAN_STK2?spTotHero(pots):''}
@@ -5883,6 +5955,14 @@ function playChime(){
   {/* opened many times a day: full intro only on the first open of the day, then none */
     let seen=false;const d=new Date().toISOString().slice(0,10);try{seen=localStorage.getItem('roshan-intro-day')===d;localStorage.setItem('roshan-intro-day',d)}catch(e){}
     if(document.documentElement.classList.contains('iqin')){done=true;el.remove();return}
+    if(window.ROSHAN_LG4){/* dark: a line of light draws across, the wordmark is revealed behind it, then rises to its place above the sign-in sheet */
+      const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg4i');
+      el.insertAdjacentHTML('beforeend','<i class="lg4ln"></i>'+(wm?'<span class="lg4mk"><img alt="" src="'+wm+'"><i class="lg4sh"></i></span>':''));
+      window.__lg2intro=1;const t0=Date.now();const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null};
+      void el.offsetWidth;setTimeout(()=>el.classList.add('st1'),fast?0:90);
+      const wait=()=>{if(done)return;if(vis('login')){const k=Date.now()-t0;setTimeout(()=>el.classList.add('st2'),fast?0:Math.max(0,1700-k));setTimeout(end,fast?300:Math.max(900,2500-k));return}
+        if(vis('app')&&!vis('splash')){el.classList.add('iqapp');setTimeout(end,Math.max(0,500-(Date.now()-t0)));return}
+        if(Date.now()-t0>8000)return end();setTimeout(wait,80)};setTimeout(wait,120);el.addEventListener('click',end);return}
     if(window.ROSHAN_LG2){/* from the first tap: brand colour → wordmark → waves sweep in and the wordmark settles in its corner → login */
       const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg2i');
       el.insertAdjacentHTML('beforeend','<div class="lg2iw"><svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg></div>'+(wm?'<img class="lg2im" alt="" src="'+wm+'">':''));
@@ -6977,7 +7057,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  {const g=V2T.find(t=>t.k==='exp');g.kids=g.kids.map(c=>c[0]==='companies'?['cofile','الشركات']:c)}
  /* stage 3: every money page starts with what is available now, per source */
  const _ht2=hubTabs;hubTabs=function(v){const h=_ht2(v);const t=v2Of(v);if(!t||t.k!=='money'||!fullHome()||!isAdmin()||!fOn('v2nav'))return h;
-  const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
+  const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>window.ROSHAN_STK3||Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
   if(typeof accOn==='function'&&accOn())return h+accHtml(S,T);
   return h+`<div class="v2hero v2av"><small>المتاح الآن في المالية</small><b class="n">${fm(T)}</b><div class="v2src">${S.map(([l,v])=>`<span>${esc(l)}<b class="n">${fm(v)}</b></span>`).join('')}</div></div>`};
  document.body.classList.add('v2')}
@@ -7604,6 +7684,21 @@ const lg2On=()=>!!window.ROSHAN_LG2;
 {const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
 {const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
 
+/* ---- Sign-in, dark and calm (demo first: window.ROSHAN_LG4) ----
+   dark screen, the wordmark drawn in by a line of light, a big welcome line, and a white rounded
+   sheet that slides up with icon fields. Empty fields are marked in place (red), no browser pop-ups. */
+(function(){if(!window.ROSHAN_LG4)return;document.documentElement.classList.add('lg4');
+  const msg={lUser:'اكتب اسم المستخدم',lPass:'اكتب كلمة المرور',sName:'اكتب الاسم',sUser:'اكتب اسم المستخدم',sPass:'اكتب كلمة المرور',sPass2:'أكّد كلمة المرور',rKey:'اكتب مفتاح الاستعادة',rPass:'اكتب كلمة المرور الجديدة'};
+  ['fIn','fSign','fRec'].forEach(id=>{const f=document.getElementById(id);if(f)f.noValidate=true});
+  const clear=fl=>{fl.classList.remove('lg4bad');const m=fl.querySelector('.lg4msg');if(m)m.remove()};
+  document.addEventListener('submit',e=>{const f=e.target;if(!e.isTrusted||!f||!f.closest||!f.closest('#login'))return;let first=null;
+    f.querySelectorAll('.fl').forEach(fl=>{const i=fl.querySelector('input[required],select[required]');if(!i)return;clear(fl);
+      const v=String(i.value||'').trim();if(v)return;
+      fl.classList.add('lg4bad');const m=document.createElement('small');m.className='lg4msg';m.setAttribute('role','alert');m.textContent=msg[i.id]||'هذي الخانة مطلوبة';fl.appendChild(m);if(!first)first=i});
+    if(first){e.preventDefault();e.stopImmediatePropagation();first.focus();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}},true);
+  document.addEventListener('input',e=>{const fl=e.target.closest&&e.target.closest('#login .fl.lg4bad');if(fl)clear(fl)},true);
+})();
+
 /* ---- Balances as swipeable cards (demo first: window.ROSHAN_ACC) ----
    "المتاح الآن" hero becomes a card carousel: one card for the total, one per account.
    Swipe sideways; the card in front grows, and its balance shows underneath. */
@@ -7634,6 +7729,7 @@ function accInit(){const sc=document.querySelector('#view .accs, .accs');if(!sc|
    Cards keep their own look; tapping a card behind brings it forward, tapping the front card opens it. */
 const stkOn=()=>!!window.ROSHAN_STK;
 if(stkOn())document.documentElement.classList.add('stk');
+if(window.ROSHAN_STK3)document.documentElement.classList.add('stk3');
 /* offsetLeft and scrollLeft share the same origin (the start of the scroll), in LTR and RTL alike */
 const stkSL=L=>L.scrollLeft;
 function stkTo(L,c,smooth){L.scrollTo({left:c.offsetLeft+c.offsetWidth/2-L.clientWidth/2,behavior:smooth?'smooth':'auto'})}
@@ -7653,7 +7749,11 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   if(window.ROSHAN_STK2){/* nothing under the deck: the available-now box, then the page's buttons */
     const v=document.getElementById('view');const ph=v.querySelector(':scope>.ph'),hero=v.querySelector(':scope>.v2hero');if(ph){d.after(ph);ph.classList.add('stkph')}if(hero)d.after(hero)}
   if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
-  const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
+  const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L);
+  /* once per visit to a page (not on data refreshes): the deck glides in from the side, then what is under it rises */
+  if(window.ROSHAN_STK3&&window.__stkAnim!==location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__stkAnim=location.hash;const wrap=L.parentElement;
+    wrap.classList.remove('stkin');void wrap.offsetWidth;wrap.classList.add('stkin');setTimeout(()=>wrap.classList.remove('stkin'),1100)}
+  if(window.ROSHAN_STK3&&!window.__stkAnimHook){window.__stkAnimHook=1;addEventListener('hashchange',()=>{window.__stkAnim=''})}})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
 document.addEventListener('click',e=>{const c=e.target.closest('.stkl>.wcard');if(!c||c.classList.contains('stkon'))return;if(e.target.closest('[data-act],a'))return;e.preventDefault();e.stopPropagation();stkTo(c.parentElement,c,true)},true);
 {const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(stkOn())stkInit()}catch(e){}return x}}
