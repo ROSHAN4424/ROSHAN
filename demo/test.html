@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 11:52"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 12:00"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -555,6 +555,28 @@ html.lg2 #login .qlface .qlav{margin:6px auto 0}
 .qlfbig:active{transform:scale(.97)}
 .qlfbig svg{width:46px;height:46px}
 .qlfi svg{width:40px;height:40px;color:var(--p)}
+/* deck: cards already sit in place before the first measure, so nothing flashes */
+html.stk #view .wlist>.wcard+.wcard{transform:perspective(1000px) rotateY(32deg) scale(.92);opacity:.75}
+
+/* ---- Sign-in, refined (html.lg3): compact brand area, form centred in the sheet ---- */
+html.lg3 #login{min-height:100dvh;display:flex;flex-direction:column}
+html.lg3 #login .lg{flex:1;min-height:100dvh;display:flex;flex-direction:column}
+html.lg3 .lg2w{height:min(300px,32dvh)}
+html.lg3 .lg2h{order:3;margin-top:0;min-height:min(440px,46dvh);display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 46px}
+html.lg3 .lg2h h2{font-size:36px;font-weight:700;margin:0 0 6px}
+html.lg3 .lg2h p{font-size:15px}
+html.lg3 #login .lcard{order:4;flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px 26px 14px}
+html.lg3 #login .lcard::before{top:-30px;height:32px}
+html.lg3 #login .fl input,html.lg3 #login .fl select{height:56px;border:1.5px solid transparent!important;border-radius:16px!important;background:color-mix(in srgb,var(--p) 6%,#f6f5fa)!important;box-shadow:none!important;text-align:center!important;font-size:16.5px;padding-inline:46px!important}
+html.lg3 #login .fl input:focus{border-color:color-mix(in srgb,var(--p) 55%,transparent)!important;background:#fff!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 12%,transparent)!important}
+html.lg3 #login .fl::before{top:18px;inset-inline-start:16px;opacity:.75}
+html.lg3 #login .pw button{inset-inline-end:6px}
+html.lg3 #login .fl input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px color-mix(in srgb,var(--p) 6%,#f6f5fa) inset!important}
+html.lg3 #login .lcard .btn.pri{height:56px;margin-top:4px;font-size:17px;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--p) 80%,transparent)}
+html.lg3 #login #toRec{justify-self:center;align-self:center;margin:0!important;font-size:13.5px}
+html.lg3 #login .lfoot{order:6;background:var(--card,#fff);padding:6px 0 calc(12px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--mut)}
+html.lg3 #login .qlface{justify-content:center}
+html.lg3 body.emil #view.emfade{animation:none}
 
 
 /* ---- daily slip ---- */
@@ -7504,19 +7526,19 @@ function stkSync(L){const cs=[...L.querySelectorAll(':scope>.wcard')];if(!cs.len
   cs.forEach((c,i)=>{const w=c.offsetWidth||1;const d=(c.offsetLeft+w/2-mid)/w;const a=Math.min(Math.abs(d),2);if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
     const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform=`perspective(1000px) rotateY(${(-dd*32).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.08).toFixed(3)})`;
     c.style.transformOrigin=d>0?'left center':'right center';c.style.zIndex=String(100-Math.round(a*20));c.style.opacity=String((1-Math.min(a,1.5)*.25).toFixed(2));c.style.filter=''});
-  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));
+  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
   const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname,b.wname,.wtop b,h3')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;
     info.querySelector('.stki-t').textContent=t.trim();info.querySelector('.stki-s').textContent=sm.trim();stkRoll(info.querySelector('.stki-n'),v)}
   const dots=L.nextElementSibling&&L.nextElementSibling.classList.contains('stkdots')?L.nextElementSibling:null;if(dots)[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best))}
 function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').forEach(L=>{if(L.dataset.stk)return;
   let n=L.nextElementSibling;while(n&&n.classList&&n.classList.contains('wcard')){const x=n.nextElementSibling;L.appendChild(n);n=x}
-  const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');
+  const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');L.dataset.k=location.hash+'|'+[...document.querySelectorAll('#view .wlist')].indexOf(L);
   const d=document.createElement('div');d.className='stkdots';d.innerHTML=[...cs].map(()=>'<i></i>').join('');L.after(d);
   const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf);
-  stkTo(L,cs[0]);stkSync(L)})}
+  const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
 document.addEventListener('click',e=>{const c=e.target.closest('.stkl>.wcard');if(!c||c.classList.contains('stkon'))return;if(e.target.closest('[data-act],a'))return;e.preventDefault();e.stopPropagation();stkTo(c.parentElement,c,true)},true);
-{const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(stkOn())requestAnimationFrame(stkInit)}catch(e){}return x}}
+{const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(stkOn())stkInit()}catch(e){}return x}}
 
 function stkRoll(el,v){const from=Number(el.dataset.v||0);el.dataset.v=v;if(matchMedia('(prefers-reduced-motion: reduce)').matches||from===v){el.textContent=fm(v);return}
   const t0=performance.now(),D=420;cancelAnimationFrame(el._r);const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fm(Math.round(from+(v-from)*e));if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
