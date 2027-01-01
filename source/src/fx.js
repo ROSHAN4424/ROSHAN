@@ -22,7 +22,7 @@ function fxEnter(root){FX_T0=performance.now();let t=0;fxSeq(root).slice(0,14).f
   root.querySelectorAll('[style*="width"]').forEach(b=>{const w=b.style.width;if(!/%$/.test(w))return;const p=b.parentElement;if(!p||p.offsetHeight>22||b.offsetHeight>22)return;b.style.transition='none';b.style.width='0%';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width .8s cubic-bezier(.2,.8,.2,1) .15s';b.style.width=w}))})}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{document.body.classList.toggle('fx',fxOn());if(fxOn()){const key=cur()+'|'+VM+'|'+(tabState.sp||'')+'|'+(tabState.dDay||'');
-  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){fxEnter(v);fxCount(v)}}}}catch(e){}return o}}
+  if(key!==FX_LAST){FX_LAST=key;const v=document.getElementById('view');if(v){if(typeof emilOn==='function'&&emilOn())emilEnter(v);else{fxEnter(v);fxCount(v)}}}}}catch(e){}return o}}
 /* 4) a ✓ drawn in the middle of the screen when something is saved */
 function fxDone(){if(!fxOn())return;let d=document.getElementById('fxOk');if(d)d.remove();d=document.createElement('div');d.id='fxOk';
   d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),750);setTimeout(()=>d.remove(),1100)}

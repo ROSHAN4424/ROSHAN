@@ -354,3 +354,64 @@ body.imp #view a>span>.impi{width:22px;height:22px;color:var(--p)}
 body.imp .rcg small{white-space:normal}
 body.imp .rcg span{grid-template-rows:minmax(2.6em,auto) auto;align-items:end}
 body.imp .rcg small{align-self:start}
+
+/* ---- Motion pass (Emil Kowalski rules) + new opening/login — html.emil / body.emil ---- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+/* pages: one short fade, no rising cards, no sliding between tabs */
+body.emil #view .fxin,body.emil #view>.fxin{animation:none!important}
+body.emil #view.uxsl,body.emil #view.uxsr{animation:none!important}
+body.emil #view.emfade{animation:emFade 150ms var(--ease-out)}
+@keyframes emFade{from{opacity:0}}
+/* press feedback: small and quick */
+body.emil .btn:active,body.emil.fx button:active,body.emil .fab:active,body.emil .wcard:active,body.emil .ftile:active,body.emil .qgrid button:active{transform:scale(.97);filter:none}
+body.emil .btn,body.emil .fab,body.emil .wcard,body.emil .ftile,body.emil .qgrid button,body.emil .mnav{transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+/* sheets rise from the bottom edge with a drawer curve */
+body.emil .sheet{animation:emUp 320ms var(--ease-drawer)}
+@keyframes emUp{from{transform:translateY(100%)}}
+body.emil .ov{animation:emFade 200ms var(--ease-out)}
+/* ✓ on save: calm, quick */
+body.emil #fxOk svg{animation:emPop 200ms var(--ease-out) both}
+@keyframes emPop{from{transform:scale(.92);opacity:0}}
+body.emil #fxOk circle{animation-duration:.3s}
+body.emil #fxOk path{animation-duration:.2s;animation-delay:.2s}
+body.emil #fxOk.out{animation:fxFadeOut 180ms var(--ease-out) forwards}
+/* named transitions instead of "all" */
+body.emil .bdtog i,body.emil .smcmp i{transition:background-color 200ms ease}
+body.emil .bdtog i::after,body.emil .smcmp i::after,body.emil .bdtog i b,body.emil .smcmp i b{transition:transform 200ms var(--ease-out)}
+body.emil .ftile::after,body.emil .wsh em,body.emil .slip .stp>h3 span{transition:transform 200ms var(--ease-out),color 150ms ease}
+body.emil .hdots i{transition:background-color 200ms ease,width 200ms var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+ body.emil .sheet{animation:emFade 200ms ease}
+ body.emil #fxOk svg{animation:emFade 150ms ease both}
+ body.emil .btn:active,body.emil.fx button:active,body.emil .fab:active,body.emil .wcard:active{transform:none}
+}
+
+/* opening: the wordmark, one calm fade on the brand colour; gone in under a second */
+html.emil #intro.emi{background:var(--pd,#48089a)!important;transition:opacity 250ms var(--ease-out),visibility 250ms}
+html.emil #intro.emi .in-ring,html.emil #intro.emi .in-shine,html.emil #intro.emi .in-bar{display:none}
+html.emil #intro.emi .in-mark{clip-path:none;animation:emMark 450ms var(--ease-out) both}
+html.emil #intro.emi .in-logo{animation:none;transform:none;filter:none}
+@keyframes emMark{from{opacity:0;transform:scale(.96)}}
+
+/* login: brand on top, the form as a sheet anchored to the bottom, one thumb reach */
+html.emil #login{background:var(--pd,#48089a)!important;display:flex;flex-direction:column;padding:0!important;min-height:100dvh}
+html.emil #login .lg{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column;text-align:center;position:relative}
+html.emil #login .lg img.lwm{order:1;margin:auto auto 0!important;width:min(240px,62vw)!important;padding-top:56px!important;animation:emMark 450ms var(--ease-out) both}
+html.emil #login .lsub{order:2;color:color-mix(in srgb,#fff 82%,var(--pd,#48089a));font-size:15px;margin:14px 0 0!important;animation:emFade 450ms var(--ease-out) both}
+html.emil #login .lfoot{order:3;margin:8px 0 auto;padding-bottom:28px;color:color-mix(in srgb,#fff 72%,var(--pd,#48089a));font-size:12px;letter-spacing:.02em}
+html.emil #login .lcard{order:4;border-radius:28px 28px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #ffffff14;gap:16px;animation:emUp 420ms var(--ease-drawer) both}
+html.emil #login .lcard h2{font-size:22px;font-weight:700}
+html.emil #login .lcard p{font-size:14px;line-height:1.55;margin:-8px 0 2px}
+html.emil #login .fl label{font-size:13.5px;font-weight:600;color:var(--ink)}
+html.emil #login .fl input,html.emil #login .fl select{height:52px;border-radius:14px;font-size:16px;padding:0 14px}
+html.emil #login .pw button{height:52px}
+html.emil #login .lcard .btn.pri{height:54px;border-radius:14px;font-size:16.5px;font-weight:700;transition:transform 160ms var(--ease-out),filter 150ms ease}
+html.emil #login .lcard .btn.pri:active{transform:scale(.97)}
+html.emil #login .linkb{justify-self:center;font-size:14px}
+html.emil #login .langb{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:14px;margin:0;padding:6px 14px;font-size:13px;border-color:#ffffff40;background:transparent}
+html.emil #login .keybox{font-size:18px}
+@media (prefers-reduced-motion:reduce){html.emil #login .lcard,html.emil #login .lg img.lwm,html.emil #intro.emi .in-mark{animation:emFade 200ms ease both}}
+@media (min-height:860px){html.emil #login .lg img.lwm{padding-top:80px!important}}
+html.emil #login .qloi .i{width:22px;height:22px;color:var(--p)}
+html.emil #login .err:empty{display:none}
+html.emil #login .qlob{border-radius:14px;min-height:52px}
