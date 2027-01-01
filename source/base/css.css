@@ -659,3 +659,7 @@ html.stk .wlist.stkl>.wcard .sppend,html.stk .wlist.stkl>.wcard .wbud,html.stk .
 .stkdet .sppend{display:block!important;color:var(--ink)}
 .stkdet .stkdn{margin:0;color:var(--mut);font-size:13px;text-align:center}
 .stkdet .stkopen{justify-self:stretch}
+/* simpler: under the deck only the available-now box and the page's buttons; the page title repeats the tab, so it hides */
+.stkph>div:first-child>h2,.stkph>div:first-child>p{display:none}
+.stkph{margin-top:4px}
+.stkdots+.v2hero{margin-top:6px}

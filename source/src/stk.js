@@ -11,9 +11,7 @@ function stkSync(L){const cs=[...L.querySelectorAll(':scope>.wcard')];if(!cs.len
   cs.forEach((c,i)=>{const w=c.offsetWidth||1;const d=(c.offsetLeft+w/2-mid)/w;const a=Math.min(Math.abs(d),2);if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
     const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform='';
     c.style.transformOrigin=d>0?'left center':'right center';c.style.zIndex=String(100-Math.round(a*20));const inner=c.querySelectorAll(':scope>*');inner.forEach(x=>x.style.transform=a<1.5?`translateX(${(dd*-18).toFixed(1)}px)`:'');c.style.opacity=String((1-Math.min(a,1.5)*.25).toFixed(2));c.style.filter=''});
-  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));const dt=L.parentElement.querySelector(':scope>.stkdet');if(dt&&dt.dataset.i!=String(best)){dt.dataset.i=best;const c=cs[best];const parts=[...c.querySelectorAll('.wmini,.sppend,.wdgrid,.depmini')].filter(x=>x.textContent.trim());
-    dt.innerHTML=parts.length?'':'<p class="stkdn">التفاصيل الكاملة داخل البطاقة</p>';parts.forEach(x=>{const k=x.cloneNode(true);k.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));dt.appendChild(k)});
-    const b=document.createElement('button');b.type='button';b.className='btn stkopen';b.textContent='افتح التفاصيل ‹';b.onclick=()=>c.click();dt.appendChild(b)}if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
+  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
   const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname')||c.querySelector('.wtop span')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;
     info.querySelector('.stki-t').textContent=t.trim();info.querySelector('.stki-s').textContent=sm.trim();stkRoll(info.querySelector('.stki-n'),v)}
   const dots=L.nextElementSibling&&L.nextElementSibling.classList.contains('stkdots')?L.nextElementSibling:null;if(dots)[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best))}
@@ -22,8 +20,8 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   let pv=L.previousElementSibling;while(pv&&pv.classList&&pv.classList.contains('wcard')){const x=pv.previousElementSibling;L.prepend(pv);pv=x}
   const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');L.dataset.k=location.hash+'|'+[...document.querySelectorAll('#view .wlist')].indexOf(L);
   const d=document.createElement('div');d.className='stkdots';d.innerHTML=[...cs].map(()=>'<i></i>').join('');L.after(d);
-  if(window.ROSHAN_STK2){const det=document.createElement('div');det.className='stkdet';d.after(det);
-    const v=document.getElementById('view');[...v.querySelectorAll(':scope>.ph,:scope>.v2hero')].reverse().forEach(x=>det.after(x))}
+  if(window.ROSHAN_STK2){/* nothing under the deck: the available-now box, then the page's buttons */
+    const v=document.getElementById('view');const ph=v.querySelector(':scope>.ph'),hero=v.querySelector(':scope>.v2hero');if(ph){d.after(ph);ph.classList.add('stkph')}if(hero)d.after(hero)}
   if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
   const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
