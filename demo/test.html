@@ -7976,5 +7976,7 @@ function drvSim(){const br=tabState.drvBr;const o=drvOrders().find(x=>x.branch==
  setTimeout(tick,800);
  const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: المالك 1 · الكاشير 2 · المستودع 3 (كلمة السر نفس الرقم)';const dbh=()=>document.documentElement.style.setProperty('--dbh',rb.offsetHeight+'px');rb.style.cssText='position:relative;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 12px/1.8 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.prepend(rb),requestAnimationFrame(dbh));if(document.body){document.body.prepend(rb);requestAnimationFrame(dbh)}
 })();
-</script></body>
+</script><script>(function(){if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('meta[name=roshan-built]')||{}).content||'';let busy=false;
+async function chk(){if(busy||!cur)return;busy=true;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/name="roshan-built" content="([^"]+)"/);if(m&&m[1]!==cur){location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);return}}}catch(e){}busy=false}
+setTimeout(chk,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,60000)})()</script></body>
 </html>
