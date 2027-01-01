@@ -506,3 +506,14 @@ html.lg2 #login.lg2rev .lg2h{animation-delay:0ms!important}
 .accbal.accsw{animation:accsw 180ms cubic-bezier(.23,1,.32,1)}
 @keyframes accsw{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.accc{transform:none;transition:none}.accbal.accsw{animation:none}}
+
+/* ---- Card deck motion (html.stk .stkl) ---- */
+html.stk .wlist.stkl{display:flex!important;grid-template-columns:none!important;flex-direction:row;gap:0!important;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;margin-inline:-14px;padding:10px calc((100% + 28px - min(82vw,380px))/2) 16px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html.stk .wlist.stkl::-webkit-scrollbar{display:none}
+html.stk .wlist.stkl>.wcard{flex:0 0 min(82vw,380px);width:min(82vw,380px);margin:0!important;scroll-snap-align:center;scroll-snap-stop:always;position:relative;transform-origin:center center;will-change:transform;transition:box-shadow 200ms ease}
+html.stk .wlist.stkl>.wcard.stkon{box-shadow:0 18px 34px -18px rgba(25,10,60,.55)}
+html.stk .stkdots{display:flex;justify-content:center;gap:6px;margin:-4px 0 14px}
+html.stk .stkdots i{width:6px;height:6px;border-radius:3px;background:var(--line,#d9d7e4);transition:width 200ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}
+html.stk .stkdots i.on{width:18px;background:var(--p)}
+@media (prefers-reduced-motion:reduce){html.stk .wlist.stkl>.wcard{transform:none!important;opacity:1!important;filter:none!important}}
+html.stk .wlist.stkl{position:relative}
