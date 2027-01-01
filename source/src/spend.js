@@ -49,9 +49,12 @@ const cur$=v=>`<b class="n">${fm(v)}<small class="cur">ر.س</small></b>`;
 const brPdOn=()=>true;
 if(brPdOn())document.body.classList.add('fix25');
 const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span>${brPdOn()&&p.pd>0.009?`<span><small>سحبيات الشركاء</small><b class="n">${fm(p.pd)}</b></span>`:''}<span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
+/* total of all expense cards for the viewed month (shown under the card deck) */
+function spTotHero(pots){const P=pots.map(([k,l])=>[l.replace(/^مصروفات /,''),spPot(k)]);const out=P.reduce((a,[,p])=>a+SPN(p.out),0),inn=P.reduce((a,[,p])=>a+SPN(p.inn),0),rem=P.reduce((a,[,p])=>a+SPN(p.rem-(p.pendT||0)),0);
+  return `<div class="v2hero v2av spth"><small>إجمالي المصروفات · ${esc(RG().label)}</small><b class="n">${fm(out)}</b><div class="v2src"><span>الإيرادات<b class="n">${fm(inn)}</b></span><span>المتبقي<b class="n">${fm(rem)}</b></span>${P.filter(([,p])=>SPN(p.out)>0.009).map(([l,p])=>`<span>${esc(l)}<b class="n">${fm(p.out)}</b></span>`).join('')}</div></div>`}
 V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
-  return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(RG().label)} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>${rgChip()}
+  return `<div class="ph"><div><h2>المصروفات</h2><p>${esc(RG().label)} — كل بطاقة توضح الإيرادات ومصدرها والمصروف والمتبقي.</p></div></div>${rgChip()}${window.ROSHAN_STK2?spTotHero(pots):''}
    <div class="wlist splist">${pots.map(([k,l,ic,c])=>{const p=spPot(k);const src=Object.entries(p.src).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);return `<button type="button" class="wcard ${c}" data-sp="${k}">
      <div class="wtop"><span>المصروفات</span><span class="spxw"><span class="spx" data-spx="${k}" role="button" aria-label="تصدير ${l}"><svg class="i"><use href="#i-dl"/></svg></span><span class="wic2">${ic}</span></span></div><b class="wname">${l.replace(/^مصروفات /,'')}</b>
      <div class="wbal"><small>المتبقي · ${esc(RG().label)}</small>${cur$(p.rem-(p.pendT||0))}<small>${k==='br'?'من نقد الفروع':src.length?'من '+src.slice(0,3).map(([s])=>esc(spSrcL(s).replace('تحويل ',''))).join(' + '):'ما فيه إيرادات بعد'}${p.open?' · رصيد سابق '+fm(p.open):''}</small></div>
