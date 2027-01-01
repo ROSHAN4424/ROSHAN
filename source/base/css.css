@@ -635,3 +635,9 @@ body.drvrole #fab{display:none}
 .dhome .dhi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--p)}.dhome .dhi .i{width:24px;height:24px}
 .dhome .dht{flex:1;display:grid}.dhome .dht b{font-size:15.5px}.dhome .dht small{color:var(--mut);font-size:12.5px}.dhome .dha{color:var(--mut);font-size:20px}
 .dhome.late{border-color:#e7a0a0}.dhome.late small{color:#b42323}
+/* signed-in opens: light page and loading screen, no purple flash (html.iqin) */
+html.iqin,html.iqin body{background:#f2f2f7!important}
+html.iqin #splash{background:#f2f2f7!important;color:#6b6880}
+html.iqin #splash img{filter:brightness(0) saturate(100%) invert(18%) sepia(72%) saturate(4800%) hue-rotate(258deg) brightness(88%) contrast(105%)}
+html.iqin #intro{display:none!important}
+@media (prefers-color-scheme:dark){html.iqin,html.iqin body,html.iqin #splash{background:#111017!important}html.iqin #splash img{filter:none}}

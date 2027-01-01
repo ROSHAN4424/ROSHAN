@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_IQ=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.5"><meta name="roshan-built" content="2027-01-01 12:51"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_IQ=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.6"><meta name="roshan-built" content="2027-01-01 12:54"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -647,6 +647,12 @@ body.drvrole #fab{display:none}
 .dhome .dhi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--p)}.dhome .dhi .i{width:24px;height:24px}
 .dhome .dht{flex:1;display:grid}.dhome .dht b{font-size:15.5px}.dhome .dht small{color:var(--mut);font-size:12.5px}.dhome .dha{color:var(--mut);font-size:20px}
 .dhome.late{border-color:#e7a0a0}.dhome.late small{color:#b42323}
+/* signed-in opens: light page and loading screen, no purple flash (html.iqin) */
+html.iqin,html.iqin body{background:#f2f2f7!important}
+html.iqin #splash{background:#f2f2f7!important;color:#6b6880}
+html.iqin #splash img{filter:brightness(0) saturate(100%) invert(18%) sepia(72%) saturate(4800%) hue-rotate(258deg) brightness(88%) contrast(105%)}
+html.iqin #intro{display:none!important}
+@media (prefers-color-scheme:dark){html.iqin,html.iqin body,html.iqin #splash{background:#111017!important}html.iqin #splash img{filter:none}}
 
 
 /* ---- daily slip ---- */
@@ -5851,6 +5857,7 @@ function playChime(){
   let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');{const L=document.getElementById('login');if(L)L.classList.add('lg2rev')}setTimeout(()=>el.remove(),600)};
   {/* opened many times a day: full intro only on the first open of the day, then none */
     let seen=false;const d=new Date().toISOString().slice(0,10);try{seen=localStorage.getItem('roshan-intro-day')===d;localStorage.setItem('roshan-intro-day',d)}catch(e){}
+    if(document.documentElement.classList.contains('iqin')){done=true;el.remove();return}
     if(window.ROSHAN_LG2){/* from the first tap: brand colour → wordmark → waves sweep in and the wordmark settles in its corner → login */
       const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg2i');
       el.insertAdjacentHTML('beforeend','<div class="lg2iw"><svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg></div>'+(wm?'<img class="lg2im" alt="" src="'+wm+'">':''));
@@ -7567,6 +7574,10 @@ const lg2On=()=>!!window.ROSHAN_LG2;
   new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet');else L.classList.remove('lg2quiet')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
   sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet')}
 })();
+
+/* remember on this device that someone is signed in, so the next open skips the purple opening and loading screens */
+{const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
+{const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
 
 /* ---- Balances as swipeable cards (demo first: window.ROSHAN_ACC) ----
    "المتاح الآن" hero becomes a card carousel: one card for the total, one per account.

@@ -16,3 +16,7 @@ const lg2On=()=>!!window.ROSHAN_LG2;
   new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet');else L.classList.remove('lg2quiet')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
   sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet')}
 })();
+
+/* remember on this device that someone is signed in, so the next open skips the purple opening and loading screens */
+{const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
+{const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
