@@ -63,6 +63,14 @@ function playChime(){
   {/* opened many times a day: full intro only on the first open of the day, then none */
     let seen=false;const d=new Date().toISOString().slice(0,10);try{seen=localStorage.getItem('roshan-intro-day')===d;localStorage.setItem('roshan-intro-day',d)}catch(e){}
     if(document.documentElement.classList.contains('iqin')){done=true;el.remove();return}
+    if(window.ROSHAN_LG4){/* dark: a line of light draws across, the wordmark is revealed behind it, then rises to its place above the sign-in sheet */
+      const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg4i');
+      el.insertAdjacentHTML('beforeend','<i class="lg4ln"></i>'+(wm?'<span class="lg4mk"><img alt="" src="'+wm+'"><i class="lg4sh"></i></span>':''));
+      window.__lg2intro=1;const t0=Date.now();const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null};
+      void el.offsetWidth;setTimeout(()=>el.classList.add('st1'),fast?0:90);
+      const wait=()=>{if(done)return;if(vis('login')){const k=Date.now()-t0;setTimeout(()=>el.classList.add('st2'),fast?0:Math.max(0,1700-k));setTimeout(end,fast?300:Math.max(900,2500-k));return}
+        if(vis('app')&&!vis('splash')){el.classList.add('iqapp');setTimeout(end,Math.max(0,500-(Date.now()-t0)));return}
+        if(Date.now()-t0>8000)return end();setTimeout(wait,80)};setTimeout(wait,120);el.addEventListener('click',end);return}
     if(window.ROSHAN_LG2){/* from the first tap: brand colour → wordmark → waves sweep in and the wordmark settles in its corner → login */
       const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg2i');
       el.insertAdjacentHTML('beforeend','<div class="lg2iw"><svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg></div>'+(wm?'<img class="lg2im" alt="" src="'+wm+'">':''));

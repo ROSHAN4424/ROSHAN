@@ -4,6 +4,7 @@
    Cards keep their own look; tapping a card behind brings it forward, tapping the front card opens it. */
 const stkOn=()=>!!window.ROSHAN_STK;
 if(stkOn())document.documentElement.classList.add('stk');
+if(window.ROSHAN_STK3)document.documentElement.classList.add('stk3');
 /* offsetLeft and scrollLeft share the same origin (the start of the scroll), in LTR and RTL alike */
 const stkSL=L=>L.scrollLeft;
 function stkTo(L,c,smooth){L.scrollTo({left:c.offsetLeft+c.offsetWidth/2-L.clientWidth/2,behavior:smooth?'smooth':'auto'})}
@@ -23,7 +24,11 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   if(window.ROSHAN_STK2){/* nothing under the deck: the available-now box, then the page's buttons */
     const v=document.getElementById('view');const ph=v.querySelector(':scope>.ph'),hero=v.querySelector(':scope>.v2hero');if(ph){d.after(ph);ph.classList.add('stkph')}if(hero)d.after(hero)}
   if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
-  const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
+  const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L);
+  /* once per visit to a page (not on data refreshes): the deck glides in from the side, then what is under it rises */
+  if(window.ROSHAN_STK3&&window.__stkAnim!==location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__stkAnim=location.hash;const wrap=L.parentElement;
+    wrap.classList.remove('stkin');void wrap.offsetWidth;wrap.classList.add('stkin');setTimeout(()=>wrap.classList.remove('stkin'),1100)}
+  if(window.ROSHAN_STK3&&!window.__stkAnimHook){window.__stkAnimHook=1;addEventListener('hashchange',()=>{window.__stkAnim=''})}})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
 document.addEventListener('click',e=>{const c=e.target.closest('.stkl>.wcard');if(!c||c.classList.contains('stkon'))return;if(e.target.closest('[data-act],a'))return;e.preventDefault();e.stopPropagation();stkTo(c.parentElement,c,true)},true);
 {const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(stkOn())stkInit()}catch(e){}return x}}
