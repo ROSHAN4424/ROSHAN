@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 12:06"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 12:11"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -556,7 +556,7 @@ html.lg2 #login .qlface .qlav{margin:6px auto 0}
 .qlfbig svg{width:46px;height:46px}
 .qlfi svg{width:40px;height:40px;color:var(--p)}
 /* deck: cards already sit in place before the first measure, so nothing flashes */
-html.stk #view .wlist>.wcard+.wcard{transform:perspective(1000px) rotateY(32deg) scale(.92);opacity:.75}
+html.stk #view .wlist:not(.stkl)>.wcard+.wcard{opacity:.75}
 
 /* ---- Sign-in, refined (html.lg3): compact brand area, form centred in the sheet ---- */
 html.lg3 #login{min-height:100dvh;display:flex;flex-direction:column}
@@ -582,6 +582,12 @@ html.stk .wlist.stkl{scroll-behavior:smooth;scroll-padding-inline:0}
 html.stk .wlist.stkl>.wcard>*{will-change:transform}
 html.stk .wlist.stkl>.wcard.stkon{box-shadow:0 22px 40px -20px rgba(25,10,60,.6),0 2px 6px -2px rgba(25,10,60,.2)}
 html.stk .wlist.stkl>.wcard.stkon:active{scale:.98;transition:scale 140ms cubic-bezier(.23,1,.32,1)}
+/* deck steady: no vertical scroll inside the row, cards top-aligned, no scaling */
+html.stk .wlist.stkl{overflow-y:hidden!important;align-items:stretch;touch-action:pan-x pan-y;padding-top:14px;padding-bottom:30px;overscroll-behavior-y:none}
+html.stk #view .wlist>.wcard+.wcard{opacity:.75}
+html.stk .wlist.stkl>.wcard.stkon:active{scale:1}
+html.stk .wlist.stkl>.wcard:active{transform-origin:center}
+html.stk .wlist.stkl>.wcard{top:0!important;margin-block:0!important;align-self:stretch;translate:none!important}
 
 
 /* ---- daily slip ---- */
@@ -7529,7 +7535,7 @@ const stkSL=L=>L.scrollLeft;
 function stkTo(L,c,smooth){L.scrollTo({left:c.offsetLeft+c.offsetWidth/2-L.clientWidth/2,behavior:smooth?'smooth':'auto'})}
 function stkSync(L){const cs=[...L.querySelectorAll(':scope>.wcard')];if(!cs.length)return;const mid=stkSL(L)+L.clientWidth/2;let best=0,bd=1e9;
   cs.forEach((c,i)=>{const w=c.offsetWidth||1;const d=(c.offsetLeft+w/2-mid)/w;const a=Math.min(Math.abs(d),2);if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
-    const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform=`perspective(1000px) rotateY(${(-dd*32).toFixed(2)}deg) scale(${(1-Math.min(a,1)*.08).toFixed(3)})`;
+    const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform='';
     c.style.transformOrigin=d>0?'left center':'right center';c.style.zIndex=String(100-Math.round(a*20));const inner=c.querySelectorAll(':scope>*');inner.forEach(x=>x.style.transform=a<1.5?`translateX(${(dd*-18).toFixed(1)}px)`:'');c.style.opacity=String((1-Math.min(a,1.5)*.25).toFixed(2));c.style.filter=''});
   cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
   const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname,b.wname,.wtop b,h3')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;

@@ -544,7 +544,7 @@ html.lg2 #login .qlface .qlav{margin:6px auto 0}
 .qlfbig svg{width:46px;height:46px}
 .qlfi svg{width:40px;height:40px;color:var(--p)}
 /* deck: cards already sit in place before the first measure, so nothing flashes */
-html.stk #view .wlist>.wcard+.wcard{transform:perspective(1000px) rotateY(32deg) scale(.92);opacity:.75}
+html.stk #view .wlist:not(.stkl)>.wcard+.wcard{opacity:.75}
 
 /* ---- Sign-in, refined (html.lg3): compact brand area, form centred in the sheet ---- */
 html.lg3 #login{min-height:100dvh;display:flex;flex-direction:column}
@@ -570,3 +570,9 @@ html.stk .wlist.stkl{scroll-behavior:smooth;scroll-padding-inline:0}
 html.stk .wlist.stkl>.wcard>*{will-change:transform}
 html.stk .wlist.stkl>.wcard.stkon{box-shadow:0 22px 40px -20px rgba(25,10,60,.6),0 2px 6px -2px rgba(25,10,60,.2)}
 html.stk .wlist.stkl>.wcard.stkon:active{scale:.98;transition:scale 140ms cubic-bezier(.23,1,.32,1)}
+/* deck steady: no vertical scroll inside the row, cards top-aligned, no scaling */
+html.stk .wlist.stkl{overflow-y:hidden!important;align-items:stretch;touch-action:pan-x pan-y;padding-top:14px;padding-bottom:30px;overscroll-behavior-y:none}
+html.stk #view .wlist>.wcard+.wcard{opacity:.75}
+html.stk .wlist.stkl>.wcard.stkon:active{scale:1}
+html.stk .wlist.stkl>.wcard:active{transform-origin:center}
+html.stk .wlist.stkl>.wcard{top:0!important;margin-block:0!important;align-self:stretch;translate:none!important}
