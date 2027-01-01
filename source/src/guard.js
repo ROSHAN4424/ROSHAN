@@ -81,17 +81,26 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 
 /* ---- 7. warehouse withdrawals saved mid-day by the cashier, and the keeper's «استلمت» on everything that comes into his custody ---- */
 /* early withdrawals live with the shift handovers (the cashier can write that month document); once the daily is saved they are part of it */
+/* wallet → warehouse sends (demo first: window.ROSHAN_WLACK): counted in the warehouse only after the keeper's «استلمت» */
+const wlOn=()=>!!window.ROSHAN_WLACK&&typeof fOn==='function'&&fOn('whack');
+const wlIs=x=>!!(x&&x.late&&x.c==='wh'&&x.wl);
+const wlRef=(d,x)=>'wl:'+d.id+':'+String(x.at||'');
+const wlLate=d=>wlOn()?(Array.isArray(d.exps)?d.exps:[]).filter(wlIs).reduce((t,x)=>t+(Number(x.a)||0),0):0;
 const whxAbs=()=>{const s=new Set();(A.days||[]).forEach(d=>(Array.isArray(d.exps)?d.exps:[]).forEach(x=>{if(x.sv)s.add(x.sv)}));return s};
 const whxOpen=()=>{const ab=whxAbs();return (A.shifts||[]).filter(x=>x.t==='whx'&&!ab.has(x.id))};
 const whAcks=()=>{const a={},rj={};(A.spend||[]).filter(x=>x.pot==='wh'&&x.dir==='ack').forEach(x=>{if(x.rej)rj[x.ref]=x;else a[x.ref]=(a[x.ref]||0)+SPN(x.amt)});return {a,rj}};
 function whPendItems(){const {a,rj}=whAcks(),out=[],ab=whxAbs(),N=x=>Number(x)||0;
   const push=(ref,amt,t,s,extra={})=>{amt=r2s(amt);if(amt<=0.009)return;const r=rj[ref];if(r&&Math.abs(SPN(r.pend)-amt)<0.01)return;out.push({ref,amt,t,s,...extra})};
-  (A.days||[]).filter(d=>d.whNeed&&N(d.wh)>0).forEach(d=>{const sv=(Array.isArray(d.exps)?d.exps:[]).filter(x=>x.sv).map(x=>x.sv);const got=N(a['day:'+d.id])+sv.reduce((t,id)=>t+N(a['wx:'+id]),0);
-    push('day:'+d.id,N(d.wh)-got,'من كاشير فرع '+d.branch,dl2(d.date)+(d.by?' · '+nameOf(d.by):''),{date:d.date})});
+  (A.days||[]).filter(d=>d.whNeed&&N(d.wh)-wlLate(d)>0).forEach(d=>{const sv=(Array.isArray(d.exps)?d.exps:[]).filter(x=>x.sv).map(x=>x.sv);const got=N(a['day:'+d.id])+sv.reduce((t,id)=>t+N(a['wx:'+id]),0);
+    push('day:'+d.id,N(d.wh)-wlLate(d)-got,'من كاشير فرع '+d.branch,dl2(d.date)+(d.by?' · '+nameOf(d.by):''),{date:d.date})});
   (A.shifts||[]).filter(x=>x.t==='whx'&&!ab.has(x.id)).forEach(x=>push('wx:'+x.id,SPN(x.amt)-N(a['wx:'+x.id]),'من كاشير فرع '+x.branch,dl2(x.date)+' · '+(x.byN||nameOf(x.by||''))+(x.note?' · '+x.note:''),{date:x.date}));
   (A.spend||[]).filter(x=>x.pot==='wh'&&x.dir==='in'&&x.whNeed&&!x.ret&&!x.auto).forEach(x=>push('sp:'+x.id,SPN(x.amt)-N(a['sp:'+x.id]),'من المدير — '+spSrcL(x.src).replace('تحويل ',''),dl2(x.date)+(x.note?' · '+x.note:''),{date:x.date}));
+  /* cash the cashier sent to the warehouse later from his wallet (محفظتي ← صرف من العهدة ← للمستودع): the keeper's «استلمت» on each one */
+  if(wlOn())(A.days||[]).forEach(d=>(Array.isArray(d.exps)?d.exps:[]).forEach(x=>{if(!wlIs(x))return;const ref=wlRef(d,x);push(ref,SPN(x.a)-N(a[ref]),'من محفظة '+(nameOf(x.by||d.by||'')||'الكاشير')+' — فرع '+d.branch,dl2(String(x.at||d.date).slice(0,10))+(x.n?' · '+x.n:''),{date:String(x.at||d.date).slice(0,10)})}));
   return out.sort((p,q)=>String(p.date).localeCompare(q.date))}
 const whPendT=()=>fOn('whack')?r2s(whPendItems().reduce((t,x)=>t+x.amt,0)):0;
+function wlState(x){const d=(A.days||[]).find(r=>(r.exps||[]).includes(x))||(A.days||[]).find(r=>(r.exps||[]).some(e=>e.at===x.at&&e.wl));if(!d)return '';const ref=wlRef(d,x),{a,rj}=whAcks();const g=SPN(a[ref]);
+  return g>=SPN(x.a)-0.009?'✓ استلمها أمين المستودع':rj[ref]&&!g?'✕ أمين المستودع قال ما استلمها':'⏳ بانتظار أمين المستودع'}
 function whxState(id){const {a,rj}=whAcks(),x=(A.shifts||[]).find(y=>y.id===id);const g=SPN(a['wx:'+id]);if(rj['wx:'+id]&&!g)return '✕ أمين المستودع قال ما استلمها';return g>0.009?'✓ أمين المستودع استلمها':x?'💾 محفوظة · ⏳ بانتظار أمين المستودع':'💾 محفوظة'}
 function whxSave(rw,f){const a=Number(String(rw.querySelector('[data-exa]').value).replace(/[^\d.]/g,''))||0;if(!a){toast('اكتب المبلغ أول');return}const br=tabState.dBr,date=dateFromDay(tabState.dDay);
   if((A.days||[]).some(d=>d.branch===br&&d.date===date)){toast('اليومية محفوظة — احفظ اليومية نفسها عشان يتحدث السحب');return}{const lk=lockMsg(date);if(lk){toast(lk,5000);return}}

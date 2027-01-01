@@ -84,7 +84,7 @@ V.mywallet=()=>{if(isCustody())return custodyWallet();const w=myWalletData();con
    ${myWalletCard().replace('<a class="wcard wme" href="#mywallet">','<div class="wcard wme big">').replace(/<\/a>$/,'</div>')}
    ${w.req.length?`<div class="card"><header><h3>طلبات استلام تنتظر موافقتك</h3></header><div class="wdays">${w.req.map(r=>`<div class="hovr"><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — ${esc(nameOf(r.recvReq.by))} يطلب ${fm(r.recvReq.amt)} ر.س</small></span><span class="hovb"><button type="button" class="btn sm pri" data-hov="${r.id}" data-ok="1">موافق</button><button type="button" class="btn sm" data-hov="${r.id}" data-ok="0">رفض</button></span></div>`).join('')}</div></div>`:''}
    ${w.tot>0&&feat('wspend')?`<button type="button" class="btn pri" data-wspend style="width:100%">− صرف من العهدة (مستودع / إصلاح طارئ)</button>`:''}
-   ${(()=>{const L=myWalletSpends();return L.length?`<div class="card"><header><h3>صرف من العهدة</h3><small>${fm(L.reduce((a,x)=>a+x.a,0))} ر.س</small></header><div class="wdays">${L.map(x=>`<div><span>${esc(x.n||WSP_L[x.k]||'')}<small> — ${esc(WSP_L[x.k]||'')} · ${esc(dl(String(x.at).slice(0,10)))} · من يومية ${esc(x.branch)} ${esc(String(x.date).slice(8))}</small></span><b class="n">${fm(x.a)}</b></div>`).join('')}</div></div>`:''})()}
+   ${(()=>{const L=myWalletSpends();return L.length?`<div class="card"><header><h3>صرف من العهدة</h3><small>${fm(L.reduce((a,x)=>a+x.a,0))} ر.س</small></header><div class="wdays">${L.map(x=>`<div><span>${esc(x.n||WSP_L[x.k]||'')}<small> — ${esc(WSP_L[x.k]||'')}${x.wl&&typeof wlState==='function'?' · '+wlState(x):''} · ${esc(dl(String(x.at).slice(0,10)))} · من يومية ${esc(x.branch)} ${esc(String(x.date).slice(8))}</small></span><b class="n">${fm(x.a)}</b></div>`).join('')}</div></div>`:''})()}
    <div class="card"><header><h3>النقد اللي عندي</h3><small>${fm(w.tot)} ر.س</small></header><div class="wdays">${w.held.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}${r.received?'<small> — باقي من التسليم</small>':''}</span><b class="n">${fm(heldAmt(r))}</b></div>`).join('')||'<div class="empty">ما عندك نقد ✓</div>'}</div></div>
    <div class="card"><header><h3>اللي سلّمته</h3><small>${fm(w.gave)} ر.س</small></header><div class="wdays">${w.done.map(r=>`<div><span>${esc(r.branch)} · ${esc(dl(r.date))}<small> — استلمه ${esc(nameOf(r.receivedBy||''))}</small></span><b class="n">${fm(r.recvAmt!=null?r.recvAmt:dayRem(r))}</b></div>`).join('')||'<div class="empty">ما سلّمت شي هالشهر</div>'}</div></div>`};
 PDF.mywallet=()=>{const w=myWalletData();const SP=myWalletSpends();const rows=[...w.held.map(r=>({d:r.date,b:r.branch,s:r.recvReq?'طلب استلام مرسل':'عندي',a:dayRem(r),who:''})),...w.done.map(r=>({d:r.date,b:r.branch,s:'سلّمته',a:r.recvAmt!=null?+r.recvAmt:dayRem(r),who:nameOf(r.receivedBy||'')}))].sort((a,b)=>String(a.d).localeCompare(b.d));
@@ -182,7 +182,7 @@ function pdDetail(brs){const d=pdData(brs);const dl=x=>{const t=new Date(x+'T00:
 const WSP_L={wh:'للمستودع',fix:'إصلاح طارئ',other:'أخرى'};
 function myWalletSpends(){const me=ME.username;return A.days.filter(r=>r.by===me&&String(r.date||'').startsWith(VM)).flatMap(r=>(Array.isArray(r.exps)?r.exps:[]).filter(x=>x.late).map(x=>({...x,k:x.k||x.c,branch:r.branch,date:r.date}))).sort((a,b)=>String(b.at).localeCompare(a.at))}
 function walletSpendForm(){const w=myWalletData();if(w.tot<=0){toast('ما عندك نقد تصرف منه');return}
-  openForm({title:'صرف من العهدة',row:{k:'wh'},hint:`النقد اللي عندك: <b class="n">${fm(w.tot)}</b> ر.س — المبلغ ينخصم منه وينسجل مصروف على يومياتك.`,
+  openForm({title:'صرف من العهدة',row:{k:'wh'},hint:`النقد اللي عندك: <b class="n">${fm(w.tot)}</b> ر.س — المبلغ ينخصم منه وينسجل مصروف على يومياتك.${typeof wlOn==='function'&&wlOn()?'<br>📦 <b>للمستودع:</b> يوصل لأمين المستودع ويدخل عهدته بعد ما يضغط «استلمت».':''}`,
     fields:[{k:'k',l:'نوع الصرف',t:'seg',w:1,req:1,o:()=>[['wh','📦 للمستودع'],['fix','🛠 إصلاح طارئ'],['other','🧾 أخرى']]},
       {k:'a',l:'المبلغ',t:'num',req:1,valid:v=>{const a=Number(v)||0;return a<=0?'اكتب المبلغ':a>w.tot+0.009?`عندك ${fm(w.tot)} ر.س بس`:''}},
       {k:'n',l:'بيان الصرف',t:'text',w:1,req:1}],
@@ -190,11 +190,11 @@ function walletSpendForm(){const w=myWalletData();if(w.tot<=0){toast('ما عن�
       const held=w.held.slice().sort((a,b)=>String(b.date).localeCompare(a.date));
       for(const r of held){if(left<=0.009)break;const take=Math.min(left,heldAmt(r));if(take<=0)continue;
         if(!Array.isArray(r.exps)||!r.exps.length)r.exps=expRowsOf(r).map(x=>({...x}));
-        r.exps.push({c,a:Math.round(take*100)/100,n:(o.k==='fix'?'إصلاح طارئ: ':'')+o.n,late:1,k:o.k,at:now,by:ME.username});
+        r.exps.push({c,a:Math.round(take*100)/100,n:(o.k==='fix'?'إصلاح طارئ: ':'')+o.n,late:1,k:o.k,at:now,by:ME.username,...(o.k==='wh'&&typeof wlOn==='function'&&wlOn()?{wl:1}:{})});
         r[c]=Math.round(((Number(r[c])||0)+take)*100)/100;if(c==='other')r.otherNote=[r.otherNote,o.n].filter(Boolean).join(' + ');
         if(r.received)r.recvDiff=Math.round(((Number(r.recvDiff)||0)+take)*100)/100||null;
         if(r.recvReq)r.recvReq.amt=heldAmt(r);left=Math.round((left-take)*100)/100}
-      audit('صرف من العهدة','محفظة الموظف',`${WSP_L[o.k]} — ${o.n} — ${fm(o.a)}`);commit('تم الصرف من العهدة','days')}})}
+      audit('صرف من العهدة','محفظة الموظف',`${WSP_L[o.k]} — ${o.n} — ${fm(o.a)}`);commit(o.k==='wh'&&typeof wlOn==='function'&&wlOn()?'انصرف للمستودع ✓ — بانتظار «استلمت» من أمين المستودع':'تم الصرف من العهدة','days')}})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wspend]')){e.preventDefault();if(feat('wspend'))walletSpendForm()}},true);
 
 /* partner repayments the cashier took in (stored on the day), waiting for the admin */
