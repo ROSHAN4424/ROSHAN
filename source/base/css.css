@@ -487,7 +487,7 @@ html.lg2 #login.lg2rev .lg2h{animation-delay:0ms!important}
 .acct .i{width:22px;height:22px;opacity:.85}
 .accchip{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f4dfa0,#c9a44e);position:relative;z-index:1;opacity:.9}
 .accchip::after{content:"";position:absolute;inset:7px 9px;border:1.2px solid #8a6a2299;border-radius:3px}
-.accb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;opacity:.9;position:relative;z-index:1}
+.accc .accb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;opacity:.9;position:relative;z-index:1}
 .accb .n{font-size:14px;letter-spacing:.12em;direction:ltr}
 .acc-all{background:linear-gradient(135deg,var(--pd,#3a0a8a),var(--p,#6a2be0))}
 .acc-rj{background:linear-gradient(135deg,#0a2f7a,#2a63d4)}
@@ -735,3 +735,22 @@ html.lg4 #intro.lg4i.iqapp>*{opacity:0;transition:opacity 200ms}
 html.lg4 #intro{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--p,#5b2bd6) 22%,transparent),transparent 70%),#0b0a12!important}
 html.lg4 #intro>*:not(.lg4ln):not(.lg4mk){display:none!important}
 html.lg4:has(#login:not([hidden])){background:#0b0a12!important}
+/* ---- Screen size picker (html.lay-m / lay-t / lay-d) ---- */
+.layrow{flex-wrap:wrap}
+.laysw{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--p) 8%,var(--soft2,#f2f2f7));margin-inline-start:auto}
+.laysw button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:6px 6px 5px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;cursor:pointer;transition:background .16s,color .16s,transform .16s}
+.laysw button svg{width:20px;height:20px}
+.laysw button small{font-size:10.5px;font-weight:600}
+.laysw button[aria-pressed=true]{background:var(--card,#fff);color:var(--p);box-shadow:0 1px 4px #0000001a}
+.laysw button:active{transform:scale(.95)}
+html.lay-m{--appw:480px}
+html.lay-t{--appw:920px}
+html.lay-d{--appw:1240px}
+html.lay-t .kpis,html.lay-d .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html.lay-d .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.lay-t #view,html.lay-d #view{padding-inline:22px}
+/* wide screens: the card deck keeps a comfortable card size instead of stretching */
+html.lay-d .stkdots~.v2hero{max-width:760px;margin-inline:auto;width:100%}
+html.lay-m .wlist:not(.stkl){grid-template-columns:minmax(0,1fr)!important}
+html.lay-m .wgrid{grid-template-columns:minmax(0,1fr)!important}
+.laysw button small{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
