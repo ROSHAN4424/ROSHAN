@@ -13,7 +13,7 @@ function trText(n){
   const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
   const t=n.nodeValue;if(!AR_RE.test(t))return;
   if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.textContent);
-  let x=trStr(t);if(window.I18N2&&/^\s*[\u0600-\u06FF]/.test(t))x=x.replace(/^(\s*)([a-z])/,(m,sp,c)=>sp+c.toUpperCase());if(x!==t)n.nodeValue=x;
+  let x=trStr(t);if(/^\s*[\u0600-\u06FF]/.test(t))x=x.replace(/^(\s*)([a-z])/,(m,sp,c)=>sp+c.toUpperCase());if(x!==t)n.nodeValue=x;
 }
 function trNode(root){
   if(LANG!=='en'||!root)return;
