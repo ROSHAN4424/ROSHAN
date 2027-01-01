@@ -331,5 +331,6 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  /* stage 3: every money page starts with what is available now, per source */
  const _ht2=hubTabs;hubTabs=function(v){const h=_ht2(v);const t=v2Of(v);if(!t||t.k!=='money'||!fullHome()||!isAdmin()||!fOn('v2nav'))return h;
   const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
+  if(typeof accOn==='function'&&accOn())return h+accHtml(S,T);
   return h+`<div class="v2hero v2av"><small>المتاح الآن في المالية</small><b class="n">${fm(T)}</b><div class="v2src">${S.map(([l,v])=>`<span>${esc(l)}<b class="n">${fm(v)}</b></span>`).join('')}</div></div>`};
  document.body.classList.add('v2')}

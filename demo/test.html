@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 09:50"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_ACC=1;window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 09:58"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -485,6 +485,39 @@ html.lg2 #login.lg2quiet .lg2w path,html.lg2 #login.lg2quiet .lg img.lwm{animati
 @media (prefers-reduced-motion:reduce){html.lg2 #intro.lg2i .lg2iw path,html.lg2 #intro.lg2i .lg2im{transition:opacity 200ms ease!important}}
 html.lg2 #login.lg2quiet:not(.lg2rev) .lg2h,html.lg2 #login.lg2quiet:not(.lg2rev) .lcard{animation:none!important;opacity:0}
 html.lg2 #login.lg2rev .lg2h{animation-delay:0ms!important}
+
+/* ---- Balances as swipeable cards (.acc) ---- */
+.acc{margin:4px -14px 14px;padding:0}
+.accs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px calc((100% - min(76vw,340px))/2) 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.accs::-webkit-scrollbar{display:none}
+.accc{--k:1;flex:0 0 min(76vw,340px);aspect-ratio:1.586;border-radius:20px;scroll-snap-align:center;position:relative;overflow:hidden;color:#fff;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;
+ transform:scale(calc(1 - var(--k)*.08));opacity:calc(1 - var(--k)*.35);transition:transform 120ms linear,opacity 120ms linear;box-shadow:0 10px 24px -14px rgba(20,10,50,.55);cursor:pointer;will-change:transform}
+.accc::after{content:"";position:absolute;inset:-30% -20% auto auto;width:75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffffff2e,transparent 65%);pointer-events:none}
+.accc::before{content:"";position:absolute;inset:auto auto -45% -25%;width:90%;aspect-ratio:1;border-radius:50%;border:1.5px solid #ffffff22;pointer-events:none}
+.acct{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.acct b{font-size:17px;font-weight:700}
+.acct .i{width:22px;height:22px;opacity:.85}
+.accchip{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f4dfa0,#c9a44e);position:relative;z-index:1;opacity:.9}
+.accchip::after{content:"";position:absolute;inset:7px 9px;border:1.2px solid #8a6a2299;border-radius:3px}
+.accb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;opacity:.9;position:relative;z-index:1}
+.accb .n{font-size:14px;letter-spacing:.12em;direction:ltr}
+.acc-all{background:linear-gradient(135deg,var(--pd,#3a0a8a),var(--p,#6a2be0))}
+.acc-rj{background:linear-gradient(135deg,#0a2f7a,#2a63d4)}
+.acc-ah{background:linear-gradient(135deg,#00563d,#15a06f)}
+.acc-md{background:linear-gradient(135deg,#1d1d2b,#44445e)}
+.acc-cs{background:linear-gradient(135deg,#1f3a2c,#3f7a5a)}
+.acc-ot{background:linear-gradient(135deg,#3a3350,#6b6388)}
+.accdots{display:flex;justify-content:center;gap:6px;margin:0 0 10px}
+.accdots i{width:6px;height:6px;border-radius:3px;background:var(--line,#d9d7e4);transition:width 200ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}
+.accdots i.on{width:18px;background:var(--p)}
+.accbal{text-align:center;padding:0 14px}
+.accbal small{display:block;color:var(--mut);font-size:13px}
+.accbal b{display:block;font-size:34px;font-weight:700;margin:2px 0;color:var(--ink)}
+.accbal b .cur{display:inline;font-size:15px;margin-inline-start:4px;color:var(--mut)}
+.accbal span{font-size:13px;color:var(--mut)}
+.accbal.accsw{animation:accsw 180ms cubic-bezier(.23,1,.32,1)}
+@keyframes accsw{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.accc{transform:none;transition:none}.accbal.accsw{animation:none}}
 
 
 /* ---- daily slip ---- */
@@ -6739,6 +6772,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  /* stage 3: every money page starts with what is available now, per source */
  const _ht2=hubTabs;hubTabs=function(v){const h=_ht2(v);const t=v2Of(v);if(!t||t.k!=='money'||!fullHome()||!isAdmin()||!fOn('v2nav'))return h;
   const av=srcAvail(),S=spSplitSrcs().map(([k,l])=>[l.replace('تحويل ','').replace('البنك ',''),SPN(av[k])]).filter(x=>Math.abs(x[1])>0.009),T=S.reduce((a,x)=>a+x[1],0);
+  if(typeof accOn==='function'&&accOn())return h+accHtml(S,T);
   return h+`<div class="v2hero v2av"><small>المتاح الآن في المالية</small><b class="n">${fm(T)}</b><div class="v2src">${S.map(([l,v])=>`<span>${esc(l)}<b class="n">${fm(v)}</b></span>`).join('')}</div></div>`};
  document.body.classList.add('v2')}
 
@@ -7359,6 +7393,30 @@ const lg2On=()=>!!window.ROSHAN_LG2;
   new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet');else L.classList.remove('lg2quiet')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
   sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet')}
 })();
+
+/* ---- Balances as swipeable cards (demo first: window.ROSHAN_ACC) ----
+   "المتاح الآن" hero becomes a card carousel: one card for the total, one per account.
+   Swipe sideways; the card in front grows, and its balance shows underneath. */
+const accOn=()=>!!window.ROSHAN_ACC;
+const ACC_CLR=l=>/الراجحي/.test(l)?'acc-rj':/الأهلي/.test(l)?'acc-ah':/مدى/.test(l)?'acc-md':/نقد|النقد/.test(l)?'acc-cs':'acc-ot';
+function accHtml(S,T){const cards=[['كل الحسابات',T,'acc-all','المتاح الآن في المالية'],...S.map(([l,v])=>[l,v,ACC_CLR(l),/نقد|النقد/.test(l)?'نقد مستلم في المالية':/مدى/.test(l)?'مدى — ينزل في الحساب':'رصيد الحساب'])];
+  return `<div class="acc" data-acc><div class="accs" role="listbox" aria-label="الحسابات">${cards.map(([l,v,c,s],i)=>`<div class="accc ${c}${i?'':' on'}" role="option" aria-selected="${i?'false':'true'}" data-l="${esc(l)}" data-v="${fm(v)}" data-s="${esc(s)}">
+    <div class="acct"><b>${esc(l)}</b><svg class="i"><use href="#i-wallet"/></svg></div>
+    <div class="accchip"></div>
+    <div class="accb"><span>حلويات روشان</span><span class="n">${i?'•••• '+String(i).padStart(2,'0'):'ROSHAN'}</span></div></div>`).join('')}</div>
+   <div class="accdots">${cards.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+   <div class="accbal"><small>${esc(cards[0][3])}</small><b class="n">${fm(T)}<small class="cur">ر.س</small></b><span>${esc(cards[0][0])}</span></div></div>`}
+function accSync(sc){const cs=[...sc.children];if(!cs.length)return;const mid=sc.getBoundingClientRect().left+sc.clientWidth/2;let best=0,bd=1e9;
+  cs.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;best=i}const k=Math.min(1,d/r.width);c.style.setProperty('--k',k.toFixed(3))});
+  const root=sc.closest('[data-acc]');if(root.dataset.i==String(best))return;root.dataset.i=best;
+  cs.forEach((c,i)=>{c.classList.toggle('on',i===best);c.setAttribute('aria-selected',i===best?'true':'false')});
+  root.querySelectorAll('.accdots i').forEach((d,i)=>d.classList.toggle('on',i===best));
+  const c=cs[best],bal=root.querySelector('.accbal');bal.classList.remove('accsw');void bal.offsetWidth;bal.classList.add('accsw');
+  bal.innerHTML=`<small>${esc(c.dataset.s)}</small><b class="n">${c.dataset.v}<small class="cur">ر.س</small></b><span>${esc(c.dataset.l)}</span>`}
+{let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('accs'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;accSync(t)})},true)}
+document.addEventListener('click',e=>{const c=e.target.closest('.accc');if(!c)return;const sc=c.parentElement;c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+function accInit(){const sc=document.querySelector('#view .accs, .accs');if(!sc||sc.dataset.ok)return;sc.dataset.ok=1;const c=sc.children[0];if(c){const y=scrollY;c.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,y)}const root=sc.closest('[data-acc]');root.dataset.i='';accSync(sc);const bal=root.querySelector('.accbal');bal&&bal.classList.remove('accsw')}
+{const _ra=render;render=function(){const x=_ra.apply(this,arguments);try{if(accOn())requestAnimationFrame(accInit)}catch(e){}return x}}
 
 }
 </script>
