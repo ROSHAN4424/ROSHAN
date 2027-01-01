@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 12:11"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.1"><meta name="roshan-built" content="2027-01-01 12:19"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -588,6 +588,12 @@ html.stk #view .wlist>.wcard+.wcard{opacity:.75}
 html.stk .wlist.stkl>.wcard.stkon:active{scale:1}
 html.stk .wlist.stkl>.wcard:active{transform-origin:center}
 html.stk .wlist.stkl>.wcard{top:0!important;margin-block:0!important;align-self:stretch;translate:none!important}
+/* finance cards in the deck: as clean as the expense cards — title, one big amount, one line; the breakdown opens on tap */
+html.stk .wlist.stkl>.wcard .wmini,html.stk .wlist.stkl>.wcard .depmini,html.stk .wlist.stkl>.wcard .wcta{display:none!important}
+html.stk .wlist.stkl>.wcard .wbal small:not(:first-child):not(.cur){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+html.stk .wlist.stkl>.wcard .wbal small:nth-of-type(n+3){display:none}
+html.stk .wlist.stkl>.wcard{min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+html.stk .wlist.stkl>.wcard .wdadd{display:none!important}
 
 
 /* ---- daily slip ---- */
@@ -7538,7 +7544,7 @@ function stkSync(L){const cs=[...L.querySelectorAll(':scope>.wcard')];if(!cs.len
     const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform='';
     c.style.transformOrigin=d>0?'left center':'right center';c.style.zIndex=String(100-Math.round(a*20));const inner=c.querySelectorAll(':scope>*');inner.forEach(x=>x.style.transform=a<1.5?`translateX(${(dd*-18).toFixed(1)}px)`:'');c.style.opacity=String((1-Math.min(a,1.5)*.25).toFixed(2));c.style.filter=''});
   cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
-  const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname,b.wname,.wtop b,h3')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;
+  const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname')||c.querySelector('.wtop span')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;
     info.querySelector('.stki-t').textContent=t.trim();info.querySelector('.stki-s').textContent=sm.trim();stkRoll(info.querySelector('.stki-n'),v)}
   const dots=L.nextElementSibling&&L.nextElementSibling.classList.contains('stkdots')?L.nextElementSibling:null;if(dots)[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best))}
 function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').forEach(L=>{if(L.dataset.stk)return;

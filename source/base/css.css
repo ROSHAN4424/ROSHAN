@@ -576,3 +576,9 @@ html.stk #view .wlist>.wcard+.wcard{opacity:.75}
 html.stk .wlist.stkl>.wcard.stkon:active{scale:1}
 html.stk .wlist.stkl>.wcard:active{transform-origin:center}
 html.stk .wlist.stkl>.wcard{top:0!important;margin-block:0!important;align-self:stretch;translate:none!important}
+/* finance cards in the deck: as clean as the expense cards — title, one big amount, one line; the breakdown opens on tap */
+html.stk .wlist.stkl>.wcard .wmini,html.stk .wlist.stkl>.wcard .depmini,html.stk .wlist.stkl>.wcard .wcta{display:none!important}
+html.stk .wlist.stkl>.wcard .wbal small:not(:first-child):not(.cur){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+html.stk .wlist.stkl>.wcard .wbal small:nth-of-type(n+3){display:none}
+html.stk .wlist.stkl>.wcard{min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+html.stk .wlist.stkl>.wcard .wdadd{display:none!important}
