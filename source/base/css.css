@@ -331,3 +331,26 @@ body.ux2 .salc.salmin:not(.salopen) :is(.salnums,.saldocs,.salbtn){display:none}
 @media (prefers-color-scheme:dark){body.ux2 .hndc.uxwait b,body.ux2 .hndc.uxwait small{color:#ffb454!important}body.ux2 .dch.ok:not(.on) b{color:#4ddc9a}body.ux2 .pr.neg .n{color:#ff7a7a}}
 body.ux2 .salc.salmin .salsum{margin-top:2px}
 #mf .srlist.srone .srow.on input{display:none}
+
+/* ---- Impeccable fixes (body.imp) ---- */
+body.imp .impi{width:24px;height:24px;stroke-width:1.8}
+body.imp .rvi .impi{color:var(--p)}
+body.imp .wic2 .impi{width:22px;height:22px;color:#fff}
+body.imp .sric .impi{width:20px;height:20px;color:var(--c,var(--p))}
+body.imp .sptrip span{font-size:12px;padding:7px 8px}
+body.imp .sptrip small,body.imp .sptrip span small{font-size:12px!important}
+body.imp .rcg{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+body.imp .rcg small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.imp .rcg b{font-size:14px}
+body.imp .spacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.imp .spacts .btn{white-space:nowrap;min-width:0;padding-inline:8px}
+body.imp .spacts .btn:last-child:nth-child(odd){grid-column:1/-1;order:-1}
+body.imp #view small,body.imp #view .dot{font-size:max(12px,1em)}
+body.imp .fab{box-shadow:0 6px 14px rgba(20,12,40,.22),0 2px 4px rgba(20,12,40,.12)}
+body.imp .lfoot{color:#d2ccf5}
+body.imp .wdi .impi{width:22px;height:22px}
+body.imp .trayc .impi{width:22px;height:22px;color:var(--p)}
+body.imp #view a>span>.impi{width:22px;height:22px;color:var(--p)}
+body.imp .rcg small{white-space:normal}
+body.imp .rcg span{grid-template-rows:minmax(2.6em,auto) auto;align-items:end}
+body.imp .rcg small{align-self:start}

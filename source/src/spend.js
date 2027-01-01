@@ -193,7 +193,7 @@ function spOutForm(pot,ref,id,opt={}){if(isPartner()&&!canEd('spend')){toast('ص
   else if(pot==='wh'){fields=spPurchFields(L('warehouseItems'));
     hint=`المتبقي في العهدة: <b class="n">${fm(spBalAll('wh').rem+(r&&isPend(r)?0:old))}</b> ر.س`}
   if(pot==='dly'){fields=spPurchFields([...new Set((A.spend||[]).filter(x=>x.pot==='dly'&&x.desc).map(x=>x.desc))].slice(0,40));
-    hint=`رصيد البطاقة: <b class="n">${fm(spBalAll('dly').rem+(r&&isPend(r)?0:old))}</b> ر.س — الشركة اختيارية، والفاتورة اللي فيها رقم ضريبي تدخل في إقرار الضريبة.`}
+    hint=`رصيد البطاقة: <b class="n">${fm(spBalAll('dly').rem+(r&&isPend(r)?0:old))}</b> ر.س — ${impOn()?'الشركة مطلوبة في فاتورة الشراء بس، والمصروف التشغيلي ما يحتاجها. والفاتورة اللي فيها رقم ضريبي تدخل في إقرار الضريبة.':'الشركة اختيارية، والفاتورة اللي فيها رقم ضريبي تدخل في إقرار الضريبة.'}`}
   if(pot==='fixed'){const f=fxOf(ref);if(!f)return;const rm=r2s(SPN(f.amount)-fxPaid(f)+old);row.amt=Math.max(0,rm);
     fields=[{k:'amt',l:'المبلغ المسدد',t:'num',req:1},{k:'invNo',l:'رقم الفاتورة / المرجع',t:'text'},{k:'ref',l:'الرقم المرجعي (من رمز QR — تلقائي)',t:'text',show:o=>!!o.ref},{k:'date',l:'التاريخ',t:'date',req:1},{k:'note',l:'ملاحظة',t:'text',w:1}];
     hint=`<b>${esc(f.name)}</b> — المبلغ الشهري ${fm(f.amount)} · المتبقي ${fm(rm)} ر.س${f.taxable?`<br>خاضع للضريبة: ${esc(f.offName||'')} · ${esc(f.vatNo||'')}`:''}<br>رصيد البطاقة: ${fm(spBalAll('fixed').rem+(r&&isPend(r)?0:old))} ر.س`}
