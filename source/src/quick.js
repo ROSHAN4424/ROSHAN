@@ -8,8 +8,8 @@ const qlSet=v=>{try{v?localStorage.setItem(QL_KEY,JSON.stringify(v)):localStorag
 const qb64=a=>{const u=new Uint8Array(a);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
 const qub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 /* quick login (PIN / Face ID) switched off: username + password only (demo: ROSHAN_NOQL) */
-const qlOff=()=>!!window.ROSHAN_NOQL;
-if(qlOff()){try{localStorage.removeItem('roshan-ql');indexedDB.deleteDatabase('roshan-ql')}catch(e){}}
+const qlOff=()=>!!window.ROSHAN_NOQL&&!window.ROSHAN_FACE;
+if(qlOff()||(window.ROSHAN_FACE&&(()=>{try{const q=JSON.parse(localStorage.getItem('roshan-ql')||'null');return q&&q.pin}catch(e){return false}})())){try{localStorage.removeItem('roshan-ql');indexedDB.deleteDatabase('roshan-ql')}catch(e){}}
 const qlOK=()=>!qlOff()&&!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
 async function qlPinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -147,3 +147,39 @@ function qlOpts(){const f=$('#fIn');if(!f)return;let el=$('#qlOpts');if(!el){el=
     try{localStorage.removeItem('roshan-ql-off');Object.keys(localStorage).filter(k=>k.startsWith('roshan-ql-no-')).forEach(k=>localStorage.removeItem(k))}catch(e){}$('#lUser').focus()})}
 {const _s=showLogin;showLogin=function(){_s();try{qlOpts()}catch(e){}}}
 {const _f=showForm;showForm=function(id){_f(id);if(id==='fIn')try{qlOpts()}catch(e){}}}
+
+/* ---- Face ID only (demo first: window.ROSHAN_FACE): no PIN. After a password sign-in the phone offers Face ID once;
+   next time the sign-in page shows the person's name and one Face ID button, with a link back to the password form. ---- */
+if(window.ROSHAN_FACE){
+  const FIC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/></svg>';
+  qlSetup=async function(u,pw){if(!(await qlFaceAvail()))return;qlAskFace(u,pw)};
+  qlAskFace=function(u,pw){const L=qlFaceLabel();$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet qlsheet" role="dialog"><div class="grab"></div><div class="qlic qlfi">${FIC}</div>
+    <h3>الدخول بـ ${L}؟</h3><p>المرة الجاية تدخل بنظرة بدل ما تكتب كلمة المرور. كلمة المرور تبقى شغالة.</p>
+    <button type="button" class="btn pri" id="qlFy" style="width:100%">تفعيل ${L}</button><button type="button" class="linkb" id="qlFn">لاحقاً</button></div></div>`;
+    $('#qlFn').onclick=()=>{$('#ovl').innerHTML='';try{localStorage.setItem('roshan-ql-no-'+String(u.username).toLowerCase(),'1')}catch(e){}};
+    $('#qlFy').onclick=async()=>{try{const salt=crypto.getRandomValues(new Uint8Array(32));const c=await qlFaceCreate(u.username,u.name,salt);let sec=c.sec;
+        if(sec===null){try{sec=await qlFaceCheck(c.id,salt)}catch(e){sec=null}}
+        const ql={v:2,un:u.username.toLowerCase(),name:u.name||u.username,bad:0,at:new Date().toISOString()};
+        if(sec&&sec.byteLength>=32)ql.fid={id:c.id,prf:qb64(salt),box:await qlEnc(await qlPrfKey(sec),pw)};else{const k=await qlDevKey(true);ql.fid={id:c.id,box:await qlEnc(k,pw)}}
+        qlSet(ql);$('#ovl').innerHTML='';toast(`تم تفعيل ${L} ✓`)}catch(x){$('#ovl').innerHTML='';toast(`ما تفعّل ${L}`)}}};
+  qlScreen=function(){const ql=qlGet();if(!ql||!ql.fid||!qlOK())return false;let el=$('#fQuick');
+    if(!el){el=document.createElement('div');el.className='lcard qlcard qlface';el.id='fQuick';$('#fIn').parentNode.insertBefore(el,$('#fIn'))}
+    const h=new Date().getHours(),greet=h<12?'صباح الخير،':'مساء الخير،',L=qlFaceLabel();
+    const draw=(msg)=>{el.innerHTML=`<div class="qlav">${esc(String(ql.name||ql.un).trim().slice(0,1))}</div><div class="qlg">${greet}</div><h2 class="qln">${esc(ql.name||ql.un)}</h2>
+      <button type="button" class="qlfbig" id="qlFace" aria-label="الدخول بـ ${L}">${FIC}<span>الدخول بـ ${L}</span></button><div class="qlmsg" role="alert">${msg||''}</div>
+      <div class="qllinks"><button type="button" class="linkb" id="qlPwd">الدخول بكلمة المرور</button><button type="button" class="linkb" id="qlOther">تغيير المستخدم</button></div>`;
+      $('#qlFace').onclick=()=>{if(!QL_BUSY)qlFaceGo(ql,draw)};
+      $('#qlPwd').onclick=()=>{el.hidden=true;showForm('fIn');$('#lUser').value=ql.un;setTimeout(()=>$('#lPass').focus(),50)};
+      $('#qlOther').onclick=()=>{el.hidden=true;showForm('fIn');$('#lUser').value='';setTimeout(()=>$('#lUser').focus(),50)}};
+    draw();['fIn','fSign','fRec','fKey'].forEach(id=>{const f=$('#'+id);if(f)f.hidden=true});el.hidden=false;
+    if(!sessionStorage.getItem('ql-face-tried')){try{sessionStorage.setItem('ql-face-tried','1')}catch(e){}setTimeout(()=>qlFaceGo(ql,draw),700)}
+    return true};
+  {const _g=qlFaceGo;qlFaceGo=async function(ql,draw){const d=m=>draw(m==='استخدم الرمز'?'ما تعرّف عليك — جرّب مرة ثانية أو ادخل بكلمة المرور':m);return _g(ql,d)}}
+  qlMenu=function(){const ql=qlGet();const on=ql&&ql.fid&&ME&&sameU(ql.un,ME.username);const L=qlFaceLabel();
+    if(on){if(confirm(`إيقاف الدخول بـ ${L} على هذا الجوال؟`)){qlSet(null);toast(`توقف الدخول بـ ${L}`)}return}
+    qlFaceAvail().then(ok=>{if(!ok||!qlOK())return toast(`جهازك ما يدعم ${L}`);try{localStorage.removeItem('roshan-ql-no-'+String(ME.username).toLowerCase())}catch(e){}passAsk(pw=>qlAskFace(ME,pw))})};
+  qlOpts=function(){const f=$('#fIn');if(!f)return;let el=$('#qlOpts');if(!el){el=document.createElement('div');el.id='qlOpts';el.className='qlopts';const r=$('#toRec');(r&&r.parentNode===f?r:f.lastElementChild).before(el)}
+    const ql=qlGet();if(!qlOK()||!ql||!ql.fid){el.innerHTML='';return}const L=qlFaceLabel();
+    el.innerHTML=`<div class="qlor"><span>أو</span></div><button type="button" class="btn qlob" id="qlBack"><span class="qloi">${FIC}</span><span><b>الدخول بـ ${L}</b><small>${esc(ql.name||ql.un)}</small></span></button>`;
+    $('#qlBack').onclick=()=>{try{sessionStorage.removeItem('ql-face-tried')}catch(e){}qlScreen()}};
+}
