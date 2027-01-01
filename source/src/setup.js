@@ -18,8 +18,8 @@ const LM={
  fundReasons:{n:'أسباب السحب من الصناديق',d:'الأسباب المسموحة عند السحب من صناديق الدعم.',use:[['fundMoves','reason']]},
  permitTypes:{n:'أنواع التصاريح والرخص',d:'في متابعة التصاريح.',use:[['permits','type']]},
 };
-const ROLE=u=>u.role==='admin'?'مدير (أدمن)':u.role==='wh'?'أمين مستودع':u.role==='partner'?'شريك':'كاشير';
-const ROLE_PRESET={wh:['spend'],entry:['daily']};
+const ROLE=u=>u.role==='admin'?'مدير (أدمن)':u.role==='driver'?'سائق':u.role==='wh'?'أمين مستودع':u.role==='partner'?'شريك':'كاشير';
+const ROLE_PRESET={wh:['spend'],entry:['daily'],driver:['drvme']};
 const CATS=[
  ['org','المنشأة','i-set'],['brand','هوية البرنامج','i-rp'],['feat','الميزات','i-set'],['branches','الفروع والحسابات','i-br',['salesBranches','branches','paySources','bankAccounts']],
  ['exp','المصروفات والمستودع','i-wh',['expenseItems','warehouseItems','otherNotes']],['emp','الموظفون والشركاء','i-pr',['employees','jobTitles','nationalities','partners']],
@@ -173,7 +173,7 @@ function userForm(id){
   <div class="mb">
    <div class="fl"><label for="uName">الاسم *</label><input id="uName" value="${esc(u.name||'')}"></div>
    <div class="fl"><label for="uUser">اسم المستخدم *</label><input id="uUser" dir="ltr" autocapitalize="off" value="${esc(u.username||'')}"></div>
-   <div class="fl"><label for="uRole">الصلاحية</label><select id="uRole"><option value="entry" ${u.role!=='admin'&&u.role!=='wh'&&u.role!=='partner'?'selected':''}>كاشير (مدخل بيانات)</option><option value="wh" ${u.role==='wh'?'selected':''}>أمين مستودع</option><option value="partner" ${u.role==='partner'?'selected':''}>شريك (صلاحيات تحددها)</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير (أدمن)</option></select></div>
+   <div class="fl"><label for="uRole">الصلاحية</label><select id="uRole"><option value="entry" ${u.role!=='admin'&&u.role!=='wh'&&u.role!=='partner'&&u.role!=='driver'?'selected':''}>كاشير (مدخل بيانات)</option><option value="wh" ${u.role==='wh'?'selected':''}>أمين مستودع</option>${window.ROSHAN_DRV?`<option value="driver" ${u.role==='driver'?'selected':''}>سائق (توصيل)</option>`:''}<option value="partner" ${u.role==='partner'?'selected':''}>شريك (صلاحيات تحددها)</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير (أدمن)</option></select></div>
    <div class="fl" id="uBrW"><label for="uBr">الفرع</label><select id="uBr"><option value="all">كل الفروع</option>${L('salesBranches').map(b=>`<option ${u.branch===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
    <div class="perm" id="uPerms">${secs.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${(u.perms||[]).includes(k)?'checked':''}>${n}</label>`).join('')}</div>
    <div id="uFeat"></div>

@@ -105,8 +105,9 @@ async function fbCreateMember(un,pw,role,active){
 /* what each account may write in Firestore (checked by the security rules): only the data its job needs */
 function memberW(u){if(u.role==='admin')return ['*'];const w=new Set(['audit']);const pm=u.perms||[],q=u.pp||{};
   if(u.role==='partner'){w.add('auditS');if(q.spend>=2||q.boxes>=2){w.add('spend');w.add('spendS')}if(q.recv>=2){w.add('days');w.add('deps');w.add('shifts')}}
+  else if(u.role==='driver'){w.add('drv')}
   else if(u.role==='wh'){w.add('spend');if(pm.includes('daily')){w.add('days');w.add('deps');w.add('shifts')}}
-  else{w.add('days');w.add('deps');w.add('shifts');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
+  else{w.add('days');w.add('deps');w.add('shifts');w.add('drv');if(pm.includes('spend')||pm.includes('warehouse'))w.add('spend')}
   return [...w].sort()}
 const memberDoc=u=>({username:u.username.toLowerCase(),role:u.role,active:u.active!==false,w:memberW(u)});
 async function fbSyncMember(u){if(u.uid)await DB.doc('members/'+u.uid).set(memberDoc(u))}
