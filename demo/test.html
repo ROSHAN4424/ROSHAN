@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_NOQL=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 09:37"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 09:42"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -430,6 +430,46 @@ html.emil #login .qlob{border-radius:14px;min-height:52px}
 /* no light strip under the loading / opening screens (home-indicator area) */
 html.splfix:has(#splash:not([hidden])),html.splfix:has(#splash:not([hidden])) body,html.splfix:has(#intro) ,html.splfix:has(#intro) body{background:var(--pd,#48089a)!important}
 html.splfix:has(#login:not([hidden])),html.splfix:has(#login:not([hidden])) body{background:var(--card,#fff)!important}
+
+/* ---- Login: layered-wave style (html.lg2) ---- */
+html.lg2 #login{--w0:var(--pd,#2e0a78);--w1:color-mix(in srgb,var(--p,#5b2bd6) 85%,#6d8bff);--w2:color-mix(in srgb,var(--p,#5b2bd6) 55%,#b57bff);--w3:color-mix(in srgb,var(--p,#5b2bd6) 30%,#f3a6ff);background:color-mix(in srgb,var(--pd,#2e0a78) 88%,#000)!important;position:relative;overflow-x:hidden}
+html.lg2 .lg2w{position:absolute;inset:0 0 auto 0;height:min(300px,40dvh);pointer-events:none}
+html.lg2 .lg2w svg{width:100%;height:100%;display:block}
+html.lg2 .lg2w .w0{fill:var(--w0)}html.lg2 .lg2w .w1{fill:var(--w1)}html.lg2 .lg2w .w2{fill:var(--w2)}html.lg2 .lg2w .w3{fill:var(--w3)}
+html.lg2 #login.lg2go .lg2w path{animation:lg2band 900ms var(--ease-drawer,cubic-bezier(.32,.72,0,1)) both}
+html.lg2 #login.lg2go .lg2w .w2{animation-delay:60ms}html.lg2 #login.lg2go .lg2w .w1{animation-delay:120ms}html.lg2 #login.lg2go .lg2w .w0{animation-delay:180ms}
+@keyframes lg2band{from{transform:translate(-18%,-10%);opacity:0}}
+html.lg2 #login .lg{position:relative;z-index:1}
+html.lg2 #login .lg img.lwm{order:0;margin:0!important;padding:0!important;width:118px!important;position:absolute;top:calc(18px + env(safe-area-inset-top,0px));inset-inline-start:22px;animation:emFade 500ms var(--ease-out) both}
+html.lg2 #login .lsub,html.lg2 #login .lg>h1{display:none}
+html.lg2 #login .lfoot{order:6;margin:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:var(--card,#fff);color:var(--mut,#8a8a99);font-size:11.5px}
+html.lg2 .lg2h{order:3;margin-top:auto;padding:0 26px 34px;text-align:start;color:#fff;animation:lg2up 600ms var(--ease-out) 150ms both}
+html.lg2 .lg2h h2{font-size:34px;line-height:1.15;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+html.lg2 .lg2h p{margin:0;font-size:14.5px;color:#ffffffb8}
+@keyframes lg2up{from{opacity:0;transform:translateY(10px)}}
+html.lg2 #login .lcard{order:4;position:relative;border-radius:0;padding:14px 24px 18px;gap:14px;box-shadow:none;background:var(--card,#fff);animation:emUp 520ms var(--ease-drawer,cubic-bezier(.32,.72,0,1)) both}
+html.lg2 #login .lcard::before{content:"";position:absolute;inset-inline:0;top:-38px;height:40px;background:var(--card,#fff);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40V22C110,-6 250,-4 400,26V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0,40V22C110,-6 250,-4 400,26V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+html.lg2 #fIn>h2,html.lg2 #fIn>p,html.lg2 #fSign>h2,html.lg2 #fRec>h2,html.lg2 #fKey>h2{display:none}
+html.lg2 #login .fl label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.lg2 #login .fl{position:relative}
+html.lg2 #login .fl input,html.lg2 #login .fl select{height:52px;border:0;border-bottom:1.5px solid var(--line,#e4e2ee);border-radius:0;background:transparent;padding-inline:36px 12px;font-size:16px;text-align:right;direction:rtl}
+html.lg2 #login .fl input::placeholder{color:#9a98ab}
+html.lg2 #login .fl input:focus{outline:none;border-bottom-color:var(--p);box-shadow:0 1.5px 0 var(--p)}
+html.lg2 #login .fl input[dir=ltr]:not(:placeholder-shown){direction:ltr;text-align:right}
+html.lg2 #login .fl::before{content:"";position:absolute;inset-inline-start:4px;top:16px;width:20px;height:20px;background:var(--p);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;opacity:.9;z-index:1}
+html.lg2 #login .fl:has(#lUser)::before,html.lg2 #login .fl:has(#sUser)::before,html.lg2 #login .fl:has(#sName)::before,html.lg2 #login .fl:has(#rUser)::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5'/%3E%3C/svg%3E")}
+html.lg2 #login .fl:has(input[type=password])::before,html.lg2 #login .fl:has(#rKey)::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E")}
+html.lg2 #login .pw button{height:52px;background:transparent;border:0;color:#9a98ab}
+html.lg2 #login .pw input{padding-inline-end:44px}
+html.lg2 #login .lcard .btn.pri{height:54px;border-radius:999px;font-size:16.5px;font-weight:700;margin-top:6px}
+html.lg2 #fIn .err{order:1}html.lg2 #fIn .btn.pri{order:3}html.lg2 #login #toRec{order:2;justify-self:end;align-self:flex-end;margin:-6px 0 0;font-size:13px;color:var(--p)}
+html.lg2 #login .langb{z-index:2;color:#fff;inset-inline-end:16px;inset-inline-start:auto}
+html.lg2 #login .keybox{background:var(--soft2,#f2f2f7)}
+@media (prefers-reduced-motion:reduce){html.lg2 #login.lg2go .lg2w path,html.lg2 .lg2h,html.lg2 #login .lcard{animation:emFade 200ms ease both}}
+html.lg2 #login .fl .pw input{padding-inline:36px 44px!important}
+html.lg2 #login #toRec{margin-top:-12px!important}
+html.lg2 .lg2w{height:min(400px,50dvh)}
+@media (max-height:700px){html.lg2 .lg2w{height:44dvh}}
 
 
 /* ---- daily slip ---- */
@@ -7281,6 +7321,25 @@ if(impOn()){let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnim
 const emilOn=()=>!!window.ROSHAN_EMIL||(typeof fOn==='function'?fOn('emil'):true);
 if(emilOn()){document.body.classList.add('emil');document.documentElement.classList.add('emil')}
 function emilEnter(v){v.classList.remove('emfade');void v.offsetWidth;v.classList.add('emfade')}
+
+/* ---- Login screen, layered-wave style (demo first: window.ROSHAN_LG2) ----
+   brand-colour header with flowing bands, a big welcome line, a white sheet with a curved top,
+   icon fields, pill button. Bands sweep in once when the screen opens. */
+const lg2On=()=>!!window.ROSHAN_LG2;
+(function(){if(!lg2On())return;const L=document.getElementById('login');if(!L)return;document.documentElement.classList.add('lg2');
+  const lg=L.querySelector('.lg');
+  const w=document.createElement('div');w.className='lg2w';w.setAttribute('aria-hidden','true');
+  w.innerHTML='<svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg>';L.prepend(w);
+  const h=document.createElement('div');h.className='lg2h';h.innerHTML='<h2 id="lg2t">أهلاً بعودتك</h2><p>كمّل شغلك من حيث وقفت</p>';
+  lg.insertBefore(h,lg.querySelector('.lcard'));
+  const ph={lUser:'اسم المستخدم',lPass:'كلمة المرور',sName:'الاسم',sUser:'اسم المستخدم',sPass:'كلمة المرور',sPass2:'تأكيد كلمة المرور',rKey:'مفتاح الاستعادة',rPass:'كلمة المرور الجديدة'};
+  for(const k in ph){const i=document.getElementById(k);if(i&&!i.placeholder)i.placeholder=ph[k]}
+  const sync=()=>{const t=document.getElementById('lg2t');if(!t)return;const s=id=>{const e=document.getElementById(id);return e&&!e.hidden};
+    t.textContent=s('fSign')?'أهلاً بك':s('fRec')?'استعادة الحساب':s('fKey')?'مفتاح الاستعادة':'أهلاً بعودتك';
+    const p=t.nextElementSibling;if(p)p.textContent=s('fSign')?'جهّز البرنامج بحساب المدير':s('fRec')||s('fKey')?'خطوة وحدة وترجع':'كمّل شغلك من حيث وقفت'};
+  new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
+  sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go')}
+})();
 
 }
 </script>
