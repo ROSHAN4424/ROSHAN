@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_IMPFIX=1;window.ROSHAN_CKFIX=1;window.ROSHAN_IMP=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 03:20"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 03:24"><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -1631,7 +1631,7 @@ function loadLocal(){
 /* import a backup: new format {v:2,data:{...}} or the old one-month format */
 let IMPDUP=0;
 function importBackup(o){IMPDUP=0;
-  if(o&&o.v===2&&o.merge&&o.data&&window.ROSHAN_IMPFIX)for(const k in o.data){const rows=o.data[k];if(!Array.isArray(rows))continue;const seen=new Map();
+  if(o&&o.v===2&&o.merge&&o.data)for(const k in o.data){const rows=o.data[k];if(!Array.isArray(rows))continue;const seen=new Map();
     rows.forEach(r=>{if(!r||!r.id)return;const j=JSON.stringify(r);if(seen.has(r.id)){if(seen.get(r.id)!==j){r.id=r.id+'-'+rnd(5);IMPDUP++}}else seen.set(r.id,j)})}
   if(o&&o.v===2&&o.merge&&o.data){ // add-only import: never deletes or overwrites existing records
     let n=0;if(o.remove)for(const k in o.remove){if(!Array.isArray(A[k]))continue;const rm=new Set(o.remove[k]);const b=A[k].length;A[k]=A[k].filter(r=>!rm.has(r.id));n+=b-A[k].length}
@@ -2218,7 +2218,7 @@ function slipSave(){
      return}tabState.evSkip=null}}
   /* cashier checklist: every item ticked before the daily is saved */
   if(fOn('check')&&!isAdmin()&&tabState.ckOk!==tabState.dBr+'|'+date){const br=tabState.dBr,N=x=>Number(x)||0,bank=Object.values(o.bank||{}).reduce((a,v)=>a+N(v),0),cards=N(o.mada)+N(o.madaDriver);
-    const items=[window.ROSHAN_CKFIX?`عدّيت النقد اللي في الصندوق: <b class="n">${fm(N(c.cash)-N(c.exp))}</b> ر.س (مبيعات النقد ${fm(c.cash)} − المصروفات ${fm(c.exp)})`:`عدّيت النقد اللي في الصندوق، وهو نفس المبلغ اللي كتبته (<b class="n">${fm(c.cash)}</b> ر.س)`,`سجّلت كل تحويلات البنوك (<b class="n">${fm(bank)}</b>) ومدى والبطاقات (<b class="n">${fm(cards)}</b>)`,`سجّلت كل مصروفات اليوم من النقد: غاز، بنزين، مستودع، أخرى (<b class="n">${fm(c.exp)}</b> ر.س)`,'طابقت الإجمالي مع تقرير فودكس لنهاية اليوم'];
+    const items=[`عدّيت النقد اللي في الصندوق: <b class="n">${fm(N(c.cash)-N(c.exp))}</b> ر.س (مبيعات النقد ${fm(c.cash)} − المصروفات ${fm(c.exp)})`,`سجّلت كل تحويلات البنوك (<b class="n">${fm(bank)}</b>) ومدى والبطاقات (<b class="n">${fm(cards)}</b>)`,`سجّلت كل مصروفات اليوم من النقد: غاز، بنزين، مستودع، أخرى (<b class="n">${fm(c.exp)}</b> ر.س)`,'طابقت الإجمالي مع تقرير فودكس لنهاية اليوم'];
     $('#ovl').innerHTML=`<div class="ov" id="ov"><div class="modal evwarn ckl"><header><h3>✅ قبل ما تحفظ اليومية</h3></header><div class="mb"><p>فرع ${esc(br)} — ${esc(date)} · إجمالي المبيعات <b class="n">${fm(c.total)}</b> ر.س</p>${items.map((t,i)=>`<label class="ckr"><input type="checkbox" data-ck="${i}"><span>${t}</span></label>`).join('')}<p class="ckh" id="ckH">علّم على كل البنود عشان تقدر تحفظ</p></div>
       <footer><button class="btn pri" type="button" id="ckGo">حفظ اليومية</button><button class="btn" type="button" id="ckBack">رجوع للتعديل</button></footer></div></div>`;
     $('#ckBack').onclick=()=>{$('#ovl').innerHTML=''};
@@ -7177,7 +7177,7 @@ document.addEventListener('click',e=>{if(!ux2On()||!e.target.closest)return;
 /* ---- Impeccable critique fixes (demo first: window.ROSHAN_IMP; live: features → imp) ----
    one icon family instead of emoji in icon slots, no leading emoji in headings/buttons,
    12px floor for small labels, action row that never cuts its words, neutral FAB shadow */
-const impOn=()=>!!window.ROSHAN_IMP; /* live: switch to fOn('imp') after approval */
+const impOn=()=>!!window.ROSHAN_IMP||(typeof fOn==='function'?fOn('imp'):true);
 if(impOn())document.body.classList.add('imp');
 const IMP_SYM={
  'i-cash':'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',

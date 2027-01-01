@@ -1,7 +1,7 @@
 /* ---- Impeccable critique fixes (demo first: window.ROSHAN_IMP; live: features → imp) ----
    one icon family instead of emoji in icon slots, no leading emoji in headings/buttons,
    12px floor for small labels, action row that never cuts its words, neutral FAB shadow */
-const impOn=()=>!!window.ROSHAN_IMP; /* live: switch to fOn('imp') after approval */
+const impOn=()=>!!window.ROSHAN_IMP||(typeof fOn==='function'?fOn('imp'):true);
 if(impOn())document.body.classList.add('imp');
 const IMP_SYM={
  'i-cash':'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',

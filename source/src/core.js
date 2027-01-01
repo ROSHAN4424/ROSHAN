@@ -203,7 +203,7 @@ function loadLocal(){
 /* import a backup: new format {v:2,data:{...}} or the old one-month format */
 let IMPDUP=0;
 function importBackup(o){IMPDUP=0;
-  if(o&&o.v===2&&o.merge&&o.data&&window.ROSHAN_IMPFIX)for(const k in o.data){const rows=o.data[k];if(!Array.isArray(rows))continue;const seen=new Map();
+  if(o&&o.v===2&&o.merge&&o.data)for(const k in o.data){const rows=o.data[k];if(!Array.isArray(rows))continue;const seen=new Map();
     rows.forEach(r=>{if(!r||!r.id)return;const j=JSON.stringify(r);if(seen.has(r.id)){if(seen.get(r.id)!==j){r.id=r.id+'-'+rnd(5);IMPDUP++}}else seen.set(r.id,j)})}
   if(o&&o.v===2&&o.merge&&o.data){ // add-only import: never deletes or overwrites existing records
     let n=0;if(o.remove)for(const k in o.remove){if(!Array.isArray(A[k]))continue;const rm=new Set(o.remove[k]);const b=A[k].length;A[k]=A[k].filter(r=>!rm.has(r.id));n+=b-A[k].length}
