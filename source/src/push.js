@@ -76,7 +76,7 @@ document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closes
 /* ---- staff must allow notifications before using the app (owner's choice; partners and the owner are not blocked) ---- */
 function pushGateNeed(){if(!ME||isAdmin()||isPartner()||!fOn('pushforce')||!pushUrl())return '';const st=pushState();return st==='off'||st==='home'||st==='denied'?st:''}
 /* a computer (not a phone or tablet) gets its own steps: the browser's site settings, then Windows notifications */
-const pgDesk=()=>!/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/macintosh/i.test(navigator.userAgent));
+const pgDesk=()=>!!window.ROSHAN_PGD&&!/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/macintosh/i.test(navigator.userAgent));
 function pushGate(){let g=document.getElementById('pushGate');const st=pushGateNeed();
   if(!st){if(g)g.remove();document.body.classList.remove('pgate');return}
   if(!g){g=document.createElement('div');g.id='pushGate';g.setAttribute('role','alertdialog');document.body.appendChild(g)}
