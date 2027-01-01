@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_EMIL=1;document.documentElement.className+=" emil"</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 03:55"><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 04:05"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -3317,6 +3317,7 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['fx','🎬','الحركات','الأرقام تعدّ، البطاقات تطلع بالتتابع، ضغطة الأزرار، علامة ✓ عند الحفظ، والأشرطة تتعبى'],
  ['bxsp','💰','الصناديق في المصروفات','بطاقة «الصناديق الاستثمارية» في المصروفات بإجمالي الصناديق، وتفتح بطاقات الصناديق كلها'],
  ['tray','🍽️','تأمين الصواني','تأمين على الصواني مع طلب المناسبة، يرجع للزبون عند إرجاعها وما يدخل مالية روشان'],
+ ['emil','🎞️','حركة أهدأ وواجهة دخول جديدة','صفحات تظهر على طول بدون بطاقات تطلع وحدة وحدة، أرقام بدون عدّ، شاشة فتح قصيرة مرة باليوم'],
  ['imp','🎯','مراجعة التصميم','أيقونات موحدة بدل الإيموجي، كتابات أوضح (12 بكسل كحد أدنى)، أزرار ما ينقص كلامها'],
  ['ux2','✨','تحسينات الواجهة','خط أوضح، أزرار أسهل للضغط، شهر واحد بالصفحة، كروت رواتب مختصرة'],
  ['ux','✨','اللمس والألوان','شريط الفترة الثابت، زر الرجوع، سحب أيام اليومية، الضغط المطوّل، والألوان الموحدة'],
@@ -5626,7 +5627,7 @@ function playChime(){
   document.addEventListener('pointerdown',kick,true);document.addEventListener('keydown',kick,true);
   setTimeout(()=>{document.removeEventListener('pointerdown',kick,true);document.removeEventListener('keydown',kick,true)},9000);
   let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),600)};
-  if(window.ROSHAN_EMIL){/* opened many times a day: full intro only on the first open of the day, then none */
+  {/* opened many times a day: full intro only on the first open of the day, then none */
     let seen=false;const d=new Date().toISOString().slice(0,10);try{seen=localStorage.getItem('roshan-intro-day')===d;localStorage.setItem('roshan-intro-day',d)}catch(e){}
     el.classList.add('emi');if(seen){done=true;el.remove();return}setTimeout(end,fast?300:950);el.addEventListener('click',end);return}
   setTimeout(()=>el.classList.add('logo'),fast?200:1400);setTimeout(end,fast?900:2900);
@@ -7271,7 +7272,7 @@ if(impOn()){let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnim
    frequent things don't perform: pages appear with one short fade instead of cards rising one by one,
    numbers show their value at once (no count-up), bars don't refill on every visit,
    presses answer in 160ms, sheets rise with a drawer curve, the ✓ on save is quick and calm */
-const emilOn=()=>!!window.ROSHAN_EMIL;
+const emilOn=()=>!!window.ROSHAN_EMIL||(typeof fOn==='function'?fOn('emil'):true);
 if(emilOn()){document.body.classList.add('emil');document.documentElement.classList.add('emil')}
 function emilEnter(v){v.classList.remove('emfade');void v.offsetWidth;v.classList.add('emfade')}
 

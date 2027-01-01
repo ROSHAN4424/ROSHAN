@@ -60,7 +60,7 @@ function playChime(){
   document.addEventListener('pointerdown',kick,true);document.addEventListener('keydown',kick,true);
   setTimeout(()=>{document.removeEventListener('pointerdown',kick,true);document.removeEventListener('keydown',kick,true)},9000);
   let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),600)};
-  if(window.ROSHAN_EMIL){/* opened many times a day: full intro only on the first open of the day, then none */
+  {/* opened many times a day: full intro only on the first open of the day, then none */
     let seen=false;const d=new Date().toISOString().slice(0,10);try{seen=localStorage.getItem('roshan-intro-day')===d;localStorage.setItem('roshan-intro-day',d)}catch(e){}
     el.classList.add('emi');if(seen){done=true;el.remove();return}setTimeout(end,fast?300:950);el.addEventListener('click',end);return}
   setTimeout(()=>el.classList.add('logo'),fast?200:1400);setTimeout(end,fast?900:2900);
