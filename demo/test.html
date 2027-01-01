@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1</script><meta name="roshan-ver" content="1.0.7"><meta name="roshan-built" content="2027-01-01 13:02"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_STK2=1</script><meta name="roshan-ver" content="1.0.8"><meta name="roshan-built" content="2027-01-01 13:10"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -653,6 +653,16 @@ html.iqin #splash{background:#f2f2f7!important;color:#6b6880}
 html.iqin #splash img{filter:brightness(0) saturate(100%) invert(18%) sepia(72%) saturate(4800%) hue-rotate(258deg) brightness(88%) contrast(105%)}
 html.iqin #intro{display:none!important}
 @media (prefers-color-scheme:dark){html.iqin,html.iqin body,html.iqin #splash{background:#111017!important}html.iqin #splash img{filter:none}}
+/* list of every card under the deck: scan all amounts at once, tap to bring one forward */
+.stklist{display:grid;gap:8px;margin:4px 0 16px}
+.stkrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;text-align:start;cursor:pointer;transition:border-color 150ms ease,background-color 150ms ease}
+.stkrow>i{width:34px;height:34px;border-radius:11px;flex:none;background-size:cover}
+.stkrow>span{flex:1;display:grid;min-width:0}.stkrow>span b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stkrow>span small{font-size:12px;color:var(--mut)}
+.stkrow>b.n{font-size:16px;white-space:nowrap}.stkrow>b.n small{font-size:11.5px;color:var(--mut);font-weight:500}
+.stkrow.on{border-color:color-mix(in srgb,var(--p) 45%,transparent);background:color-mix(in srgb,var(--p) 5%,var(--card))}
+.stklist~.ph{margin-top:6px}
+html.stk .wlist.stkl>.wcard{height:236px!important;min-height:0!important;overflow:hidden}
+html.stk .wlist.stkl>.wcard .sppend,html.stk .wlist.stkl>.wcard .wbud,html.stk .wlist.stkl>.wcard .spbud{display:none!important}
 
 
 /* ---- daily slip ---- */
@@ -7616,7 +7626,7 @@ function stkSync(L){const cs=[...L.querySelectorAll(':scope>.wcard')];if(!cs.len
   cs.forEach((c,i)=>{const w=c.offsetWidth||1;const d=(c.offsetLeft+w/2-mid)/w;const a=Math.min(Math.abs(d),2);if(Math.abs(d)<bd){bd=Math.abs(d);best=i}
     const dd=Math.max(-1.2,Math.min(1.2,d));c.style.transform='';
     c.style.transformOrigin=d>0?'left center':'right center';c.style.zIndex=String(100-Math.round(a*20));const inner=c.querySelectorAll(':scope>*');inner.forEach(x=>x.style.transform=a<1.5?`translateX(${(dd*-18).toFixed(1)}px)`:'');c.style.opacity=String((1-Math.min(a,1.5)*.25).toFixed(2));c.style.filter=''});
-  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
+  cs.forEach((c,i)=>c.classList.toggle('stkon',i===best));const sl=L.parentElement.querySelector(':scope>.stklist');if(sl)[...sl.children].forEach((r,i)=>r.classList.toggle('on',i===best));if(L.dataset.k){(window.__stkI=window.__stkI||{})[L.dataset.k]=best}
   const info=L.parentElement.querySelector(':scope>.stkinfo');if(info&&info.dataset.i!=String(best)){info.dataset.i=best;const c=cs[best];const t=(c.querySelector('.wname')||c.querySelector('.wtop span')||{}).textContent||'';const sm=(c.querySelector('.wbal small')||{}).textContent||'';const nEl=c.querySelector('.wbal b.n');const v=nEl?Number((nEl.firstChild&&nEl.firstChild.textContent||nEl.textContent).replace(/[^\d.\-]/g,''))||0:0;
     info.querySelector('.stki-t').textContent=t.trim();info.querySelector('.stki-s').textContent=sm.trim();stkRoll(info.querySelector('.stki-n'),v)}
   const dots=L.nextElementSibling&&L.nextElementSibling.classList.contains('stkdots')?L.nextElementSibling:null;if(dots)[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best))}
@@ -7625,6 +7635,11 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   let pv=L.previousElementSibling;while(pv&&pv.classList&&pv.classList.contains('wcard')){const x=pv.previousElementSibling;L.prepend(pv);pv=x}
   const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');L.dataset.k=location.hash+'|'+[...document.querySelectorAll('#view .wlist')].indexOf(L);
   const d=document.createElement('div');d.className='stkdots';d.innerHTML=[...cs].map(()=>'<i></i>').join('');L.after(d);
+  if(window.ROSHAN_STK2){const lst=document.createElement('div');lst.className='stklist';
+    lst.innerHTML=[...cs].map((c,i)=>{const t=((c.querySelector('.wname')||c.querySelector('.wtop span')||{}).textContent||'').trim();const sub=((c.querySelector('.wtop span')||{}).textContent||'').trim();const n=c.querySelector('.wbal b.n');const v=n?(n.firstChild&&n.firstChild.textContent||n.textContent).trim():'';
+      const bg=getComputedStyle(c).backgroundImage;return `<button type="button" class="stkrow" data-stki="${i}"><i style="background-image:${bg.replace(/"/g,"'")}"></i><span><b>${esc(t)}</b>${sub&&sub!==t?`<small>${esc(sub)}</small>`:''}</span><b class="n">${esc(v)}<small> ر.س</small></b></button>`}).join('');
+    d.after(lst);lst.onclick=e=>{const b=e.target.closest('[data-stki]');if(!b)return;const c=cs[+b.dataset.stki];if(c.classList.contains('stkon'))c.click();else stkTo(L,c,true)};
+    const v=document.getElementById('view');[...v.querySelectorAll(':scope>.ph,:scope>.v2hero')].reverse().forEach(x=>lst.after(x))}
   if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
   const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
