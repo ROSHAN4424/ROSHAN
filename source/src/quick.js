@@ -7,7 +7,10 @@ const qlGet=()=>{try{return JSON.parse(localStorage.getItem(QL_KEY)||'null')}cat
 const qlSet=v=>{try{v?localStorage.setItem(QL_KEY,JSON.stringify(v)):localStorage.removeItem(QL_KEY)}catch(e){}};
 const qb64=a=>{const u=new Uint8Array(a);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
 const qub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const qlOK=()=>!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
+/* quick login (PIN / Face ID) switched off: username + password only (demo: ROSHAN_NOQL) */
+const qlOff=()=>!!window.ROSHAN_NOQL;
+if(qlOff()){try{localStorage.removeItem('roshan-ql');indexedDB.deleteDatabase('roshan-ql')}catch(e){}}
+const qlOK=()=>!qlOff()&&!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
 async function qlPinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function qlEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt));return {iv:qb64(iv),ct:qb64(ct)}}

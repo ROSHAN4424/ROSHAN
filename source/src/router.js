@@ -145,7 +145,7 @@ function pop(kind){
     <div class="thsw" role="group" aria-label="المظهر">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</div>
     <button type="button" data-pa="upd"><svg class="i"><use href="#i-refresh"/></svg>تحديث<small class="pv">${esc(verLabel())}</small></button>
     <button type="button" data-pa="pass"><svg class="i"><use href="#i-key"/></svg>تغيير كلمة المرور</button>
-    <button type="button" data-pa="ql"><svg class="i"><use href="#i-key"/></svg>الدخول السريع<small class="pv">${(()=>{const q=typeof qlGet==='function'&&qlGet();return q&&ME&&q.un===String(ME.username).toLowerCase()?(q.fid?'رمز + '+qlFaceLabel():'رمز'):'غير مفعّل'})()}</small></button>
+    ${typeof qlOff==="function"&&qlOff()?"":`<button type="button" data-pa="ql"><svg class="i"><use href="#i-key"/></svg>الدخول السريع<small class="pv">${(()=>{const q=typeof qlGet==='function'&&qlGet();return q&&ME&&q.un===String(ME.username).toLowerCase()?(q.fid?'رمز + '+qlFaceLabel():'رمز'):'غير مفعّل'})()}</small></button>`}
     ${isAdmin()?'<a class="pi" href="#setup"><svg class="i"><use href="#i-set"/></svg>الإعدادات والمستخدمون</a>':''}
     <button type="button" data-pa="out" style="color:var(--bad)"><svg class="i"><use href="#i-out"/></svg>تسجيل الخروج</button></div>`}
 }

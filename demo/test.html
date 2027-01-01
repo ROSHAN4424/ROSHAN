@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 04:11"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_NOQL=1;document.documentElement.classList.add("splfix")</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 09:37"><script>document.documentElement.classList.add("emil")</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -5841,7 +5841,10 @@ const qlGet=()=>{try{return JSON.parse(localStorage.getItem(QL_KEY)||'null')}cat
 const qlSet=v=>{try{v?localStorage.setItem(QL_KEY,JSON.stringify(v)):localStorage.removeItem(QL_KEY)}catch(e){}};
 const qb64=a=>{const u=new Uint8Array(a);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
 const qub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const qlOK=()=>!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
+/* quick login (PIN / Face ID) switched off: username + password only (demo: ROSHAN_NOQL) */
+const qlOff=()=>!!window.ROSHAN_NOQL;
+if(qlOff()){try{localStorage.removeItem('roshan-ql');indexedDB.deleteDatabase('roshan-ql')}catch(e){}}
+const qlOK=()=>!qlOff()&&!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
 async function qlPinKey(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function qlEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt));return {iv:qb64(iv),ct:qb64(ct)}}
@@ -6491,7 +6494,7 @@ function pop(kind){
     <div class="thsw" role="group" aria-label="المظهر">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</div>
     <button type="button" data-pa="upd"><svg class="i"><use href="#i-refresh"/></svg>تحديث<small class="pv">${esc(verLabel())}</small></button>
     <button type="button" data-pa="pass"><svg class="i"><use href="#i-key"/></svg>تغيير كلمة المرور</button>
-    <button type="button" data-pa="ql"><svg class="i"><use href="#i-key"/></svg>الدخول السريع<small class="pv">${(()=>{const q=typeof qlGet==='function'&&qlGet();return q&&ME&&q.un===String(ME.username).toLowerCase()?(q.fid?'رمز + '+qlFaceLabel():'رمز'):'غير مفعّل'})()}</small></button>
+    ${typeof qlOff==="function"&&qlOff()?"":`<button type="button" data-pa="ql"><svg class="i"><use href="#i-key"/></svg>الدخول السريع<small class="pv">${(()=>{const q=typeof qlGet==='function'&&qlGet();return q&&ME&&q.un===String(ME.username).toLowerCase()?(q.fid?'رمز + '+qlFaceLabel():'رمز'):'غير مفعّل'})()}</small></button>`}
     ${isAdmin()?'<a class="pi" href="#setup"><svg class="i"><use href="#i-set"/></svg>الإعدادات والمستخدمون</a>':''}
     <button type="button" data-pa="out" style="color:var(--bad)"><svg class="i"><use href="#i-out"/></svg>تسجيل الخروج</button></div>`}
 }
