@@ -1,6 +1,6 @@
 /* ================= Language (Arabic / English) ================= */
 const LANG=(()=>{try{return localStorage.getItem('roshan-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
-const I18N=__I18N__;
+const I18N=Object.assign(__I18N__,window.I18N2||{});/* I18N2: full-phrase English (demo first) */
 let TRX=null;
 const AR_RE=/[\u0600-\u06FF]/;
 function trStr(s){
@@ -13,7 +13,7 @@ function trText(n){
   const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
   const t=n.nodeValue;if(!AR_RE.test(t))return;
   if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.textContent);
-  const x=trStr(t);if(x!==t)n.nodeValue=x;
+  let x=trStr(t);if(window.I18N2&&/^\s*[\u0600-\u06FF]/.test(t))x=x.replace(/^(\s*)([a-z])/,(m,sp,c)=>sp+c.toUpperCase());if(x!==t)n.nodeValue=x;
 }
 function trNode(root){
   if(LANG!=='en'||!root)return;
@@ -21,14 +21,14 @@ function trNode(root){
   if(root.nodeType!==1)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const a=[];while(n=w.nextNode())a.push(n);a.forEach(trText);
   const els=[root,...root.querySelectorAll('[placeholder],[title],[aria-label],[alt]')];
-  for(const el of els){if(!el.getAttribute)continue;for(const at of ['placeholder','title','aria-label','alt']){const v=el.getAttribute(at);if(v&&AR_RE.test(v))el.setAttribute(at,trStr(v))}}
+  for(const el of els){if(!el.getAttribute)continue;for(const at of ['placeholder','title','aria-label','alt']){const v=el.getAttribute(at);if(v&&AR_RE.test(v)){const x=trStr(v);if(x!==v)el.setAttribute(at,x)}}}
 }
 {const b=document.getElementById('langBtn');if(b){b.textContent=LANG==='en'?'العربية':'English';b.onclick=()=>setLang(LANG==='en'?'ar':'en')}}
 function setLang(l){try{localStorage.setItem('roshan-lang',l)}catch(e){}location.reload()}
 if(LANG==='en'){
   document.documentElement.lang='en';document.documentElement.dir='ltr';document.title='ROSHAN';
   trNode(document.body);
-  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&AR_RE.test(v))m.target.setAttribute(m.attributeName,trStr(v))}else m.addedNodes.forEach(trNode)}})
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&AR_RE.test(v)){const x=trStr(v);if(x!==v)m.target.setAttribute(m.attributeName,x)}}else m.addedNodes.forEach(trNode)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
 }
 
