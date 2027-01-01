@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta name="roshan-ver" content="1.0.14"><meta name="roshan-built" content="2027-01-01 13:44"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
+<head><meta name="roshan-ver" content="1.0.18"><meta name="roshan-built" content="2027-01-01 14:07"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;window.ROSHAN_LAY=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -499,7 +499,7 @@ html.lg2 #login.lg2rev .lg2h{animation-delay:0ms!important}
 .acct .i{width:22px;height:22px;opacity:.85}
 .accchip{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f4dfa0,#c9a44e);position:relative;z-index:1;opacity:.9}
 .accchip::after{content:"";position:absolute;inset:7px 9px;border:1.2px solid #8a6a2299;border-radius:3px}
-.accb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;opacity:.9;position:relative;z-index:1}
+.accc .accb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;opacity:.9;position:relative;z-index:1}
 .accb .n{font-size:14px;letter-spacing:.12em;direction:ltr}
 .acc-all{background:linear-gradient(135deg,var(--pd,#3a0a8a),var(--p,#6a2be0))}
 .acc-rj{background:linear-gradient(135deg,#0a2f7a,#2a63d4)}
@@ -747,6 +747,27 @@ html.lg4 #intro.lg4i.iqapp>*{opacity:0;transition:opacity 200ms}
 html.lg4 #intro{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--p,#5b2bd6) 22%,transparent),transparent 70%),#0b0a12!important}
 html.lg4 #intro>*:not(.lg4ln):not(.lg4mk){display:none!important}
 html.lg4:has(#login:not([hidden])){background:#0b0a12!important}
+/* ---- Screen size picker (html.lay-m / lay-t / lay-d) ---- */
+.layrow{flex-wrap:wrap}
+.laysw{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--p) 8%,var(--soft2,#f2f2f7));margin-inline-start:auto}
+.laysw button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:6px 6px 5px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;cursor:pointer;transition:background .16s,color .16s,transform .16s}
+.laysw button svg{width:20px;height:20px}
+.laysw button small{font-size:10.5px;font-weight:600}
+.laysw button[aria-pressed=true]{background:var(--card,#fff);color:var(--p);box-shadow:0 1px 4px #0000001a}
+.laysw button:active{transform:scale(.95)}
+html.lay-m{--appw:480px}
+html.lay-t{--appw:920px}
+html.lay-d{--appw:1240px}
+html.lay-t .kpis,html.lay-d .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html.lay-d .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.lay-t #view,html.lay-d #view{padding-inline:22px}
+/* wide screens: the card deck keeps a comfortable card size instead of stretching */
+html.lay-d .stkdots~.v2hero{max-width:760px;margin-inline:auto;width:100%}
+html.lay-m .wlist:not(.stkl){grid-template-columns:minmax(0,1fr)!important}
+html.lay-m .wgrid{grid-template-columns:minmax(0,1fr)!important}
+.laysw button small{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
+/* signed-in open: the loading screen is light edge to edge (no purple strip at the bottom) */
+html.iqin:has(#splash:not([hidden])),html.iqin:has(#splash:not([hidden])) body{background:#f2f2f7!important}
 
 
 /* ---- daily slip ---- */
@@ -6530,7 +6551,7 @@ V.more=()=>{
       [['المال'],['الأشخاص'],['المحل'],['المتابعة']].map(([g])=>{const L=I.filter(x=>x.g===g);return L.length?`<div class="mgrp"><h4>${g}</h4>${L.map(r).join('')}</div>`:''}).join('')})()}
   ${isAdmin()?`<div class="mgrp"><h4>الإدارة والإعدادات</h4>${set('feat','i-set','الميزات','شغّل أو اطفِ الميزات الإضافية')}${set('users','i-pr','المستخدمون والصلاحيات','الشركاء والموظفين')}${set('brand','i-rp','هوية البرنامج','الألوان والشعار')}${set('branches','i-br','الفروع والحسابات','')}${set('exp','i-wh','قوائم المصروفات والمستودع','')}${set('emp','i-pr','الموظفون والشركاء','')}${set('debt','i-db','الديون والصناديق والتصاريح','')}${set('audit','i-arch','سجل التعديلات','مين عدّل وش ومتى')}${set('backup','i-dl','النسخ الاحتياطي والتصدير','')}${set('org','i-set','بيانات المنشأة','')}</div>`:''}
   <div class="mgrp"><h4>الحساب</h4>
-   <div class="mrow"><span class="mi"><svg class="i"><use href="#i-set"/></svg></span><span class="mt"><b>المظهر</b></span><span class="thsw" role="group">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-mth="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</span></div>
+   <div class="mrow"><span class="mi"><svg class="i"><use href="#i-set"/></svg></span><span class="mt"><b>المظهر</b></span><span class="thsw" role="group">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,n])=>`<button type="button" data-mth="${k}" aria-pressed="${th===k}">${n}</button>`).join('')}</span></div>${typeof layRow==='function'?layRow():''}
    <div class="mrow fsrow"><span class="mi"><b style="font-size:15px">Aa</b></span><span class="mt"><b>حجم الخط <small id="fsVal" class="n">${getFS()}%</small></b>
      <span class="fsl"><span class="fsa s">ع</span><input type="range" id="fsRange" min="${FS_MIN}" max="${FS_MAX}" step="5" value="${getFS()}" aria-label="حجم الخط"><span class="fsa b">ع</span></span></span></div>
    <div class="mrow"><span class="mi">🔔</span><span class="mt"><b>نغمة الافتتاح</b></span><span class="thsw" role="group"><button type="button" data-snd="on" aria-pressed="${SND_ON()}">تشغيل</button><button type="button" data-snd="off" aria-pressed="${!SND_ON()}">إيقاف</button></span></div>
@@ -7683,6 +7704,8 @@ const lg2On=()=>!!window.ROSHAN_LG2;
 /* remember on this device that someone is signed in, so the next open skips the purple opening and loading screens */
 {const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
 {const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
+/* signed-in open: the light loading screen shows the brand-purple wordmark (the white one turns pink on light) */
+try{if(document.documentElement.classList.contains('iqin')){const s=document.querySelector('#splash img'),p=document.querySelector('#app .ahl');if(s&&p&&p.getAttribute('src'))s.src=p.getAttribute('src')}}catch(e){}
 
 /* ---- Sign-in, dark and calm (demo first: window.ROSHAN_LG4) ----
    dark screen, the wordmark drawn in by a line of light, a big welcome line, and a white rounded
@@ -7698,6 +7721,22 @@ const lg2On=()=>!!window.ROSHAN_LG2;
     if(first){e.preventDefault();e.stopImmediatePropagation();first.focus();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}},true);
   document.addEventListener('input',e=>{const fl=e.target.closest&&e.target.closest('#login .fl.lg4bad');if(fl)clear(fl)},true);
 })();
+
+/* ---- Screen size (demo first: window.ROSHAN_LAY) ----
+   Under «المظهر»: small icons to fit the app to a phone, an iPad or a computer screen (or automatic).
+   Saved per device. Only the app's width and how many cards sit side by side change. */
+const LAYS=[['auto','تلقائي','<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>'],
+  ['m','جوال','<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'],
+  ['t','آيباد','<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/>'],
+  ['d','كمبيوتر','<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>']];
+const layGet=()=>{try{return localStorage.getItem('roshan-lay')||'auto'}catch(e){return 'auto'}};
+function layApply(){const k=layGet(),h=document.documentElement;['m','t','d'].forEach(x=>h.classList.toggle('lay-'+x,x===k))}
+function layRow(){if(!window.ROSHAN_LAY)return '';const k=layGet();
+  return `<div class="mrow layrow"><span class="mi"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg></span><span class="mt"><b>حجم الشاشة</b></span><span class="laysw" role="group" aria-label="حجم الشاشة">${LAYS.map(([v,n,ic])=>`<button type="button" data-lay="${v}" aria-pressed="${k===v}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><small>${n}</small></button>`).join('')}</span></div>`}
+if(window.ROSHAN_LAY){layApply();
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lay]');if(!b)return;e.preventDefault();e.stopPropagation();
+    try{localStorage.setItem('roshan-lay',b.dataset.lay)}catch(x){}layApply();b.parentElement.querySelectorAll('[data-lay]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    try{document.querySelectorAll('#view .stkl').forEach(L=>{const c=L.querySelector('.stkon');if(c)stkTo(L,c);stkSync(L)})}catch(x){}},true)}
 
 /* ---- Balances as swipeable cards (demo first: window.ROSHAN_ACC) ----
    "المتاح الآن" hero becomes a card carousel: one card for the total, one per account.
