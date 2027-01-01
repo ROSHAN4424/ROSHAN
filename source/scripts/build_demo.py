@@ -17,7 +17,7 @@ boot=r"""<script>
 </script>"""
 h=open('out/index.html').read()
 i18n2=dict(l.rstrip('\n').split('\t',1) for l in open('i18n/en2.tsv',encoding='utf8') if '\t' in l)
-h=h.replace('<title>','<title>تجريبي — ',1).replace('<head>','<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_STK2=1</script>',1)
+h=h.replace('<title>','<title>تجريبي — ',1).replace('<head>','<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1</script>',1)
 i=h.rfind('</body>');h=h[:i]+boot.replace('__SEED__',seed)+h[i:]
 open('out/demo.html','w').write(h)
 print(len(h))
