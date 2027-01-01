@@ -618,3 +618,16 @@ html.lg2 #intro.lg2i.iqapp{transition:opacity 350ms ease,visibility 350ms}
 body.drvrole #fab{display:none}
 .dmapw{isolation:isolate;z-index:0}.dmap{position:relative;z-index:0}
 .dbar i{width:0}
+/* map like the video: tall, clean tiles, floating controls, live pill */
+.dmap{height:min(58vh,480px)}
+.dmapctl{display:flex;flex-direction:column;gap:8px;margin:12px!important}
+.dmapctl button{width:42px;height:42px;border-radius:14px;border:0;background:#fff;box-shadow:0 4px 14px -4px rgba(20,12,40,.3);font-size:18px;cursor:pointer;display:grid;place-items:center}
+.dmapctl button.on{background:var(--p);color:#fff}
+.leaflet-control-zoom{border:0!important;box-shadow:0 4px 14px -4px rgba(20,12,40,.3)!important;border-radius:14px!important;overflow:hidden;margin:12px!important}
+.leaflet-control-zoom a{width:42px!important;height:42px!important;line-height:42px!important}
+.dpill{position:absolute;z-index:600;top:12px;inset-inline:64px 14px;background:#111;color:#fff;border-radius:22px;padding:11px 16px 12px;box-shadow:0 12px 28px -14px rgba(0,0,0,.6);display:grid;gap:8px}
+.dpill .dp1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dpill .dp1 b{font-size:16px}.dpill .dp1 span{font-size:12.5px;opacity:.75}
+.dpill .dp2{height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}.dpill .dp2 i{display:block;height:100%;background:#fff;border-radius:3px}
+.dpill.late .dp1 b{color:#ff8a8a}.dpill.late .dp2 i{background:#ff6b6b}
+.dmapnote{position:absolute;z-index:700;bottom:14px;inset-inline:14px;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);text-align:center}
+.dpill{inset-inline:auto;left:66px;right:14px}

@@ -38,31 +38,54 @@ let DRV_LF=null;
 function drvLeaflet(){if(window.L&&window.L.map)return Promise.resolve(window.L);if(DRV_LF)return DRV_LF;
   DRV_LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
     const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>res(window.L);s.onerror=()=>{DRV_LF=null;rej()};document.head.appendChild(s)});return DRV_LF}
-let DRV_MAP=null,DRV_LAY=null,DRV_FIT=false,DRV_FITN=0;
+let DRV_MAP=null,DRV_LAY=null,DRV_FIT=false,DRV_FITN=0,DRV_MK={},DRV_BASE=null,DRV_SAT=null,DRV_TERR=0,DRV_RT={};
+const DRV_NJ=[17.4924,44.1277]; /* Najran city */
 const drvPin=(L,cls,txt)=>L.divIcon({className:'dpin '+cls,html:`<span>${txt}</span>`,iconSize:[34,34],iconAnchor:[17,17]});
+/* road route + travel time from the free OSRM service; falls back to a straight dashed line */
+async function drvRoute(a,b){const k=[a.lat,a.lng,b.lat,b.lng].map(v=>(+v).toFixed(3)).join(',');const c=DRV_RT[k];if(c&&(c.pts||Date.now()-c.t<60000))return c;DRV_RT[k]={t:Date.now()};
+  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);const j=await r.json();const rt=j.routes&&j.routes[0];
+    if(rt){DRV_RT[k]={t:Date.now(),pts:rt.geometry.coordinates.map(([x,y])=>[y,x]),km:rt.distance/1000,min:Math.max(1,Math.round(rt.duration/60))};return DRV_RT[k]}}catch(e){}return DRV_RT[k]}
+function drvMove(m,ll){const a=m.getLatLng(),t0=performance.now(),D=900;if(Math.abs(a.lat-ll[0])<1e-7&&Math.abs(a.lng-ll[1])<1e-7)return;
+  const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);m.setLatLng([a.lat+(ll[0]-a.lat)*e,a.lng+(ll[1]-a.lng)*e]);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 async function drvMapDraw(){const el=document.getElementById('drvMap');if(!el)return;let L;try{L=await drvLeaflet()}catch(e){el.innerHTML='<div class="dmapx">الخريطة تحتاج إنترنت — حاول مرة ثانية</div>';return}
   if(DRV_MAP&&DRV_MAP._container!==el&&!DRV_MAP._container.isConnected){el.replaceWith(DRV_MAP._container)}
-  else if(!DRV_MAP||DRV_MAP._container!==el){if(DRV_MAP)try{DRV_MAP.remove()}catch(e){}DRV_MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView([17.49,44.13],12);DRV_FIT=false;
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(DRV_MAP);L.control.zoom({position:'bottomleft'}).addTo(DRV_MAP);DRV_LAY=L.layerGroup().addTo(DRV_MAP)}
+  else if(!DRV_MAP||DRV_MAP._container!==el){if(DRV_MAP)try{DRV_MAP.remove()}catch(e){}DRV_MK={};DRV_TERR=0;
+    DRV_MAP=L.map(el,{zoomControl:false,attributionControl:true,maxBounds:[[16.3,42.6],[19.6,47.5]],minZoom:8}).setView(DRV_NJ,13);DRV_FIT=false;
+    DRV_BASE=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'});
+    DRV_SAT=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+    DRV_BASE.on('tileerror',()=>{if(++DRV_TERR===6){const n=document.createElement('div');n.className='dmapnote';n.textContent='الخريطة ما تحمّلت هنا — افتح البرنامج من رابطه المعتاد وتطلع كاملة';el.appendChild(n)}});
+    DRV_BASE.addTo(DRV_MAP);L.control.zoom({position:'bottomleft'}).addTo(DRV_MAP);DRV_LAY=L.layerGroup().addTo(DRV_MAP);
+    const Ctl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','dmapctl');d.innerHTML='<button type="button" data-dm="fit" title="كل الطلبات">⤢</button><button type="button" data-dm="sat" title="قمر صناعي">🛰️</button><button type="button" data-dm="me" title="موقعي">◎</button>';
+      L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const b=e.target.closest('[data-dm]');if(!b)return;const k=b.dataset.dm;if(k==='fit'){DRV_FIT=false;drvMapDraw()}
+        else if(k==='sat'){if(DRV_MAP.hasLayer(DRV_SAT)){DRV_MAP.removeLayer(DRV_SAT);DRV_BASE.addTo(DRV_MAP);b.classList.remove('on')}else{DRV_MAP.removeLayer(DRV_BASE);DRV_SAT.addTo(DRV_MAP);b.classList.add('on')}}
+        else if(k==='me'&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>DRV_MAP.setView([p.coords.latitude,p.coords.longitude],15),()=>toast('ما قدرنا نحدد موقعك'))};return d}});new Ctl({position:'topleft'}).addTo(DRV_MAP)}
   DRV_LAY.clearLayers();const pts=[];const br=tabState.drvBr;
   const bl=((A.biz||{}).brLoc||{})[br];if(bl){L.marker([bl.lat,bl.lng],{icon:drvPin(L,'dshop','🏪')}).addTo(DRV_LAY).bindTooltip('فرع '+br);pts.push([bl.lat,bl.lng])}
   drvOrders().filter(x=>x.branch===br&&['new','go','arr'].includes(x.st)&&x.date===todayIso()).forEach(x=>{if(x.loc&&x.loc.lat!=null){L.marker([x.loc.lat,x.loc.lng],{icon:drvPin(L,'dcust'+(drvLeft(x)!=null&&drvLeft(x)<0?' late':''),'#'+x.no)}).addTo(DRV_LAY).bindTooltip(`طلب #${x.no} · ${esc(nameOf(x.drv))}`);pts.push([x.loc.lat,x.loc.lng])}});
-  drvUsers(br).forEach(u=>{const g=drvGeoOf(u.username);if(!g||g.off||g.lat==null)return;const old=Date.now()-Date.parse(g.at)>3*60000;
-    const o=drvOrders().find(x=>x.drv===u.username&&['go','arr'].includes(x.st));L.marker([g.lat,g.lng],{icon:drvPin(L,'ddrv'+(old?' old':''),esc(String(u.name||u.username).trim().slice(0,1)))}).addTo(DRV_LAY).bindTooltip(`${esc(u.name)} · ${old?'آخر موقع قبل '+drvMin(Date.now()-Date.parse(g.at))+' د':'الحين'}`);pts.push([g.lat,g.lng]);
-    if(o&&o.loc&&o.loc.lat!=null)L.polyline([[g.lat,g.lng],[o.loc.lat,o.loc.lng]],{color:'#5b2bd6',weight:3,dashArray:'6 8',opacity:.8}).addTo(DRV_LAY)});
-  if(pts.length&&(!DRV_FIT||pts.length!==DRV_FITN)){DRV_FIT=true;DRV_FITN=pts.length;if(pts.length===1)DRV_MAP.setView(pts[0],14);else DRV_MAP.fitBounds(pts,{padding:[40,40],maxZoom:15})}setTimeout(()=>{try{DRV_MAP.invalidateSize()}catch(e){}},60)}
+  const seen={};
+  for(const u of drvUsers(br)){const g=drvGeoOf(u.username);if(!g||g.off||g.lat==null)continue;seen[u.username]=1;const old=Date.now()-Date.parse(g.at)>3*60000;
+    const o=drvOrders().find(x=>x.drv===u.username&&['go','arr'].includes(x.st));const ic=drvPin(L,'ddrv'+(old?' old':''),esc(String(u.name||u.username).trim().slice(0,1)));
+    let m=DRV_MK[u.username];if(!m||!DRV_MAP.hasLayer(m)){m=L.marker([g.lat,g.lng],{icon:ic,zIndexOffset:1000}).addTo(DRV_MAP);DRV_MK[u.username]=m}else{m.setIcon(ic);drvMove(m,[g.lat,g.lng])}
+    m.bindTooltip(`${esc(u.name)} · ${old?'آخر موقع قبل '+drvMin(Date.now()-Date.parse(g.at))+' د':'الحين'}`);pts.push([g.lat,g.lng]);
+    if(o&&o.loc&&o.loc.lat!=null&&o.st==='go'){const line=L.polyline([[g.lat,g.lng],[o.loc.lat,o.loc.lng]],{color:'#5b2bd6',weight:4,dashArray:'6 9',opacity:.75}).addTo(DRV_LAY);
+      drvRoute(g,o.loc).then(r=>{if(r&&r.pts){line.setLatLngs(r.pts);line.setStyle({dashArray:null,opacity:.9,weight:5});o._eta=r.min;o._km=r.km;const e=document.querySelector(`[data-drvo="${o.id}"] .deta`);if(e)e.textContent=`يوصل بعد ${r.min} د · ${r.km<1?Math.round(r.km*1000)+' م':r.km.toFixed(1)+' كم'} بالطريق`}})}}
+  for(const k in DRV_MK)if(!seen[k]){try{DRV_MAP.removeLayer(DRV_MK[k])}catch(e){}delete DRV_MK[k]}
+  if(pts.length&&(!DRV_FIT||pts.length!==DRV_FITN)){DRV_FIT=true;DRV_FITN=pts.length;if(pts.length===1)DRV_MAP.setView(pts[0],15);else DRV_MAP.fitBounds(pts,{padding:[50,50],maxZoom:16})}setTimeout(()=>{try{DRV_MAP.invalidateSize()}catch(e){}},60)}
 /* ---- cashier / owner page ---- */
+function drvPill(act){const on=act.filter(x=>x.st==='go'||x.st==='arr');if(!on.length)return '';const x=on.slice().sort((a,b)=>(drvLeft(a)??1e12)-(drvLeft(b)??1e12))[0];const left=drvLeft(x),late=left!=null&&left<0;
+  const due=x.tGo&&x.lim?new Date(Date.parse(x.tGo)+x.lim*60000).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}):'';
+  return `<div class="dpill ${late?'late':''}"><div class="dp1"><b>${x.st==='arr'?'عند الزبون':late?'متأخر '+drvMin(-left)+' د':'يرجع قبل '+due}</b><span>#${x.no} · ${esc(nameOf(x.drv))}${on.length>1?` · و${on.length-1} غيره`:''}</span></div><div class="dp2"><i style="width:${drvPct(x)}%"></i></div></div>`}
 function drvCard(x){const left=drvLeft(x),late=left!=null&&left<0,g=drvGeoOf(x.drv),km=g&&!g.off?drvDist(g,x.loc):null;const pct=drvPct(x);
-  const live=x.st==='go'?(km!=null?`يبعد ${km<1?Math.round(km*1000)+' م':km.toFixed(1)+' كم'} · يوصل بعد ${drvEta(km)} د تقريباً`:'ينتظر موقع السواق'):x.st==='arr'?'وصل عند الزبون':x.st==='new'?'ما انطلق للحين':'';
+  const live=x.st==='go'?(x._eta?`يوصل بعد ${x._eta} د · ${x._km<1?Math.round(x._km*1000)+' م':(+x._km).toFixed(1)+' كم'} بالطريق`:km!=null?`يبعد ${km<1?Math.round(km*1000)+' م':km.toFixed(1)+' كم'} · يوصل بعد ${drvEta(km)} د تقريباً`:'ينتظر موقع السواق'):x.st==='arr'?'وصل عند الزبون':x.st==='new'?'ما انطلق للحين':'';
   return `<div class="dord ${late?'late':''} st-${x.st}" data-drvo="${x.id}"><div class="dtop"><b>#${x.no} · فاتورة ${esc(x.inv||'—')}</b><span class="dst">${DRV_ST[x.st]||''}</span></div>
    <div class="drow"><span>🛵 ${esc(nameOf(x.drv))}</span><span class="n">${fm(x.amt)} ر.س · ${DRV_PL(x.pay)}</span></div>
-   ${x.st==='go'||x.st==='arr'?`<div class="dbar"><i style="width:${pct}%"></i></div><div class="drow sm"><span>${live}</span><span class="${late?'bad':''}">${late?'متأخر '+drvMin(-left)+' د':'باقي '+drvMin(left)+' د من '+x.lim}</span></div>`:`<div class="drow sm"><span>${live||esc(x.addr||'')}</span><span>الوقت المسموح ${x.lim||'—'} د</span></div>`}</div>`}
+   ${x.st==='go'||x.st==='arr'?`<div class="dbar"><i style="width:${pct}%"></i></div><div class="drow sm"><span class="deta">${live}</span><span class="${late?'bad':''}">${late?'متأخر '+drvMin(-left)+' د':'باقي '+drvMin(left)+' د من '+x.lim}</span></div>`:`<div class="drow sm"><span>${live||esc(x.addr||'')}</span><span>الوقت المسموح ${x.lim||'—'} د</span></div>`}</div>`}
 V.drv=()=>{if(!drvOn())return '<div class="empty card">غير مفعّل</div>';const brs=myBranches();if(!tabState.drvBr||!brs.includes(tabState.drvBr))tabState.drvBr=brs[0];const br=tabState.drvBr,td=todayIso();
   const ord=drvOrders().filter(x=>x.branch===br&&x.date===td);const act=ord.filter(x=>['new','go','arr'].includes(x.st)),done=ord.filter(x=>x.st==='back');const late=act.filter(x=>drvLeft(x)!=null&&drvLeft(x)<0).length;
   const ds=drvUsers(br);
   return `<div class="ph"><div><h2>السواقين</h2><p>طلبات التوصيل اليوم · ${act.length} شغّال${late?` · <b class="bad">${late} متأخر</b>`:''} · ${done.length} راجع</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-drvnew>＋ طلب توصيل</button><button class="btn" data-drvset>تسوية آخر الليل</button>${window.ROSHAN_DEMO?'<button class="btn" data-drvsim>▶︎ محاكاة السواق</button>':''}</div></div>
    ${brs.length>1?`<div class="seg" style="margin-bottom:10px">${brs.map(b=>`<button type="button" data-drvbr="${esc(b)}" aria-pressed="${b===br}">${esc(b)}</button>`).join('')}</div>`:''}
-   <div class="dmapw"><div id="drvMap" class="dmap"></div>${((A.biz||{}).brLoc||{})[br]?'':(isAdmin()?`<button class="btn sm dmapset" data-drvbrloc>📍 حدّد موقع الفرع</button>`:'')}</div>
+   <div class="dmapw">${drvPill(act)}<div id="drvMap" class="dmap"></div>${((A.biz||{}).brLoc||{})[br]?'':(isAdmin()?`<button class="btn sm dmapset" data-drvbrloc>📍 حدّد موقع الفرع</button>`:'')}</div>
    ${ds.length?`<div class="dchips">${ds.map(u=>{const g=drvGeoOf(u.username),o=act.find(x=>x.drv===u.username&&x.st!=='new');const on=g&&!g.off&&g.at&&Date.now()-Date.parse(g.at)<3*60000;return `<span class="dchip ${o?'busy':'free'}"><i class="${on?'on':''}"></i>${esc(u.name)}<small>${o?DRV_ST[o.st]:'متاح'}</small></span>`}).join('')}</div>`:`<div class="hint">ما فيه سواقين لهذا الفرع — ${isAdmin()?'أضف حساب سائق من الإعدادات ← المستخدمين':'اطلب من المدير يضيف حساب السواق'}</div>`}
    <div class="dlist">${act.map(drvCard).join('')||'<div class="empty card">ما فيه طلبات شغّالة الحين</div>'}</div>
    ${done.length?`<details class="card dtodayd"><summary>الطلبات اللي رجعت اليوم (${done.length})</summary><div class="dlist">${done.map(x=>`<div class="dord st-back" data-drvo="${x.id}"><div class="drow"><b>#${x.no} · ${esc(nameOf(x.drv))}</b><span class="n">${fm(x.amt)} · ${DRV_PL(x.paid||x.pay)}</span></div><div class="drow sm"><span>المدة ${drvMin(drvEl(x))} د من ${x.lim||'—'}</span><span class="${x.lim&&drvEl(x)>x.lim*60000?'bad':'ok'}">${x.lim&&drvEl(x)>x.lim*60000?'متأخر':'في الوقت'}</span></div></div>`).join('')}</div></details>`:''}`};
@@ -127,5 +150,7 @@ setInterval(()=>{if(!drvOn()||!ME)return;const v=cur();if(v==='drv'){if(document
 /* demo only: one phone plays the driver — he sets off and moves toward the customer so the map and timers can be seen */
 function drvSim(){const br=tabState.drvBr;const o=drvOrders().find(x=>x.branch===br&&x.date===todayIso()&&['new','go'].includes(x.st)&&x.loc&&x.loc.lat!=null);if(!o)return toast('أضف طلب فيه موقع الزبون أول');
   const from=((A.biz||{}).brLoc||{})[br]||{lat:o.loc.lat+0.03,lng:o.loc.lng-0.025};if(o.st==='new'){o.st='go';o.tGo=new Date().toISOString();commit('','drv')}
-  let i=0;const N=30;clearInterval(window.__drvSim);window.__drvSim=setInterval(()=>{i++;const k=Math.min(1,i/N);const g={lat:from.lat+(o.loc.lat-from.lat)*k+Math.sin(i/3)*0.0006,lng:from.lng+(o.loc.lng-from.lng)*k,acc:12,at:new Date().toISOString(),ord:o.id};
-    try{localStorage.setItem(DRV_LS(o.drv),JSON.stringify(g))}catch(e){}if(cur()==='drv')drvMapDraw();if(k>=1)clearInterval(window.__drvSim)},2000);toast('السواق انطلق — تابعه على الخريطة')}
+  const go=path=>{let i=0;const N=Math.max(20,Math.min(45,path.length));clearInterval(window.__drvSim);window.__drvSim=setInterval(()=>{i++;const k=Math.min(1,i/N);const f=k*(path.length-1),j=Math.floor(f),t=f-j,p0=path[j],p1=path[Math.min(path.length-1,j+1)];
+    const g={lat:p0[0]+(p1[0]-p0[0])*t,lng:p0[1]+(p1[1]-p0[1])*t,acc:12,at:new Date().toISOString(),ord:o.id};
+    try{localStorage.setItem(DRV_LS(o.drv),JSON.stringify(g))}catch(e){}if(cur()==='drv')drvMapDraw();if(k>=1)clearInterval(window.__drvSim)},2000)};
+  drvRoute(from,o.loc).then(r=>go(r&&r.pts&&r.pts.length>2?r.pts:[[from.lat,from.lng],[o.loc.lat,o.loc.lng]]));toast('السواق انطلق — تابعه على الخريطة')}
