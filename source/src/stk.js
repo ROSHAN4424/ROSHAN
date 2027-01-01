@@ -20,7 +20,7 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   let pv=L.previousElementSibling;while(pv&&pv.classList&&pv.classList.contains('wcard')){const x=pv.previousElementSibling;L.prepend(pv);pv=x}
   const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');L.dataset.k=location.hash+'|'+[...document.querySelectorAll('#view .wlist')].indexOf(L);
   const d=document.createElement('div');d.className='stkdots';d.innerHTML=[...cs].map(()=>'<i></i>').join('');L.after(d);
-  const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf);
+  if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
   const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
 document.addEventListener('click',e=>{const c=e.target.closest('.stkl>.wcard');if(!c||c.classList.contains('stkon'))return;if(e.target.closest('[data-act],a'))return;e.preventDefault();e.stopPropagation();stkTo(c.parentElement,c,true)},true);

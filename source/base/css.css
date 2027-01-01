@@ -582,3 +582,4 @@ html.stk .wlist.stkl>.wcard .wbal small:not(:first-child):not(.cur){display:-web
 html.stk .wlist.stkl>.wcard .wbal small:nth-of-type(n+3){display:none}
 html.stk .wlist.stkl>.wcard{min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
 html.stk .wlist.stkl>.wcard .wdadd{display:none!important}
+html.lg2 #intro.lg2i.iqapp{transition:opacity 350ms ease,visibility 350ms}

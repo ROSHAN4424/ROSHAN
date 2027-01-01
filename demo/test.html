@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.1"><meta name="roshan-built" content="2027-01-01 12:19"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_IQ=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.2"><meta name="roshan-built" content="2027-01-01 12:26"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -594,6 +594,7 @@ html.stk .wlist.stkl>.wcard .wbal small:not(:first-child):not(.cur){display:-web
 html.stk .wlist.stkl>.wcard .wbal small:nth-of-type(n+3){display:none}
 html.stk .wlist.stkl>.wcard{min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
 html.stk .wlist.stkl>.wcard .wdadd{display:none!important}
+html.lg2 #intro.lg2i.iqapp{transition:opacity 350ms ease,visibility 350ms}
 
 
 /* ---- daily slip ---- */
@@ -5799,7 +5800,13 @@ function playChime(){
     if(window.ROSHAN_LG2){/* from the first tap: brand colour → wordmark → waves sweep in and the wordmark settles in its corner → login */
       const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg2i');
       el.insertAdjacentHTML('beforeend','<div class="lg2iw"><svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg></div>'+(wm?'<img class="lg2im" alt="" src="'+wm+'">':''));
-      window.__lg2intro=1;const top0=()=>{try{scrollTo(0,0)}catch(e){}};addEventListener('scroll',top0);setTimeout(()=>removeEventListener('scroll',top0),fast?400:3000);const slow=!!window.ROSHAN_SLOW;setTimeout(()=>el.classList.add('st2'),fast?80:slow?1150:620);setTimeout(end,fast?400:slow?2900:1500);el.addEventListener('click',end);return}
+      window.__lg2intro=1;const top0=()=>{try{scrollTo(0,0)}catch(e){}};addEventListener('scroll',top0);setTimeout(()=>removeEventListener('scroll',top0),fast?400:3000);const slow=!!window.ROSHAN_SLOW;
+      if(window.ROSHAN_IQ){/* waves only when the sign-in page is coming; an already signed-in open just lets the logo fade into the app (no purple flash) */
+        const t0=Date.now();const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null};
+        const wait=()=>{if(done)return;if(vis('login')){setTimeout(()=>el.classList.add('st2'),fast?0:Math.max(0,1150-(Date.now()-t0)));setTimeout(end,fast?320:Math.max(1750,2900-(Date.now()-t0)));return}
+          if(vis('app')&&!vis('splash')){el.classList.add('iqapp');setTimeout(end,Math.max(0,700-(Date.now()-t0)));return}
+          if(Date.now()-t0>8000)return end();setTimeout(wait,80)};setTimeout(wait,120)}
+      else{setTimeout(()=>el.classList.add('st2'),fast?80:slow?1150:620);setTimeout(end,fast?400:slow?2900:1500)}el.addEventListener('click',end);return}
     el.classList.add('emi');if(seen){done=true;el.remove();return}setTimeout(end,fast?300:950);el.addEventListener('click',end);return}
   setTimeout(()=>el.classList.add('logo'),fast?200:1400);setTimeout(end,fast?900:2900);
   el.addEventListener('click',()=>{chime();el.classList.add('logo');setTimeout(end,350)});
@@ -7552,7 +7559,7 @@ function stkInit(){if(!stkOn())return;document.querySelectorAll('#view .wlist').
   let pv=L.previousElementSibling;while(pv&&pv.classList&&pv.classList.contains('wcard')){const x=pv.previousElementSibling;L.prepend(pv);pv=x}
   const cs=L.querySelectorAll(':scope>.wcard');if(cs.length<2)return;L.dataset.stk=1;L.classList.add('stkl');L.dataset.k=location.hash+'|'+[...document.querySelectorAll('#view .wlist')].indexOf(L);
   const d=document.createElement('div');d.className='stkdots';d.innerHTML=[...cs].map(()=>'<i></i>').join('');L.after(d);
-  const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf);
+  if(!window.ROSHAN_IQ){const inf=document.createElement('div');inf.className='stkinfo';inf.innerHTML='<b class="n stki-n">0</b><span class="stki-t"></span><small class="stki-s"></small>';d.after(inf)}
   const keep=(window.__stkI||{})[L.dataset.k]||0;stkTo(L,cs[Math.min(keep,cs.length-1)]);stkSync(L)})}
 {let q=0;document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stkl'))return;if(q)return;q=requestAnimationFrame(()=>{q=0;stkSync(t)})},true)}
 document.addEventListener('click',e=>{const c=e.target.closest('.stkl>.wcard');if(!c||c.classList.contains('stkon'))return;if(e.target.closest('[data-act],a'))return;e.preventDefault();e.stopPropagation();stkTo(c.parentElement,c,true)},true);
