@@ -75,17 +75,19 @@ document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closes
 
 /* ---- staff must allow notifications before using the app (owner's choice; partners and the owner are not blocked) ---- */
 function pushGateNeed(){if(!ME||isAdmin()||isPartner()||!fOn('pushforce')||!pushUrl())return '';const st=pushState();return st==='off'||st==='home'||st==='denied'?st:''}
+/* a computer (not a phone or tablet) gets its own steps: the browser's site settings, then Windows notifications */
+const pgDesk=()=>!/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/macintosh/i.test(navigator.userAgent));
 function pushGate(){let g=document.getElementById('pushGate');const st=pushGateNeed();
   if(!st){if(g)g.remove();document.body.classList.remove('pgate');return}
   if(!g){g=document.createElement('div');g.id='pushGate';g.setAttribute('role','alertdialog');document.body.appendChild(g)}
   if(g.dataset.st===st)return;g.dataset.st=st;document.body.classList.add('pgate');
   const body={off:`<p>عشان يوصلك أي مبلغ أو طلب أو يومية مرجعة لك على طول، لازم تسمح بالإشعارات.</p><button type="button" class="pgb" data-pushon>🔔 فعّل الإشعارات</button><small>بعد ما تضغط، اختر «سماح»</small>`,
     home:`<p>البرنامج لازم ينفتح من الأيقونة اللي على الشاشة الرئيسية — مو من سفاري.</p><ol><li>اضغط زر المشاركة <b>⬆️</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح البرنامج من الأيقونة الجديدة</li></ol>`,
-    denied:`<p>الإشعارات مقفلة لهذا البرنامج. افتحها من إعدادات الجوال:</p><ol><li><b>الإعدادات</b> ← <b>الإشعارات</b></li><li>اختر <b>ROSHAN</b> وشغّل <b>السماح بالإشعارات</b></li><li>ارجع هنا واضغط «تحقق»</li></ol><button type="button" class="pgb" data-pgchk>تحقق</button>`}[st];
+    denied:pgDesk()?`<p>الإشعارات مقفلة على هذا الكمبيوتر. افتحها كذا:</p><ol><li>اضغط <b>⋮</b> فوق في نافذة البرنامج (أو <b>القفل 🔒</b> جنب العنوان في المتصفح)</li><li>اختر <b>«معلومات التطبيق»</b> أو <b>«إعدادات الموقع»</b></li><li>عند <b>الإشعارات</b> اختر <b>«سماح»</b></li><li>إذا ما اشتغلت: ويندوز ← <b>الإعدادات</b> ← <b>النظام</b> ← <b>الإشعارات</b>، وشغّلها لـ <b>Chrome</b> أو <b>Edge</b></li><li>ارجع هنا واضغط «تحقق»</li></ol><button type="button" class="pgb" data-pgchk>تحقق</button>`:`<p>الإشعارات مقفلة لهذا البرنامج. افتحها من إعدادات الجوال:</p><ol><li><b>الإعدادات</b> ← <b>الإشعارات</b></li><li>اختر <b>ROSHAN</b> وشغّل <b>السماح بالإشعارات</b></li><li>ارجع هنا واضغط «تحقق»</li></ol><button type="button" class="pgb" data-pgchk>تحقق</button>`}[st];
   g.innerHTML=`<div class="pgc"><div class="pgi">🔔</div><h2>${st==='home'?'افتح البرنامج من الأيقونة':'فعّل الإشعارات'}</h2>${body}<button type="button" class="pgo" data-pgout>تسجيل خروج</button></div>`}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{pushGate()}catch(e){}return o}}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
-  if(t.closest('[data-pgchk]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.dataset.st='';if(Notification.permission==='granted')pushEnable();else pushGate();return}
+  if(t.closest('[data-pgchk]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.dataset.st='';if(Notification.permission==='granted')pushEnable();else if(pgDesk()&&!g.dataset.rl){g.dataset.rl=1;location.reload()}else pushGate();return}
   if(t.closest('[data-pgout]')){e.preventDefault();const g=document.getElementById('pushGate');if(g)g.remove();logout()}},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const g=document.getElementById('pushGate');if(g){g.dataset.st='';try{pushGate()}catch(e){}}}});
 
