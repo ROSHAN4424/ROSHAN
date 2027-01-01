@@ -13,6 +13,6 @@ const lg2On=()=>!!window.ROSHAN_LG2;
   const sync=()=>{const t=document.getElementById('lg2t');if(!t)return;const s=id=>{const e=document.getElementById(id);return e&&!e.hidden};
     t.textContent=s('fSign')?'أهلاً بك':s('fRec')?'استعادة الحساب':s('fKey')?'مفتاح الاستعادة':'أهلاً بعودتك';
     const p=t.nextElementSibling;if(p)p.textContent=s('fSign')?'جهّز البرنامج بحساب المدير':s('fRec')||s('fKey')?'خطوة وحدة وترجع':'كمّل شغلك من حيث وقفت'};
-  new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
-  sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go')}
+  new MutationObserver(()=>{sync();if(!L.hidden&&!L.dataset.lg2in){L.dataset.lg2in=1;L.classList.remove('lg2go');void L.offsetWidth;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet');else L.classList.remove('lg2quiet')}if(L.hidden)delete L.dataset.lg2in}).observe(L,{attributes:true,subtree:true,attributeFilter:['hidden']});
+  sync();if(!L.hidden){L.dataset.lg2in=1;L.classList.add('lg2go');if(window.__lg2intro&&document.getElementById('intro'))L.classList.add('lg2quiet')}
 })();

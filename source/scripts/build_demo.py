@@ -12,7 +12,7 @@ boot=r"""<script>
   if(D&&D.me()){const has=(D.A.shop||{}).demoV===5;if(has){if(!window.__dvm){window.__dvm=1;try{if(!location.hash)location.hash='summary';D.render()}catch(e){}}ok=(ok||0)+1;if(ok>=4){seeded=true;return}}else if(n-last>8){last=n;ok=0;importBackup(SEED);D.A.biz=Object.assign({},D.A.biz||{},SEED.biz);D.A.shop=SEED.shop;D.commit('النسخة التجريبية جاهزة — ابدأ الإدخال ✓','days','spend','shifts','staff','companies','fixedExp','permits','meta');setTimeout(()=>{location.hash='summary';try{D.render()}catch(e){}},300)}}
  }catch(e){console.log('demo boot',e)}if(!seeded)setTimeout(tick,300)};
  setTimeout(tick,800);
- const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: المالك 1 · الكاشير 2 · المستودع 3 (كلمة السر نفس الرقم)';rb.style.cssText='position:relative;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 12px/1.8 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.prepend(rb));if(document.body)document.body.prepend(rb);
+ const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: المالك 1 · الكاشير 2 · المستودع 3 (كلمة السر نفس الرقم)';const dbh=()=>document.documentElement.style.setProperty('--dbh',rb.offsetHeight+'px');rb.style.cssText='position:relative;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 12px/1.8 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.prepend(rb),requestAnimationFrame(dbh));if(document.body){document.body.prepend(rb);requestAnimationFrame(dbh)}
 })();
 </script>"""
 h=open('out/index.html').read()
