@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;document.documentElement.classList.add("lg4")</script><meta name="roshan-ver" content="1.0.18"><meta name="roshan-built" content="2027-01-01 14:07"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;window.ROSHAN_LAY=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;window.ROSHAN_UPD2=1;document.documentElement.classList.add("lg4")</script><meta name="roshan-ver" content="1.0.19"><meta name="roshan-built" content="2027-01-01 14:37"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;window.ROSHAN_LAY=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -768,6 +768,27 @@ html.lay-m .wgrid{grid-template-columns:minmax(0,1fr)!important}
 .laysw button small{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
 /* signed-in open: the loading screen is light edge to edge (no purple strip at the bottom) */
 html.iqin:has(#splash:not([hidden])),html.iqin:has(#splash:not([hidden])) body{background:#f2f2f7!important}
+html.iqin:not([data-theme=dark]) #splash img{filter:none!important}
+/* ---- Update sheet, in the app's own motion (.updf.upd2) ---- */
+.updf.upd2{background:color-mix(in srgb,#140a28 45%,transparent);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);animation:updBg 280ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+.updf.upd2 .updc{border-radius:28px;padding:26px 22px 20px;box-shadow:0 30px 80px -30px #1a0b3d99;animation:updIn 560ms cubic-bezier(.32,.72,0,1) 60ms both}
+.updf.upd2 .updc h3{margin:12px 0 6px;font-size:19px;font-weight:800}
+.updr{width:72px;height:72px;margin:0 auto;position:relative}
+.updr svg{width:100%;height:100%;display:block;overflow:visible}
+.updr0{fill:color-mix(in srgb,var(--p,#5b2bd6) 9%,transparent);stroke:color-mix(in srgb,var(--p,#5b2bd6) 14%,transparent);stroke-width:4}
+.updr1{fill:none;stroke:var(--p,#5b2bd6);stroke-width:4;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;transform:rotate(-90deg);transform-origin:32px 32px;animation:updRing 5s linear 300ms forwards}
+.updr2{fill:none;stroke:var(--p,#5b2bd6);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transform-origin:32px 32px;animation:updSpin 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.updf.upd2 .btn.pri{height:52px;border-radius:16px;font-size:16px;transition:transform 160ms var(--ease-out,ease)}
+.updf.upd2 .btn.pri:active{transform:scale(.97)}
+.updf.upd2.updgo{animation:updOut 420ms var(--ease-out,ease) forwards}
+.updf.upd2.updgo .updc{animation:updCardOut 360ms cubic-bezier(.4,0,1,1) forwards}
+@keyframes updBg{from{opacity:0}to{opacity:1}}
+@keyframes updIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes updRing{to{stroke-dashoffset:0}}
+@keyframes updSpin{0%{transform:rotate(0)}60%,100%{transform:rotate(360deg)}}
+@keyframes updOut{to{background:#f2f2f7;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@keyframes updCardOut{to{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.updf.upd2,.updf.upd2 *{animation-duration:1ms!important;animation-iteration-count:1!important}}
 
 
 /* ---- daily slip ---- */
@@ -6138,13 +6159,15 @@ if(BUILD&&'serviceWorker' in navigator&&location.protocol==='https:')addEventLis
 let UPD_NEW=null;
 async function checkUpdate(){if(!BUILD||!FB_ON||updShown)return;
   try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="roshan-build" content="([^"]+)"/);
-    if(!m||m[1]===BUILD)return;UPD_NEW=m[1];const go=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
+    if(!m||m[1]===BUILD)return;UPD_NEW=m[1];const go0=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
+    /* new look: the sheet settles away and the screen turns to the light loading colour before the reload, so the new copy opens without a jump */
+    const go=()=>{const f=document.querySelector('.updf.upd2');if(!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return go0();f.classList.add('updgo');setTimeout(go0,420)};
     if(!ME){go();return}/* not signed in yet: just reload */
     updShown=true;const nv=(t.match(/name="roshan-ver" content="([\d.]+)"/)||[])[1];
     /* let any pending save finish first, so nothing is lost */
     clearTimeout(flushT);if(dirty.size)flush();for(let i=0;i<40&&(flushing||dirty.size);i++)await new Promise(z=>setTimeout(z,250));
-    const d=document.createElement('div');d.className='updf';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
-    d.innerHTML=`<div class="updc"><div class="updi">🔄</div><h3>تحديث جديد${nv?' — الإصدار '+nv:''}</h3><p>لازم الكل يكون على نفس النسخة. بياناتك محفوظة، والبرنامج بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button><small>نسختك الحالية ${VER||''}</small></div>`;
+    const d=document.createElement('div');d.className='updf'+(window.ROSHAN_UPD2?' upd2':'');d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+    d.innerHTML=`<div class="updc">${window.ROSHAN_UPD2?'<div class="updr"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="updr0" cx="32" cy="32" r="28"/><circle class="updr1" cx="32" cy="32" r="28"/><path class="updr2" d="M40.5 25.5a11 11 0 1 0 2.3 9.2M41 19v7h-7"/></svg></div>':'<div class="updi">🔄</div>'}<h3>تحديث جديد${nv?' — الإصدار '+nv:''}</h3><p>لازم الكل يكون على نفس النسخة. بياناتك محفوظة، والبرنامج بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button><small>نسختك الحالية ${VER||''}</small></div>`;
     d.querySelector('button').onclick=go;document.body.appendChild(d);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
     let n=5;const iv=setInterval(()=>{n--;const x=document.getElementById('updN');if(x)x.textContent=n;if(n<=0){clearInterval(iv);go()}},1000)}catch(e){}}
 if(FB_ON&&BUILD){setTimeout(checkUpdate,1500);setInterval(checkUpdate,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('focus',checkUpdate);addEventListener('online',checkUpdate)}
@@ -7705,7 +7728,7 @@ const lg2On=()=>!!window.ROSHAN_LG2;
 {const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
 {const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
 /* signed-in open: the light loading screen shows the brand-purple wordmark (the white one turns pink on light) */
-try{if(document.documentElement.classList.contains('iqin')){const s=document.querySelector('#splash img'),p=document.querySelector('#app .ahl');if(s&&p&&p.getAttribute('src'))s.src=p.getAttribute('src')}}catch(e){}
+try{const dk=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(!dk&&document.documentElement.classList.contains('iqin')){const s=document.querySelector('#splash img'),p=document.querySelector('#app .ahl');if(s&&p&&p.getAttribute('src'))s.src=p.getAttribute('src')}}catch(e){}
 
 /* ---- Sign-in, dark and calm (demo first: window.ROSHAN_LG4) ----
    dark screen, the wordmark drawn in by a line of light, a big welcome line, and a white rounded
@@ -7976,7 +7999,10 @@ function drvSim(){const br=tabState.drvBr;const o=drvOrders().find(x=>x.branch==
  setTimeout(tick,800);
  const rb=document.createElement('div');rb.textContent='🧪 نسخة تجريبية — للتجربة والتدريب · الدخول: المالك 1 · الكاشير 2 · المستودع 3 (كلمة السر نفس الرقم)';const dbh=()=>document.documentElement.style.setProperty('--dbh',rb.offsetHeight+'px');rb.style.cssText='position:relative;z-index:99999;background:#ffcf4d;color:#3a2a00;font:600 12px/1.8 system-ui;text-align:center;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.prepend(rb),requestAnimationFrame(dbh));if(document.body){document.body.prepend(rb);requestAnimationFrame(dbh)}
 })();
-</script><script>(function(){if(!/github\.io$/.test(location.hostname))return;const cur=(document.querySelector('meta[name=roshan-built]')||{}).content||'';let busy=false;
-async function chk(){if(busy||!cur)return;busy=true;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/name="roshan-built" content="([^"]+)"/);if(m&&m[1]!==cur){location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);return}}}catch(e){}busy=false}
+</script><script>(function(){const gh=/github\.io$/.test(location.hostname);const cur=(document.querySelector('meta[name=roshan-built]')||{}).content||'';let busy=false;
+async function chk(){if(!gh||busy||!cur)return;busy=true;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/name="roshan-built" content="([^"]+)"/);if(m&&m[1]!==cur){window.__demoUpd(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);return}}}catch(e){}busy=false}
+window.__demoUpd=function(url){const go0=()=>location.replace(url);if(!window.ROSHAN_UPD2)return go0();const d=document.createElement('div');d.className='updf upd2';d.setAttribute('role','alertdialog');
+d.innerHTML='<div class="updc"><div class="updr"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="updr0" cx="32" cy="32" r="28"/><circle class="updr1" cx="32" cy="32" r="28"/><path class="updr2" d="M40.5 25.5a11 11 0 1 0 2.3 9.2M41 19v7h-7"/></svg></div><h3>تحديث جديد</h3><p>فيه نسخة أحدث من التجريبي. بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button></div>';
+const go=()=>{d.classList.add('updgo');setTimeout(go0,420)};d.querySelector('button').onclick=go;document.body.appendChild(d);let n=5;const iv=setInterval(()=>{n--;const x=document.getElementById('updN');if(x)x.textContent=n;if(n<=0){clearInterval(iv);go()}},1000)};
 setTimeout(chk,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,60000)})()</script></body>
 </html>

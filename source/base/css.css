@@ -756,3 +756,24 @@ html.lay-m .wgrid{grid-template-columns:minmax(0,1fr)!important}
 .laysw button small{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
 /* signed-in open: the loading screen is light edge to edge (no purple strip at the bottom) */
 html.iqin:has(#splash:not([hidden])),html.iqin:has(#splash:not([hidden])) body{background:#f2f2f7!important}
+html.iqin:not([data-theme=dark]) #splash img{filter:none!important}
+/* ---- Update sheet, in the app's own motion (.updf.upd2) ---- */
+.updf.upd2{background:color-mix(in srgb,#140a28 45%,transparent);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);animation:updBg 280ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+.updf.upd2 .updc{border-radius:28px;padding:26px 22px 20px;box-shadow:0 30px 80px -30px #1a0b3d99;animation:updIn 560ms cubic-bezier(.32,.72,0,1) 60ms both}
+.updf.upd2 .updc h3{margin:12px 0 6px;font-size:19px;font-weight:800}
+.updr{width:72px;height:72px;margin:0 auto;position:relative}
+.updr svg{width:100%;height:100%;display:block;overflow:visible}
+.updr0{fill:color-mix(in srgb,var(--p,#5b2bd6) 9%,transparent);stroke:color-mix(in srgb,var(--p,#5b2bd6) 14%,transparent);stroke-width:4}
+.updr1{fill:none;stroke:var(--p,#5b2bd6);stroke-width:4;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;transform:rotate(-90deg);transform-origin:32px 32px;animation:updRing 5s linear 300ms forwards}
+.updr2{fill:none;stroke:var(--p,#5b2bd6);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transform-origin:32px 32px;animation:updSpin 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.updf.upd2 .btn.pri{height:52px;border-radius:16px;font-size:16px;transition:transform 160ms var(--ease-out,ease)}
+.updf.upd2 .btn.pri:active{transform:scale(.97)}
+.updf.upd2.updgo{animation:updOut 420ms var(--ease-out,ease) forwards}
+.updf.upd2.updgo .updc{animation:updCardOut 360ms cubic-bezier(.4,0,1,1) forwards}
+@keyframes updBg{from{opacity:0}to{opacity:1}}
+@keyframes updIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes updRing{to{stroke-dashoffset:0}}
+@keyframes updSpin{0%{transform:rotate(0)}60%,100%{transform:rotate(360deg)}}
+@keyframes updOut{to{background:#f2f2f7;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@keyframes updCardOut{to{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.updf.upd2,.updf.upd2 *{animation-duration:1ms!important;animation-iteration-count:1!important}}

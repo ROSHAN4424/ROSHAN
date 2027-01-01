@@ -137,13 +137,15 @@ if(BUILD&&'serviceWorker' in navigator&&location.protocol==='https:')addEventLis
 let UPD_NEW=null;
 async function checkUpdate(){if(!BUILD||!FB_ON||updShown)return;
   try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="roshan-build" content="([^"]+)"/);
-    if(!m||m[1]===BUILD)return;UPD_NEW=m[1];const go=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
+    if(!m||m[1]===BUILD)return;UPD_NEW=m[1];const go0=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);
+    /* new look: the sheet settles away and the screen turns to the light loading colour before the reload, so the new copy opens without a jump */
+    const go=()=>{const f=document.querySelector('.updf.upd2');if(!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return go0();f.classList.add('updgo');setTimeout(go0,420)};
     if(!ME){go();return}/* not signed in yet: just reload */
     updShown=true;const nv=(t.match(/name="roshan-ver" content="([\d.]+)"/)||[])[1];
     /* let any pending save finish first, so nothing is lost */
     clearTimeout(flushT);if(dirty.size)flush();for(let i=0;i<40&&(flushing||dirty.size);i++)await new Promise(z=>setTimeout(z,250));
-    const d=document.createElement('div');d.className='updf';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
-    d.innerHTML=`<div class="updc"><div class="updi">🔄</div><h3>تحديث جديد${nv?' — الإصدار '+nv:''}</h3><p>لازم الكل يكون على نفس النسخة. بياناتك محفوظة، والبرنامج بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button><small>نسختك الحالية ${VER||''}</small></div>`;
+    const d=document.createElement('div');d.className='updf'+(window.ROSHAN_UPD2?' upd2':'');d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+    d.innerHTML=`<div class="updc">${window.ROSHAN_UPD2?'<div class="updr"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="updr0" cx="32" cy="32" r="28"/><circle class="updr1" cx="32" cy="32" r="28"/><path class="updr2" d="M40.5 25.5a11 11 0 1 0 2.3 9.2M41 19v7h-7"/></svg></div>':'<div class="updi">🔄</div>'}<h3>تحديث جديد${nv?' — الإصدار '+nv:''}</h3><p>لازم الكل يكون على نفس النسخة. بياناتك محفوظة، والبرنامج بيتحدّث تلقائياً خلال <b id="updN">5</b> ثواني.</p><button type="button" class="btn pri">حدّث الآن</button><small>نسختك الحالية ${VER||''}</small></div>`;
     d.querySelector('button').onclick=go;document.body.appendChild(d);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
     let n=5;const iv=setInterval(()=>{n--;const x=document.getElementById('updN');if(x)x.textContent=n;if(n<=0){clearInterval(iv);go()}},1000)}catch(e){}}
 if(FB_ON&&BUILD){setTimeout(checkUpdate,1500);setInterval(checkUpdate,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('focus',checkUpdate);addEventListener('online',checkUpdate)}
