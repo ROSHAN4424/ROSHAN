@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 10:39"><script>document.documentElement.classList.add("emil","splfix");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_SLOW=1;document.documentElement.classList.add("slow");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.0"><meta name="roshan-built" content="2027-01-01 10:58"><script>document.documentElement.classList.add("emil","splfix");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -534,6 +534,16 @@ html.stk .stkinfo .stki-n{display:block;font-size:34px;font-weight:700;color:var
 html.stk .stkinfo .stki-n::after{content:" ر.س";font-size:15px;color:var(--mut);font-weight:600}
 html.stk .stkinfo .stki-t{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-top:2px}
 html.stk .stkinfo .stki-s{display:block;font-size:12.5px;color:var(--mut)}
+/* slower, calmer opening and sign-in (html.slow) */
+html.slow.lg2 #intro.lg2i{transition:opacity 450ms var(--ease-out),visibility 450ms}
+html.slow.lg2 #intro.lg2i .lg2im{animation-duration:800ms;transition-duration:1250ms}
+html.slow.lg2 #intro.lg2i .lg2iw path{transition-duration:1400ms}
+html.slow.lg2 #intro.lg2i.st2 .lg2iw .w2{transition-delay:120ms}html.slow.lg2 #intro.lg2i.st2 .lg2iw .w1{transition-delay:240ms}html.slow.lg2 #intro.lg2i.st2 .lg2iw .w0{transition-delay:360ms}
+html.slow.lg2 .lg2h{animation-duration:900ms}
+html.slow.lg2 #login .lcard{animation-duration:800ms}
+html.slow.lg2 #login.lg2go .lg2w path{animation-duration:1400ms}
+html.slow.lg2 #login.lg2go .lg2w .w2{animation-delay:120ms}html.slow.lg2 #login.lg2go .lg2w .w1{animation-delay:240ms}html.slow.lg2 #login.lg2go .lg2w .w0{animation-delay:360ms}
+html.slow.lg2 #login .lg img.lwm{animation-duration:800ms}
 
 
 /* ---- daily slip ---- */
@@ -5739,7 +5749,7 @@ function playChime(){
     if(window.ROSHAN_LG2){/* from the first tap: brand colour → wordmark → waves sweep in and the wordmark settles in its corner → login */
       const wm=(document.querySelector('#login img.lwm')||{}).src||'';el.classList.add('lg2i');
       el.insertAdjacentHTML('beforeend','<div class="lg2iw"><svg viewBox="0 0 400 340" preserveAspectRatio="none"><path class="w3" d="M0,0H400V235C270,335 130,175 0,250Z"/><path class="w2" d="M0,0H400V190C270,290 130,130 0,205Z"/><path class="w1" d="M0,0H400V145C270,245 130,85 0,160Z"/><path class="w0" d="M0,0H400V97C270,197 130,37 0,112Z"/></svg></div>'+(wm?'<img class="lg2im" alt="" src="'+wm+'">':''));
-      window.__lg2intro=1;const top0=()=>{try{scrollTo(0,0)}catch(e){}};addEventListener('scroll',top0);setTimeout(()=>removeEventListener('scroll',top0),fast?400:1500);setTimeout(()=>el.classList.add('st2'),fast?80:620);setTimeout(end,fast?400:1500);el.addEventListener('click',end);return}
+      window.__lg2intro=1;const top0=()=>{try{scrollTo(0,0)}catch(e){}};addEventListener('scroll',top0);setTimeout(()=>removeEventListener('scroll',top0),fast?400:3000);const slow=!!window.ROSHAN_SLOW;setTimeout(()=>el.classList.add('st2'),fast?80:slow?1150:620);setTimeout(end,fast?400:slow?2900:1500);el.addEventListener('click',end);return}
     el.classList.add('emi');if(seen){done=true;el.remove();return}setTimeout(end,fast?300:950);el.addEventListener('click',end);return}
   setTimeout(()=>el.classList.add('logo'),fast?200:1400);setTimeout(end,fast?900:2900);
   el.addEventListener('click',()=>{chime();el.classList.add('logo');setTimeout(end,350)});
