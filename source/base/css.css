@@ -415,3 +415,6 @@ html.emil #login .keybox{font-size:18px}
 html.emil #login .qloi .i{width:22px;height:22px;color:var(--p)}
 html.emil #login .err:empty{display:none}
 html.emil #login .qlob{border-radius:14px;min-height:52px}
+/* no light strip under the loading / opening screens (home-indicator area) */
+html.splfix:has(#splash:not([hidden])),html.splfix:has(#splash:not([hidden])) body,html.splfix:has(#intro) ,html.splfix:has(#intro) body{background:var(--pd,#48089a)!important}
+html.splfix:has(#login:not([hidden])),html.splfix:has(#login:not([hidden])) body{background:var(--card,#fff)!important}
