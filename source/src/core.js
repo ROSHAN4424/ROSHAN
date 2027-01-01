@@ -100,7 +100,9 @@ async function safeSet(id,body){const ref=DB.doc('kv/'+id);
   if(!Array.isArray(body.rows)||!body.rows.every(r=>r&&r.id)){await ref.set(body);return body}
   let base0=[];try{base0=(JSON.parse(lastSent[id]||'{}').rows)||[]}catch(e){}
   const base=new Map(base0.map(r=>[r.id,sj(r)]));
-  return DB.runTransaction(async tx=>{const d=await tx.get(ref);const srv=d.exists?((d.data()||{}).rows||[]):[];
+  /* the page store inside Claude has no transactions: read, merge, write the same way */
+  const runTx=typeof DB.runTransaction==='function'?f=>DB.runTransaction(f):async f=>{let w=null;const tx={get:r=>r.get(),set:(r,b)=>{w=[r,b]}};const out=await f(tx);if(w)await w[0].set(w[1]);return out};
+  return runTx(async tx=>{const d=await tx.get(ref);const srv=d.exists?((d.data()||{}).rows||[]):[];
     const loc=new Map(body.rows.map(r=>[r.id,r])),seen=new Set(),out=[];
     for(const r of srv){seen.add(r.id);if(loc.has(r.id)){const l=loc.get(r.id);out.push(base.get(r.id)!==sj(l)?l:r)}else if(!base.has(r.id))out.push(r)}
     for(const r of body.rows){if(seen.has(r.id))continue;if(!base.has(r.id)||base.get(r.id)!==sj(r))out.push(r)}

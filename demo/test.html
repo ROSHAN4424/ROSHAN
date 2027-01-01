@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_IQ=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.4"><meta name="roshan-built" content="2027-01-01 12:45"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_IQ=1;document.documentElement.classList.add("lg3");window.ROSHAN_STK=1</script><meta name="roshan-ver" content="1.0.5"><meta name="roshan-built" content="2027-01-01 12:51"><script>document.documentElement.classList.add("emil","splfix","slow","lgc");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -643,6 +643,10 @@ body.drvrole #fab{display:none}
 .dpill.late .dp1 b{color:#ff8a8a}.dpill.late .dp2 i{background:#ff6b6b}
 .dmapnote{position:absolute;z-index:700;bottom:14px;inset-inline:14px;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);text-align:center}
 .dpill{inset-inline:auto;left:66px;right:14px}
+.dhome{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px;color:inherit;text-decoration:none}
+.dhome .dhi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--p)}.dhome .dhi .i{width:24px;height:24px}
+.dhome .dht{flex:1;display:grid}.dhome .dht b{font-size:15.5px}.dhome .dht small{color:var(--mut);font-size:12.5px}.dhome .dha{color:var(--mut);font-size:20px}
+.dhome.late{border-color:#e7a0a0}.dhome.late small{color:#b42323}
 
 
 /* ---- daily slip ---- */
@@ -1805,7 +1809,9 @@ async function safeSet(id,body){const ref=DB.doc('kv/'+id);
   if(!Array.isArray(body.rows)||!body.rows.every(r=>r&&r.id)){await ref.set(body);return body}
   let base0=[];try{base0=(JSON.parse(lastSent[id]||'{}').rows)||[]}catch(e){}
   const base=new Map(base0.map(r=>[r.id,sj(r)]));
-  return DB.runTransaction(async tx=>{const d=await tx.get(ref);const srv=d.exists?((d.data()||{}).rows||[]):[];
+  /* the page store inside Claude has no transactions: read, merge, write the same way */
+  const runTx=typeof DB.runTransaction==='function'?f=>DB.runTransaction(f):async f=>{let w=null;const tx={get:r=>r.get(),set:(r,b)=>{w=[r,b]}};const out=await f(tx);if(w)await w[0].set(w[1]);return out};
+  return runTx(async tx=>{const d=await tx.get(ref);const srv=d.exists?((d.data()||{}).rows||[]):[];
     const loc=new Map(body.rows.map(r=>[r.id,r])),seen=new Set(),out=[];
     for(const r of srv){seen.add(r.id);if(loc.has(r.id)){const l=loc.get(r.id);out.push(base.get(r.id)!==sj(l)?l:r)}else if(!base.has(r.id))out.push(r)}
     for(const r of body.rows){if(seen.has(r.id))continue;if(!base.has(r.id)||base.get(r.id)!==sj(r))out.push(r)}
@@ -7764,7 +7770,10 @@ if(drvOn()){try{if(window.V2T){const t=V2T.find(x=>x.k==='today');if(t&&!t.kids.
   sp.innerHTML='<symbol id="i-drv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M13 10h-3l-2 4M15 6h2.5"/></symbol>';(document.body||document.documentElement).appendChild(sp)}
 /* live refresh: the cashier page redraws its map and timers every 15 s; the driver's list every 30 s */
 setInterval(()=>{if(!drvOn()||!ME)return;const v=cur();if(v==='drv'){if(document.querySelector('#ovl .ov'))return;render()}else if(v==='drvme'&&!document.querySelector('#ovl .ov'))render()},15000);
-{const _rd=render;render=function(){const x=_rd.apply(this,arguments);try{if(drvOn()){document.body.classList.toggle('drvrole',!!(ME&&ME.role==='driver'));if(cur()==='drv')drvMapDraw()}}catch(e){}return x}}
+function drvHomeCard(){const v=document.getElementById('view');if(!v||v.querySelector('.dhome'))return;const td=todayIso();const o=drvOrders().filter(x=>x.date===td&&myBranches().includes(x.branch));const act=o.filter(x=>['new','go','arr'].includes(x.st)),late=act.filter(x=>drvLeft(x)!=null&&drvLeft(x)<0).length;
+  const a=document.createElement('a');a.href='#drv';a.className='dhome'+(late?' late':'');a.innerHTML=`<span class="dhi"><svg class="i"><use href="#i-drv"/></svg></span><span class="dht"><b>السواقين</b><small>${act.length?act.length+' طلب شغّال'+(late?' · '+late+' متأخر':''):'ما فيه طلبات شغّالة'} · ${o.filter(x=>x.st==='back').length} راجع اليوم</small></span><span class="dha">‹</span>`;
+  const at=v.querySelector('.dsum,.ph,.hgreet,h1,h2');const host=at&&at.closest('#view>*')||v.firstElementChild;if(host&&host.nextSibling)v.insertBefore(a,host.nextSibling);else v.prepend(a)}
+{const _rd=render;render=function(){const x=_rd.apply(this,arguments);try{if(drvOn()){document.body.classList.toggle('drvrole',!!(ME&&ME.role==='driver'));const c=cur();if(c==='drv')drvMapDraw();if((c==='summary'||c==='home'||c==='daily')&&can('drv'))drvHomeCard()}}catch(e){}return x}}
 
 /* demo only: one phone plays the driver — he sets off and moves toward the customer so the map and timers can be seen */
 function drvSim(){const br=tabState.drvBr;const o=drvOrders().find(x=>x.branch===br&&x.date===todayIso()&&['new','go'].includes(x.st)&&x.loc&&x.loc.lat!=null);if(!o)return toast('أضف طلب فيه موقع الزبون أول');
