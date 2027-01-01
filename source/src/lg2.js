@@ -20,3 +20,5 @@ const lg2On=()=>!!window.ROSHAN_LG2;
 /* remember on this device that someone is signed in, so the next open skips the purple opening and loading screens */
 {const _ea=enterApp;enterApp=function(){const x=_ea.apply(this,arguments);try{localStorage.setItem('roshan-in','1')}catch(e){}return x}}
 {const _sl=showLogin;showLogin=function(){try{localStorage.removeItem('roshan-in')}catch(e){}document.documentElement.classList.remove('iqin');return _sl.apply(this,arguments)}}
+/* signed-in open: the light loading screen shows the brand-purple wordmark (the white one turns pink on light) */
+try{if(document.documentElement.classList.contains('iqin')){const s=document.querySelector('#splash img'),p=document.querySelector('#app .ahl');if(s&&p&&p.getAttribute('src'))s.src=p.getAttribute('src')}}catch(e){}

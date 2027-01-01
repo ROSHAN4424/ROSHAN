@@ -754,3 +754,5 @@ html.lay-d .stkdots~.v2hero{max-width:760px;margin-inline:auto;width:100%}
 html.lay-m .wlist:not(.stkl){grid-template-columns:minmax(0,1fr)!important}
 html.lay-m .wgrid{grid-template-columns:minmax(0,1fr)!important}
 .laysw button small{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
+/* signed-in open: the loading screen is light edge to edge (no purple strip at the bottom) */
+html.iqin:has(#splash:not([hidden])),html.iqin:has(#splash:not([hidden])) body{background:#f2f2f7!important}
