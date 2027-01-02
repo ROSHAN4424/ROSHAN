@@ -154,8 +154,8 @@ function zatcaParse(txt){try{const raw=atob(String(txt).trim().replace(/\s+/g,''
   while(i+2<=b.length){const t=b[i++];let l=b[i++];if(l&0x80){const n=l&0x7f;l=0;for(let k=0;k<n;k++)l=(l<<8)|b[i++]}if(i+l>b.length)break;if(t>=1&&t<=5)o[t]=dec.decode(b.slice(i,i+l));i+=l;if(t>=5&&o[1]&&o[4])break}
   if(!o[1]||!o[4])return null;return {seller:o[1].trim(),vatNo:(o[2]||'').replace(/\D/g,''),ts:o[3]||'',total:Number(o[4])||0,vat:Number(o[5])||0}}catch(e){return null}}
 function jsqrLoad(){if(window.jsQR)return true;const s=document.getElementById('jsqrsrc');if(!s)return false;const e=document.createElement('script');e.textContent=s.textContent;document.head.appendChild(e);return !!window.jsQR}
-const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-function pdfjsLoad(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';e.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(x){}ok(window.pdfjsLib)};e.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(e)})}
+const PDFJS=libBase()?libSrc('',''):'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function pdfjsLoad(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';libSri(e,'pdf.min.js');e.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(x){}ok(window.pdfjsLib)};e.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(e)})}
 /* a PDF invoice: draw its pages (first 3) as pictures and look for the QR on each */
 async function pdfPages(f){const lib=await pdfjsLoad();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
   for(let p=1;p<=Math.min(3,doc.numPages);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}return out}

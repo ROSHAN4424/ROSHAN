@@ -67,4 +67,4 @@ function occPlan(){const td=todayIso(),items=[];
     return {id:m.id,on:m.on,msgs}}).filter(it=>it.msgs.length)}
 function occUpload(){if(!isAdmin()||!OCC_CRON)return;const items=occPlan(),js=JSON.stringify(items);let h=5381;for(let i=0;i<js.length;i++)h=((h<<5)+h+js.charCodeAt(i))|0;const key=todayIso()+':'+h;
   try{if(localStorage.getItem('roshan-plan')===key)return}catch(e){}
-  fetch(pushUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,plan:{items}})}).then(r=>r.json()).then(j=>{if(j&&j.ok)try{localStorage.setItem('roshan-plan',key)}catch(e){}}).catch(()=>{})}
+  (typeof pushAuth==='function'?pushAuth():Promise.resolve('')).then(t=>fetch(pushUrl(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,t,plan:{items}})})).then(r=>r.json()).then(j=>{if(j&&j.ok)try{localStorage.setItem('roshan-plan',key)}catch(e){}}).catch(()=>{})}

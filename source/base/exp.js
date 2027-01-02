@@ -5,7 +5,7 @@ async function saveFile(filename,data){
   if(!dlNS){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم التنزيل');return}
   try{await dlNS.save({filename,data});toast('تم التنزيل')}catch(e){toast('لم يتم التنزيل')}
 }
-function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src=libSrc('xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');libSri(s,'xlsx.full.min.js');s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function exportXlsx(){
   toast('جارٍ تجهيز الملف…');
   try{await loadXLSX()}catch(e){toast('تعذّر تحميل مكتبة Excel');return}

@@ -1,6 +1,6 @@
 /* ================= PDF export (rendered in an isolated frame, A4, row-safe page breaks) ================= */
-const PDF_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
-function loadJs(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&(window.html2canvas||window.jspdf))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+const PDF_LIBS=[libSrc('html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),libSrc('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')];
+function loadJs(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&(window.html2canvas||window.jspdf))return ok();const s=document.createElement('script');s.src=src;libSri(s,src.split('/').pop());s.onload=ok;s.onerror=no;document.head.append(s)})}
 const PDF_CSS=`*{box-sizing:border-box}body{margin:0;background:#fff;color:#1c1a33;font:13px/1.55 'Readex Pro',Tahoma,sans-serif;direction:rtl;width:794px}
 .pg{padding:44px 48px 30px}
 .ih{display:flex;flex-direction:column;gap:22px;margin-bottom:26px}.ilogo{text-align:left}.ilogo img{width:220px;height:auto}

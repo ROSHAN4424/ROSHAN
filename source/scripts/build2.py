@@ -35,14 +35,18 @@ try:
   _vj=json.load(open('scripts/version.json'));_ver='%d.%d.%d'%(_vj['major'],_vj['minor'],max(0,_n-_vj['base']))
 except Exception:_ver=''
 s=s.replace('<head>','<head><meta name="roshan-ver" content="%s">'%_ver,1)
+# self-hosted libraries (../lib on GitHub Pages) with integrity hashes; elsewhere (Claude previews) the CDN copy is used
+_sri=json.load(open('scripts/libsri.json'))
+LIBJS='<script>window.LIBSRI='+json.dumps(_sri)+';window.libBase=function(){var m=document.querySelector("meta[name=roshan-lib]");if(m)return m.content;return /\\.github\\.io$/.test(location.hostname)&&/\\/ROSHAN\\/demo\\//.test(location.pathname)?"../lib/":""};window.libSrc=function(f,cdn){var b=libBase();return b?new URL(b+f,location.href).href:cdn};window.libSri=function(el,f){if(libBase()&&LIBSRI[f]){el.integrity=LIBSRI[f];el.crossOrigin="anonymous"}};</script>'
+s=s.replace('<head>','<head>'+LIBJS,1)
 _jq=open('scripts/jsQR.min.js').read();_i=s.rfind('</body>');s=s[:_i]+'<script type="text/plain" id="jsqrsrc">'+_jq+'</script>'+s[_i:]
 claude_v=s.replace('__FBCFG__','null').replace('__FBLIBS__','<style>html,body{background:#48089a;margin:0}</style>')
 open('out/index.html','w').write(claude_v)
-libs=''.join(f'<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-{m}-compat.js"></script>' for m in ['app','auth','firestore'])
+libs=''.join(f'<script src="lib/firebase-{m}-compat.js" integrity="{_sri["firebase-"+m+"-compat.js"]}" crossorigin="anonymous"></script>' for m in ['app','auth','firestore'])
 HEADJS='<script>(function(){var k=\'\';try{k=localStorage.getItem(\'roshan-brand\')||\'\'}catch(e){}if(!/^(violet|navy|blue|royal|teal|green|maroon|bronze)$/.test(k))k=\'\';document.write(k?\'<link rel="manifest" href="manifest-\'+k+\'.json"><link rel="apple-touch-icon" href="icon-\'+k+\'-180.png">\':\'<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">\')})()</script>'
 EARLY='<style>html,body{background:#48089a;margin:0}</style>'+open('scripts/startup_links.html').read()  # iPhone launch images: no white before the app starts
 _sp='<div id="splash">';_spi=s.find(_sp);_spe=s.find('</div></div>',_spi)+len('</div></div>')
 s2=s[:_spe]+libs+s[_spe:]  # Firebase libraries load after the launch screen is drawn, so the app never flashes white
-fbv=s2.replace('__FBCFG__',json.dumps(cfg)).replace('__FBLIBS__',EARLY+'<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a">'+HEADJS+'')
+fbv=s2.replace('__FBCFG__',json.dumps(cfg)).replace('__FBLIBS__','<meta name="roshan-lib" content="lib/">'+EARLY+'<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROSHAN"><meta name="theme-color" content="#48089a">'+HEADJS+'')
 import hashlib;_b=hashlib.sha1(fbv.encode()).hexdigest()[:10];fbv=fbv.replace('<head>','<head><meta name="roshan-build" content="'+_b+'">',1)
 os.makedirs('out/fb',exist_ok=True);open('out/fb/index.html','w').write(fbv);print(len(claude_v),len(fbv))

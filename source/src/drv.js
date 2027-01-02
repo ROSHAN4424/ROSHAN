@@ -36,8 +36,8 @@ function drvTrack(on,ord){if(!navigator.geolocation)return toast('جوالك م�
 /* ---- map (Leaflet + free tiles, loaded only when a map opens) ---- */
 let DRV_LF=null;
 function drvLeaflet(){if(window.L&&window.L.map)return Promise.resolve(window.L);if(DRV_LF)return DRV_LF;
-  DRV_LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
-    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>res(window.L);s.onerror=()=>{DRV_LF=null;rej()};document.head.appendChild(s)});return DRV_LF}
+  DRV_LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href=libSrc('leaflet.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');libSri(c,'leaflet.css');document.head.appendChild(c);
+    const s=document.createElement('script');s.src=libSrc('leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');libSri(s,'leaflet.js');s.onload=()=>res(window.L);s.onerror=()=>{DRV_LF=null;rej()};document.head.appendChild(s)});return DRV_LF}
 let DRV_MAP=null,DRV_LAY=null,DRV_FIT=false,DRV_FITN=0,DRV_MK={},DRV_BASE=null,DRV_SAT=null,DRV_TERR=0,DRV_RT={};
 const DRV_NJ=[17.4924,44.1277]; /* Najran city */
 const drvPin=(L,cls,txt)=>L.divIcon({className:'dpin '+cls,html:`<span>${txt}</span>`,iconSize:[34,34],iconAnchor:[17,17]});

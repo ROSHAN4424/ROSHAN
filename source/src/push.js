@@ -3,6 +3,9 @@
    pf = categories turned off). When this device saves something another person must act on, it posts the message to the
    owner's small Cloudflare Worker (biz.pushUrl), which signs, encrypts and hands it to Apple / Google. Works from the home-screen app. */
 const PUSH_PUB='BG9k3r8xE78uH0Gn4RNvRKctH_S9EVm9DjPMV9CLRYxvkmvmqmp1KAOVA3M3PCx_Sf2lvxijwl3MHX-aByOVZUM',PUSH_TOK='xcTkm5ocMWXxvr97B6TYFOuc';
+/* who is sending: the signed-in user's Firebase ID token. The worker (v3) checks it with Google and, for the reminder plan, that the sender is the owner.
+   The old shared word (k) is still sent so the current worker keeps working until it is replaced; v3 ignores it. */
+async function pushAuth(){try{const u=typeof AUTHN!=='undefined'&&AUTHN&&AUTHN.currentUser;return u?await u.getIdToken():''}catch(e){return ''}}
 let PUSHS={};
 const PUSH_CATS=[['daily','🧾 اليوميات الجديدة والمرجعة'],['wh','📦 طلبات وإرجاع عهدة المستودع'],['ack','📥 مبالغ وصلتك تنتظر تأكيدك']];
 const pushLs=()=>{try{return JSON.parse(localStorage.getItem('roshan-push')||'null')}catch(e){return null}};
@@ -30,7 +33,7 @@ function pushTo(users,cat,title,body,url,self){const U=new Set((users||[]).filte
   if(self&&ME&&U.has(String(ME.username).toLowerCase())){const m=pushLs();if(m&&!seen.has(m.endpoint))PQ.push({sub:m,title,body,url:url||'./',tag:cat})}
   clearTimeout(pushTo.t);pushTo.t=setTimeout(pushFlush,300)}
 async function pushFlush(){const u=pushUrl();const msgs=PQ.splice(0,40);if(!u||!msgs.length)return null;
-  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,msgs})});return r.ok?await r.json():{err:r.status}}catch(e){return {err:String(e&&e.message||e)}}}
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:PUSH_TOK,t:await pushAuth(),msgs})});return r.ok?await r.json():{err:r.status}}catch(e){return {err:String(e&&e.message||e)}}}
 const usersBy=role=>(USERS||[]).filter(u=>u.role===role&&u.active!==false).map(u=>u.username);
 
 /* what changed since the last sync, saved by this device → who needs to hear about it */
