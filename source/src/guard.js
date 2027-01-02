@@ -157,7 +157,7 @@ function jsqrLoad(){if(window.jsQR)return true;const s=document.getElementById('
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function pdfjsLoad(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';e.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(x){}ok(window.pdfjsLib)};e.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(e)})}
 /* a PDF invoice: draw its pages (first 3) as pictures and look for the QR on each */
-async function pdfPages(f){const lib=await pdfjsLoad();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];
+async function pdfPages(f){const lib=await pdfjsLoad();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
   for(let p=1;p<=Math.min(3,doc.numPages);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}return out}
 async function qrFromFile(f){if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name||'')){let pages;try{pages=await pdfPages(f)}catch(e){toast('ما قدرت أفتح ملف PDF — تأكد من الإنترنت أو صوّر الرمز',5000);return null}
     for(const c of pages){const r=await qrFromImage(c);c.width=c.height=0;if(r)return r}return null}
