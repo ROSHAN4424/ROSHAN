@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;window.ROSHAN_PGD=1;document.documentElement.classList.add("lg4")</script><meta name="roshan-ver" content="1.0.24"><meta name="roshan-built" content="2027-01-02 03:09"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;window.ROSHAN_LAY=1;window.ROSHAN_UPD2=1;window.ROSHAN_WLACK=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
+<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;window.ROSHAN_PGD=1;window.ROSHAN_FIX2=1;document.documentElement.classList.add("lg4","fix2")</script><meta name="roshan-ver" content="1.0.25"><meta name="roshan-built" content="2027-01-02 12:00"><script>document.documentElement.classList.add("emil","splfix","slow","lgc","lg3");window.ROSHAN_LG2=1;window.ROSHAN_NOQL=1;window.ROSHAN_SLOW=1;window.ROSHAN_FACE=1;window.ROSHAN_STK=1;window.ROSHAN_IQ=1;window.ROSHAN_STK2=1;window.ROSHAN_STK3=1;window.ROSHAN_LAY=1;window.ROSHAN_UPD2=1;window.ROSHAN_WLACK=1;try{if(window.ROSHAN_IQ&&localStorage.getItem("roshan-in")==="1")document.documentElement.classList.add("iqin")}catch(e){}</script><style>html,body{background:#48089a;margin:0}</style>
 <meta charset="utf-8">
 <script>/* identity colours before anything paints (no purple flash on launch) */(function(){var M={violet:['#3730A3','#4F46E5','#7C73F0'],navy:['#142B4A','#284B70','#3D6A96'],blue:['#084C9E','#0B63CE','#3B8BEB'],royal:['#1E40C8','#2D5BFF','#6A8CFF'],teal:['#2A3342','#1F6F6A','#1F9E92'],green:['#2C5A42','#3F7D5C','#6AA584'],maroon:['#5A1622','#7A2232','#A84455'],bronze:['#7A3A14','#D9682A','#F0A35E']};var k='';try{k=localStorage.getItem('roshan-brand')||''}catch(e){}var c=M[k];if(!c)return;
 document.write('<style id="brandEarly">html,body{background:'+c[0]+'}#intro,#login{background:radial-gradient(circle at 50% -10%,'+c[2]+' 0,'+c[0]+' 55%,#0b0a14 100%)!important}#splash{background:'+c[0]+'!important}</style><meta name="theme-color" content="'+c[0]+'">')})()</script>
@@ -789,7 +789,10 @@ html.iqin:not([data-theme=dark]) #splash img{filter:none!important}
 @keyframes updOut{to{background:#f2f2f7;backdrop-filter:none;-webkit-backdrop-filter:none}}
 @keyframes updCardOut{to{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.updf.upd2,.updf.upd2 *{animation-duration:1ms!important;animation-iteration-count:1!important}}
-#view th{font-size:max(12px,1em)!important}
+html.fix2 #view th{font-size:max(12px,1em)!important}
+.feevat{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--p) 6%,var(--soft2,#f4f3f8));cursor:pointer}
+.feevat input{width:20px;height:20px;margin-top:2px;accent-color:var(--p);flex:none}
+.feevat span{display:grid;gap:3px}.feevat small{color:var(--mut);font-size:12.5px;line-height:1.5}
 
 
 /* ---- daily slip ---- */
@@ -1738,7 +1741,9 @@ function branchDay(S,branch,day){
 }
 /* hidden card fees: per type % of amount + fixed fee per transaction; without a breakdown, all card sales count as mada */
 function cardFees(S,row,madaT){if(row.feesManual!=null&&row.feesManual!=='')return Number(row.feesManual)||0;const cfg=S.cardFees||[];const c=row.cards;if(!c||!Object.keys(c).length)return 0;
-  let f=0;for(const x of cfg){const v=c[x.k]||{};f+=N(v.a)*N(x.pct)/100+N(v.n)*N(x.fix)}return Math.round(f*100)/100}
+  let f=0;for(const x of cfg){const v=c[x.k]||{};f+=N(v.a)*N(x.pct)/100+N(v.n)*N(x.fix)}if(feeVatOn())f*=1.15;return Math.round(f*100)/100}
+/* VAT 15% on the network fees, as on the bank statement — off unless the owner turns it on (Settings → card fees) */
+function feeVatOn(){try{return !!(typeof A!=='undefined'&&A.biz&&A.biz.feeVat)}catch(e){return false}}
 function branchMonth(S,branch){
   const {days}=monthInfo(S);const rows=[];for(let d=1;d<=days;d++)rows.push(branchDay(S,branch,d));
   const t=k=>sum(rows,r=>r[k]);const tr={};for(const r of rows)for(const s in r.tr)tr[s]=(tr[s]||0)+r.tr[s];
@@ -2724,7 +2729,7 @@ function cardBlock(r){const cfg=A.cardFees||DEF_FEES,man=r.feesManual!=null&&r.f
   return `<div class="cardf2 ${r.cards||r.feesManual!=null?'':'closed'}"><div class="cfh" data-cfh><b>💳 رسوم الشبكة</b><span class="n bad" data-o="fees">0</span><em class="chev">‹</em></div><div class="cfbody">
    <input type="hidden" data-fmode value="${man?'manual':'auto'}"><div class="cfm" role="group"><button type="button" data-cfm="auto" aria-pressed="${!man}">حسب نوع البطاقة</button><button type="button" data-cfm="manual" aria-pressed="${man}">أكتب الرسوم بنفسي</button></div>
    <div class="cfa" ${man?'hidden':''}><div class="crh"><span>البطاقة</span><span>المبلغ</span><span>عمليات</span><span>الرسوم</span><span></span></div>${rows.map(([k,v])=>row(k,v)).join('')}<button type="button" class="pwadd" data-cradd>+ نوع بطاقة ثاني</button>
-    <small class="fnote">النِّسب من الإعدادات ← المنشأة (مدى ${(cfg.find(x=>x.k==='mada')||{}).pct||0}%، فيزا ${(cfg.find(x=>x.k==='visa')||{}).pct||0}% + ${(cfg.find(x=>x.k==='visa')||{}).fix||0} ر.س…)</small></div>
+    <small class="fnote">${typeof feeVatOn==='function'&&feeVatOn()?'الرسوم شاملة ضريبة 15% · ':''}النِّسب من الإعدادات ← المنشأة (مدى ${(cfg.find(x=>x.k==='mada')||{}).pct||0}%، فيزا ${(cfg.find(x=>x.k==='visa')||{}).pct||0}% + ${(cfg.find(x=>x.k==='visa')||{}).fix||0} ر.س…)</small></div>
    <label class="sr2 cfman" ${man?'':'hidden'}><span>إجمالي الرسوم من كشف البنك</span><input data-fman inputmode="decimal" placeholder="0" value="${esc(r.feesManual??'')}"></label>
    <div class="csum" data-o="csum"></div></div></div>`}
 document.addEventListener('click',e=>{const f=e.target.closest('#slip');if(!f||f.classList.contains('ro'))return;
@@ -3433,6 +3438,7 @@ V.setup=()=>{
      <button class="btn pri" data-act="saveGen">حفظ</button></div></div>
    <div class="card"><header><h3>رسوم البطاقات (الشبكة)</h3><small>تنخصم تلقائياً من مبيعات البطاقات</small></header><div class="bd">
      <div class="feeg"><b>البطاقة</b><b>النسبة %</b><b>ثابت لكل عملية</b>${(A.cardFees||DEF_FEES).map(x=>`<span>${esc(x.n)}</span><input data-fee="${x.k}|pct" inputmode="decimal" value="${x.pct}"><input data-fee="${x.k}|fix" inputmode="decimal" value="${x.fix}">`).join('')}</div>
+     <label class="feevat"><input type="checkbox" id="feeVat" ${(A.biz||{}).feeVat?'checked':''}><span><b>أضف ضريبة 15% على الرسوم</b><small>مثل كشف البنك: الرسوم + ضريبتها تنخصم من مبيعات البطاقات. مقفل = الحساب مثل قبل بالضبط.</small></span></label>
      <button class="btn pri" data-act="saveFees" style="margin-top:10px">حفظ الرسوم</button></div></div>
    <div class="card"><header><h3>طريقة عمل البرنامج</h3></header><div class="bd sp">البرنامج مستمر وما يتصفّر: كل سجل محفوظ بتاريخه، وتتنقل بين الشهور من أعلى الشاشة. أرصدة الموردين والصناديق تنتقل تلقائياً من شهر لشهر. لإقفال شهر وحفظ تقريره استخدم <a href="#archive">أرشيف الشهور</a>.</div></div>`;
   if(t==='audit'){const q=tabState.aq||{};let rows=A.audit.slice().reverse();if(q.u)rows=rows.filter(r=>r.u===q.u);if(q.s)rows=rows.filter(r=>r.s===q.s);const tot=rows.length;rows=rows.slice(0,300);
@@ -4477,7 +4483,7 @@ const brPdOn=()=>true;
 if(brPdOn())document.body.classList.add('fix25');
 const spTrip=p=>`<div class="sptrip"><span><small>الإيرادات</small><b class="n">${fm(p.inn)}</b></span><span><small>المصروف</small><b class="n">${fm(p.out)}</b></span>${brPdOn()&&p.pd>0.009?`<span><small>سحبيات الشركاء</small><b class="n">${fm(p.pd)}</b></span>`:''}<span><small>المتبقي</small><b class="n">${fm(p.rem-(p.pendT||0))}</b></span></div>${p.pendT?`<div class="sppend" role="button" data-sprsv="${p.pot}"><span>🔒 محجوز لسداد بانتظار التحويل (${p.pend.length})<small style="display:block;opacity:.85">${[...new Set(p.pend.map(resTxt))].join('، ')}</small></span><b class="n">${fm(p.pendT)} ر.س ›</b></div>`:''}`;
 /* total of all expense cards for the viewed month (shown under the card deck) */
-function spTotHero(pots){const P=pots.map(([k,l])=>[l.replace(/^مصروفات /,''),spPot(k)]);const out=P.reduce((a,[,p])=>a+SPN(p.out),0),inn=P.reduce((a,[,p])=>a+SPN(p.inn),0),rem=P.reduce((a,[,p])=>a+SPN(p.rem),0),pend=P.reduce((a,[,p])=>a+SPN(p.pendT||0),0);
+function spTotHero(pots){const P=pots.map(([k,l])=>[l.replace(/^مصروفات /,''),spPot(k)]);const out=P.reduce((a,[,p])=>a+SPN(p.out),0),inn=P.reduce((a,[,p])=>a+SPN(p.inn),0),fx2=!!window.ROSHAN_FIX2,rem=P.reduce((a,[,p])=>a+SPN(p.rem-(fx2?0:(p.pendT||0))),0),pend=fx2?P.reduce((a,[,p])=>a+SPN(p.pendT||0),0):0;
   return `<div class="v2hero v2av spth"><small>إجمالي المصروفات · ${esc(RG().label)}</small><b class="n">${fm(out)}</b><div class="v2src"><span>الإيرادات<b class="n">${fm(inn)}</b></span><span>المتبقي<b class="n">${fm(rem)}</b></span>${pend>0.009?`<span>بانتظار السداد<b class="n">${fm(pend)}</b></span>`:''}${P.filter(([,p])=>window.ROSHAN_STK3||SPN(p.out)>0.009).map(([l,p])=>`<span>${esc(l)}<b class="n">${fm(p.out)}</b></span>`).join('')}</div></div>`}
 V.spend=()=>{
   const pots=spPots();const sel=tabState.sp;if(sel&&pots.some(p=>p[0]===sel))return spDetail(sel);
@@ -5015,7 +5021,7 @@ V.flow=()=>{const fb=tabState.flowB&&myBranches().includes(tabState.flowB)?tabSt
   return `<div class="ph"><div><h2>وسائل الدفع</h2><p>${esc(R.label)} — وش دخل، ووين راح، ووش الباقي.</p></div><button type="button" class="btn" data-srcxp><svg class="i"><use href="#i-dl"/></svg>تقرير</button></div>${rgChip('g',1)}
    ${flowPick()}<div class="flsum"><span>رصيد أول الفترة<b class="n">${fm(openT)}</b></span><em>+</em><span>دخل<b class="n good">${fm(inT)}</b></span><em>−</em><span>راح<b class="n bad">${fm(outT)}</b></span><em>=</em><span>الباقي<b class="n">${fm(closeT)}</b></span></div>
    <div class="card fl1"><header><h3>① وش دخل</h3><b class="n">${fm(inT)}</b></header>
-    ${F.filter(s=>s.sales).map(s=>row(`${ic(s.k)} ${esc(nm(s))}`,s.sales,s.k==='cash'?'النقد اللي استلمته من الفروع':'')).join('')}${pdIn?row('🤝 سداد ديون الشركاء',pdIn):''}${fees?row('رسوم الشبكة (تنخصم)',-fees,'','neg'):''}</div>
+    ${F.filter(s=>s.sales).map(s=>row(`${ic(s.k)} ${esc(nm(s))}`,s.sales,s.k==='cash'?'النقد اللي استلمته من الفروع':'')).join('')}${pdIn?row('🤝 سداد ديون الشركاء',pdIn):''}${fees?row(typeof feeVatOn==='function'&&feeVatOn()?'رسوم الشبكة + ضريبتها 15% (تنخصم)':'رسوم الشبكة (تنخصم)',-fees,'','neg'):''}</div>
    <div class="card fl1"><header><h3>② وين راح</h3><b class="n">${fm(outT)}</b></header>
     ${cardL.length?cardL.map(([c,a])=>row(esc(c),a,inT?Math.round(a/inT*100)+'% من اللي دخل':'')).join(''):'<div class="wok">ما انصرف شي في الفترة</div>'}</div>
    <div class="card fl1"><header><h3>③ وين الباقي</h3><b class="n">${fm(closeT)}</b></header>
@@ -5042,7 +5048,7 @@ function flowOne(k){const s=srcFlow().find(x=>x.k===k),R=RG(),nm=spSrcL(k).repla
   const BR=bankRec()[k];
   return head+`<div class="flsum"><span>رصيد أول الفترة<b class="n">${fm(s.open)}</b></span><em>+</em><span>إيرادات<b class="n good">${fm(s.incT)}</b></span><em>−</em><span>مصروف<b class="n bad">${fm(s.outT)}</b></span><em>=</em><span>الباقي<b class="n">${fm(s.close)}</b></span></div>
    <div class="card fl1"><header><h3>① الإيرادات من ${esc(nm)}</h3><b class="n">${fm(s.incT)}</b></header>
-    ${Object.entries(s.byBr).map(([b,a])=>row(`فرع ${esc(b)}`,k==='cash'?'النقد اللي استلمته':'',a)).join('')}${s.pdIn?row('🤝 سداد ديون الشركاء','',s.pdIn):''}${s.fee?row('رسوم الشبكة (تنخصم)','',-s.fee,'neg'):''}
+    ${Object.entries(s.byBr).map(([b,a])=>row(`فرع ${esc(b)}`,k==='cash'?'النقد اللي استلمته':'',a)).join('')}${s.pdIn?row('🤝 سداد ديون الشركاء','',s.pdIn):''}${s.fee?row(typeof feeVatOn==='function'&&feeVatOn()?'رسوم الشبكة + ضريبتها 15% (تنخصم)':'رسوم الشبكة (تنخصم)','',-s.fee,'neg'):''}
     ${days.length?`<div class="flsub">يوم بيوم</div><div class="wdays">${days.map(d=>`<div><span><b>${esc(dl2(d))}</b><small> — ${byDate[d].map(x=>x.pd?'سداد دين':'فرع '+(x.b||'')).join(' + ')}</small></span><b class="n">${fm(byDate[d].reduce((a,x)=>a+x.a,0))}</b></div>`).join('')}</div>`:''}</div>
    <div class="card fl1"><header><h3>② المصروف من ${esc(nm)}</h3><b class="n">${fm(s.outT)}</b></header>
     ${cards.length?cards.map(([c,a])=>{const L=s.out.filter(x=>x.card===c).sort((x,y)=>String(y.date).localeCompare(x.date));return `<div class="flsub"><span>${esc(c)} (${L.length})</span><b class="n">${fm(a)}</b></div><div class="wdays">${L.map(x=>`<div><span><b>${esc(x.t)}</b><small> — ${esc(dl2(x.date))}${x.inv?' · فاتورة '+esc(x.inv):''}</small></span><b class="n">${fm(x.a)}</b></div>`).join('')}</div>`}).join(''):'<div class="wok">ما انصرف شي من هذي الوسيلة في الفترة</div>'}</div>
@@ -6993,7 +6999,7 @@ view.addEventListener('click',e=>{
   else if(a==='json'){bkMark();saveFile(`روشان-نسخة-كاملة-${todayIso()}.json`,new Blob([JSON.stringify(exportBackup())],{type:'application/json'}))}
   else if(a==='saveGen'){A.shop=$('#shop').value.trim()||A.shop;const v=$('#bzVat').value.replace(/\D/g,'');if(v&&!/^3\d{13}3$/.test(v))toast('تنبيه: الرقم الضريبي السعودي 15 رقم يبدأ وينتهي بـ 3');
     A.biz={...(A.biz||{}),vat:v,legal:($('#bzLegal')||{value:''}).value.trim(),vatFrom:($('#bzVatFrom')||{value:''}).value,crMain:($('#bzCrMain')||{value:''}).value.trim(),cr:$('#bzCr').value.trim(),rate:Number($('#bzRate').value)||15,addr:$('#bzAddr').value.trim(),phone:$('#bzPhone').value.trim()};audit('تعديل','الإعدادات','بيانات المنشأة');commit('تم الحفظ')}
-  else if(a==='saveFees'){A.cardFees=(A.cardFees||DEF_FEES).map(x=>({...x,pct:Number(document.querySelector(`[data-fee="${x.k}|pct"]`).value)||0,fix:Number(document.querySelector(`[data-fee="${x.k}|fix"]`).value)||0}));audit('تعديل','الإعدادات','رسوم البطاقات');commit('تم حفظ الرسوم','days')}
+  else if(a==='saveFees'){{const fv=document.getElementById('feeVat');if(fv){const was=!!(A.biz||{}).feeVat;A.biz={...(A.biz||{}),feeVat:fv.checked};if(was!==fv.checked)audit('تعديل','الإعدادات',fv.checked?'تفعيل ضريبة 15% على رسوم الشبكة':'إيقاف ضريبة رسوم الشبكة')}}A.cardFees=(A.cardFees||DEF_FEES).map(x=>({...x,pct:Number(document.querySelector(`[data-fee="${x.k}|pct"]`).value)||0,fix:Number(document.querySelector(`[data-fee="${x.k}|fix"]`).value)||0}));audit('تعديل','الإعدادات','رسوم البطاقات');commit('تم حفظ الرسوم','days')}
   else if(a==='newKey'){(async()=>{const key=rnd(4)+'-'+rnd(4)+'-'+rnd(4),ks=rnd(10);AUTH={recSalt:ks,recHash:await hash(key.replace(/-/g,''),ks)};await saveDoc('kv/auth',FB_ON?{...AUTH,lvl:'s'}:AUTH);
     $('#newKeyOut').innerHTML=`<p style="margin:14px 0 6px;font-weight:600">المفتاح الجديد — احفظه الآن:</p><div class="keybox">${esc(key)}</div>`})()}
 });

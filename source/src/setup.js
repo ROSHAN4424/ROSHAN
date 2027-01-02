@@ -106,6 +106,7 @@ V.setup=()=>{
      <button class="btn pri" data-act="saveGen">حفظ</button></div></div>
    <div class="card"><header><h3>رسوم البطاقات (الشبكة)</h3><small>تنخصم تلقائياً من مبيعات البطاقات</small></header><div class="bd">
      <div class="feeg"><b>البطاقة</b><b>النسبة %</b><b>ثابت لكل عملية</b>${(A.cardFees||DEF_FEES).map(x=>`<span>${esc(x.n)}</span><input data-fee="${x.k}|pct" inputmode="decimal" value="${x.pct}"><input data-fee="${x.k}|fix" inputmode="decimal" value="${x.fix}">`).join('')}</div>
+     <label class="feevat"><input type="checkbox" id="feeVat" ${(A.biz||{}).feeVat?'checked':''}><span><b>أضف ضريبة 15% على الرسوم</b><small>مثل كشف البنك: الرسوم + ضريبتها تنخصم من مبيعات البطاقات. مقفل = الحساب مثل قبل بالضبط.</small></span></label>
      <button class="btn pri" data-act="saveFees" style="margin-top:10px">حفظ الرسوم</button></div></div>
    <div class="card"><header><h3>طريقة عمل البرنامج</h3></header><div class="bd sp">البرنامج مستمر وما يتصفّر: كل سجل محفوظ بتاريخه، وتتنقل بين الشهور من أعلى الشاشة. أرصدة الموردين والصناديق تنتقل تلقائياً من شهر لشهر. لإقفال شهر وحفظ تقريره استخدم <a href="#archive">أرشيف الشهور</a>.</div></div>`;
   if(t==='audit'){const q=tabState.aq||{};let rows=A.audit.slice().reverse();if(q.u)rows=rows.filter(r=>r.u===q.u);if(q.s)rows=rows.filter(r=>r.s===q.s);const tot=rows.length;rows=rows.slice(0,300);

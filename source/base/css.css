@@ -777,4 +777,7 @@ html.iqin:not([data-theme=dark]) #splash img{filter:none!important}
 @keyframes updOut{to{background:#f2f2f7;backdrop-filter:none;-webkit-backdrop-filter:none}}
 @keyframes updCardOut{to{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.updf.upd2,.updf.upd2 *{animation-duration:1ms!important;animation-iteration-count:1!important}}
-#view th{font-size:max(12px,1em)!important}
+html.fix2 #view th{font-size:max(12px,1em)!important}
+.feevat{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--p) 6%,var(--soft2,#f4f3f8));cursor:pointer}
+.feevat input{width:20px;height:20px;margin-top:2px;accent-color:var(--p);flex:none}
+.feevat span{display:grid;gap:3px}.feevat small{color:var(--mut);font-size:12.5px;line-height:1.5}

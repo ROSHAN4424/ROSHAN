@@ -195,7 +195,7 @@ function cardBlock(r){const cfg=A.cardFees||DEF_FEES,man=r.feesManual!=null&&r.f
   return `<div class="cardf2 ${r.cards||r.feesManual!=null?'':'closed'}"><div class="cfh" data-cfh><b>💳 رسوم الشبكة</b><span class="n bad" data-o="fees">0</span><em class="chev">‹</em></div><div class="cfbody">
    <input type="hidden" data-fmode value="${man?'manual':'auto'}"><div class="cfm" role="group"><button type="button" data-cfm="auto" aria-pressed="${!man}">حسب نوع البطاقة</button><button type="button" data-cfm="manual" aria-pressed="${man}">أكتب الرسوم بنفسي</button></div>
    <div class="cfa" ${man?'hidden':''}><div class="crh"><span>البطاقة</span><span>المبلغ</span><span>عمليات</span><span>الرسوم</span><span></span></div>${rows.map(([k,v])=>row(k,v)).join('')}<button type="button" class="pwadd" data-cradd>+ نوع بطاقة ثاني</button>
-    <small class="fnote">النِّسب من الإعدادات ← المنشأة (مدى ${(cfg.find(x=>x.k==='mada')||{}).pct||0}%، فيزا ${(cfg.find(x=>x.k==='visa')||{}).pct||0}% + ${(cfg.find(x=>x.k==='visa')||{}).fix||0} ر.س…)</small></div>
+    <small class="fnote">${typeof feeVatOn==='function'&&feeVatOn()?'الرسوم شاملة ضريبة 15% · ':''}النِّسب من الإعدادات ← المنشأة (مدى ${(cfg.find(x=>x.k==='mada')||{}).pct||0}%، فيزا ${(cfg.find(x=>x.k==='visa')||{}).pct||0}% + ${(cfg.find(x=>x.k==='visa')||{}).fix||0} ر.س…)</small></div>
    <label class="sr2 cfman" ${man?'':'hidden'}><span>إجمالي الرسوم من كشف البنك</span><input data-fman inputmode="decimal" placeholder="0" value="${esc(r.feesManual??'')}"></label>
    <div class="csum" data-o="csum"></div></div></div>`}
 document.addEventListener('click',e=>{const f=e.target.closest('#slip');if(!f||f.classList.contains('ro'))return;

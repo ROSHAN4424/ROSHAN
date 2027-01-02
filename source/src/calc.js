@@ -30,7 +30,9 @@ function branchDay(S,branch,day){
 }
 /* hidden card fees: per type % of amount + fixed fee per transaction; without a breakdown, all card sales count as mada */
 function cardFees(S,row,madaT){if(row.feesManual!=null&&row.feesManual!=='')return Number(row.feesManual)||0;const cfg=S.cardFees||[];const c=row.cards;if(!c||!Object.keys(c).length)return 0;
-  let f=0;for(const x of cfg){const v=c[x.k]||{};f+=N(v.a)*N(x.pct)/100+N(v.n)*N(x.fix)}return Math.round(f*100)/100}
+  let f=0;for(const x of cfg){const v=c[x.k]||{};f+=N(v.a)*N(x.pct)/100+N(v.n)*N(x.fix)}if(feeVatOn())f*=1.15;return Math.round(f*100)/100}
+/* VAT 15% on the network fees, as on the bank statement — off unless the owner turns it on (Settings → card fees) */
+function feeVatOn(){try{return !!(typeof A!=='undefined'&&A.biz&&A.biz.feeVat)}catch(e){return false}}
 function branchMonth(S,branch){
   const {days}=monthInfo(S);const rows=[];for(let d=1;d<=days;d++)rows.push(branchDay(S,branch,d));
   const t=k=>sum(rows,r=>r[k]);const tr={};for(const r of rows)for(const s in r.tr)tr[s]=(tr[s]||0)+r.tr[s];
