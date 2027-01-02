@@ -83,8 +83,13 @@ const PDF={
    '<div class="sg" data-b><div>المحاسب</div><div>المدير</div></div>'+pfoot()}},
  docs(){const P=S.permits.map(p=>({...p,...docStatus(p.end)})).sort((a,b)=>(a.days??1e9)-(b.days??1e9));return {name:'التصاريح-والوثائق',html:pdfHead('التصاريح والوثائق','حتى '+new Date().toISOString().slice(0,10))+
    '<h2 data-b>تصاريح المنشأة</h2>'+ptable([{h:'التصريح',v:r=>r.type},{h:'المنشأة',v:r=>r.entity},{h:'الرقم',v:r=>r.number},{h:'الانتهاء',v:r=>r.end},{h:'الأيام المتبقية',v:r=>r.days??'—'},{h:'الحالة',v:r=>r.st}],P)+
-   '<h2 data-b>وثائق الموظفين</h2>'+ptable([{h:'الموظف',v:r=>r.name},{h:'الإقامة',v:r=>r.iqamaEnd},{h:'رخصة العمل',v:r=>r.workPermit},{h:'الشهادة الصحية',v:r=>r.health},{h:'التأمين',v:r=>r.medical},{h:'الجواز',v:r=>r.passport}],S.empDocs)+pfoot()}},
+   '<h2 data-b>وثائق الموظفين</h2>'+ptable([{h:'الموظف',v:r=>r.name},{h:'الفرع',v:r=>r.branch||'—'},...DOCF.map(([k,l])=>({h:l,v:r=>pdDoc(r[k])}))],pdStaffDocs())+pfoot()}},
 };
+/* employee documents live on each staff record (الموظفين) — the old separate list is kept only if it still has rows */
+function pdStaffDocs(){const st=(A.staff||[]).filter(x=>typeof isWorking!=='function'||isWorking(x)).filter(x=>DOCF.some(([k])=>x[k]));
+  const old=(S.empDocs||[]).filter(e=>!st.some(x=>x.name===e.name)).map(e=>({name:e.name,branch:e.branch,iqamaEnd:e.iqamaEnd,workPermitEnd:e.workPermit,healthEnd:e.health,insuranceEnd:e.medical,passportEnd:e.passport}));
+  const soon=r=>Math.min(...DOCF.map(([k])=>{const d=docStatus(r[k]).days;return d==null?1e9:d}));return [...st,...old].sort((a,b)=>soon(a)-soon(b))}
+function pdDoc(v){if(!v)return '—';const d=docStatus(v).days;return d==null?v:d<0?v+' (منتهية)':d<=30?v+' (باقي '+d+')':v}
 let pdfBusy=false;
 async function exportPdf(kind,asImg,ret){
   if(pdfBusy)return;const b=PDF[kind];if(!b){toast('لا يوجد PDF لهذه الصفحة');return}

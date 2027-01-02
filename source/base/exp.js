@@ -22,7 +22,7 @@ async function exportXlsx(){
   add('الديون والسدادات',S.debtMoves.map(m=>({'تاريخ الحركة':m.date,'الجهة الدائنة':m.creditor,'مصدر العملية':m.origin,'رقم الفاتورة':m.invoice,المبلغ:m.amount,'مصدر الدفع':m.source||'','تم الدفع':m.flag,'نوع الفاتورة':m.kind})));
   add('الرواتب الشهرية',R.pay.map(p=>({'اسم الموظف':p.name,'الراتب الأساسي':p.basic,الحسم:p.deduction,'أيام الإضافي':p.otDays,'إجمالي المستحق':p.due,...Object.fromEntries(PSRC.map(s=>[s,(p.pay||{})[s]||0])),'إجمالي المدفوع':p.paid,المتبقي:p.left,'حالة السداد':p.status})));
   add('التصاريح',S.permits.map(p=>({'نوع التصريح':p.type,المنشأة:p.entity,'رقم الوثيقة':p.number,'تاريخ البداية':p.start,'تاريخ الانتهاء':p.end,الحالة:docStatus(p.end).st})));
-  add('وثائق الموظفين',S.empDocs.map(e=>({'اسم الموظف':e.name,الجنسية:e.nationality,'رقم الإقامة':e.iqama,المسمى:e.title,الفرع:e.branch,'انتهاء الجواز':e.passport,'انتهاء الإقامة':e.iqamaEnd,'انتهاء رخصة العمل':e.workPermit,'انتهاء التأمين الطبي':e.medical,'انتهاء الشهادة الصحية':e.health})));
+  add('وثائق الموظفين',(typeof pdStaffDocs==='function'?pdStaffDocs():S.empDocs).map(e=>({'اسم الموظف':e.name,الجنسية:e.nationality||'',المسمى:e.title||'',الفرع:e.branch||'','انتهاء الإقامة':e.iqamaEnd||'','انتهاء رخصة العمل':e.workPermitEnd||e.workPermit||'','انتهاء الشهادة الصحية':e.healthEnd||e.health||'','انتهاء التأمين الطبي':e.insuranceEnd||e.medical||'','انتهاء الجواز':e.passportEnd||e.passport||'','انتهاء العقد':e.contractEnd||''})));
   const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   saveFile(`روشان-${S.month}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
