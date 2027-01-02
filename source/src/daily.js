@@ -105,7 +105,7 @@ function slipSave(){
   if(isAdmin()&&o.match==='diff'&&(!o.diffType||!Number(o.diffAmt)||!o.diffSrc)){toast('غير مطابق: حدّد عجز أو فايض، والمبلغ، ومصدر الفرق');return}
   o.cash=c.cash;const date=dateFromDay(tabState.dDay);
   /* an event on this day: its money must be added to the slip before it can be saved */
-  {const br=tabState.dBr,evs=fOn('deps')?(A.deps||[]).filter(x=>x.branch===br&&x.ed===date&&!x.rf):[];
+  {const br=tabState.dBr,evs=fOn('deps')&&!window.ROSHAN_BK?(A.deps||[]).filter(x=>x.branch===br&&x.ed===date&&!x.rf):[];
    if(evs.length){const L=evLinked({branch:br,date}),cur=(o.evL||[]).map(evKey);const miss=[];
     evs.forEach(x=>{const un=evPartsOf(x).filter(p=>!L[evKey(p)]&&!cur.includes(evKey(p)));const noRem=!x.done&&x.tot&&(Number(x.tot)-Number(x.a))>0.009;if(un.length||noRem)miss.push({x,un,noRem})});
     if(miss.length&&tabState.evSkip!==br+'|'+date){const li=miss.map(({x,un,noRem})=>`<li><b>مناسبة #${esc(x.no||'')}</b>${x.pl?' — '+esc(x.pl):''}<br>${noRem?`⚠️ الباقي <b class="n">${fm(Number(x.tot)-Number(x.a))}</b> ر.س ما تسدّد — من «المناسبات» اضغط «تسديد الباقي» أول<br>`:''}${un.map(p=>`➕ ${p.lbl} ${esc(viaLbl(p.k))} <b class="n">${fm(p.a)}</b> — أضفه من ${p.k==='cash'?'«إيرادات النقد»':'«إيرادات التحويل البنكي»'} ← «＋ مناسبة»`).join('<br>')}</li>`).join('');
@@ -353,7 +353,7 @@ const SV=(sel,v)=>{const e=document.querySelector('#slip '+sel);if(e)e.value=v};
 const evDay=()=>({branch:tabState.dBr,date:dateFromDay(tabState.dDay)});
 const evGet=()=>{try{return JSON.parse(SG('[data-t=evJ]')||'[]')||[]}catch(e){return []}};
 const evOptLbl=p=>`#${p.no} · ${p.lbl} ${fm(p.a)} ر.س`;
-function evPickHtml(kinds,taken){if(!fOn('deps'))return '';const fr=evFree(evDay().branch,kinds,evDay(),taken);return `<select class="evsel" data-evsel aria-label="إضافة مناسبة"><option value="">${fr.length?'＋ مناسبة ('+fr.length+')':'✓ المناسبات المكتملة'}</option>${fr.map(p=>`<option value="${esc(evKey(p))}">${esc(evOptLbl(p))}</option>`).join('')}</select>`}
+function evPickHtml(kinds,taken){if(!fOn('deps')||window.ROSHAN_BK)return '';const fr=evFree(evDay().branch,kinds,evDay(),taken);return `<select class="evsel" data-evsel aria-label="إضافة مناسبة"><option value="">${fr.length?'＋ مناسبة ('+fr.length+')':'✓ المناسبات المكتملة'}</option>${fr.map(p=>`<option value="${esc(evKey(p))}">${esc(evOptLbl(p))}</option>`).join('')}</select>`}
 const evFind=k=>{for(const x of A.deps||[])for(const p of evPartsOf(x))if(evKey(p)===k)return p;return null};
 function rvSheet(kind){const f=$('#slip');if(!f||f.classList.contains('ro'))return;const N=x=>Number(String(x).replace(/[^\d.]/g,''))||0;
   const shell=(t,ic,body,foot='')=>{$('#ovl').innerHTML=`<div class="ov sheetov" id="ov"><div class="sheet rvs" role="dialog" aria-label="${t}"><div class="grab"></div><div class="rvh"><span>${ic}</span><b>${t}</b></div>${body}<div class="rvf">${foot}<button type="button" class="btn pri" id="rvOk">تم</button></div></div></div>`;

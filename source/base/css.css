@@ -783,3 +783,24 @@ html.fix2 #view th{font-size:max(12px,1em)!important}
 .feevat span{display:grid;gap:3px}.feevat small{color:var(--mut);font-size:12.5px;line-height:1.5}
 /* phone: tables turn into cards and grow with the page — the old 68vh cap clipped long lists (e.g. 14 permits) inside the card */
 @media(max-width:900px){.tw{max-height:none!important}}
+/* ---- Occasions, informational card (ROSHAN_BK) ---- */
+.bkl{display:grid;gap:12px}
+.bkc{padding:14px!important;border-radius:18px}
+.bkh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.bkh>span{display:grid;gap:2px}.bkh b{font-size:16px}.bkh small{color:var(--mut);font-size:12px}
+.bkh em{font-style:normal;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--p);white-space:nowrap}
+.bkc.today .bkh em,.bkc.soon .bkh em{background:#fff4e0;color:#a35d00}.bkc.late .bkh em{background:#ffecec;color:#c0262d}.bkc.done .bkh em{background:#e8f6ee;color:#1a7f4b}
+.bks{border-top:1px solid var(--line);padding:10px 0 4px}
+.bks h4{margin:0 0 6px;font-size:12.5px;color:var(--p);font-weight:800;letter-spacing:.01em}
+.bkr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px}.bkr span{color:var(--mut)}.bkr b{font-weight:700;text-align:left}
+.bk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bk3 span{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--p) 5%,var(--soft2,#f4f3f8));color:var(--mut);font-size:12px}
+.bk3 b{color:var(--ink);font-size:14.5px}.bk3 .bkdue{color:#c0262d}
+.bkvia{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}.bkvia.rf{color:#c0262d}
+.bkheld{margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:#fff8e6;color:#7a5200;font-size:12.5px}
+.bkt{margin-top:6px;padding:0;background:none;border:0}
+.bkw .bkwr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bkw .bkwr span{display:grid;gap:2px}.bkw .bkwr small{color:var(--mut);font-size:12px}.bkw .bkwr>b{font-size:16px}
+.bkw0{margin:6px 0;color:var(--mut)}.bkwh{margin:8px 0 0;color:var(--mut);font-size:12px}
+.bksec{margin:10px 0 -2px;grid-column:1/-1;font-size:13px;color:var(--p);font-weight:800;border-bottom:1px solid var(--line);padding-bottom:4px}
+.bkc .bkr{display:flex!important;flex-direction:row!important;align-items:baseline}.bkc .bkr>span,.bkc .bkr>b{display:inline!important;padding:0!important;background:none!important;min-height:0!important}.bkc .bkr>b{margin-inline-start:auto}

@@ -17,7 +17,7 @@ boot=r"""<script>
 </script>"""
 h=open('out/index.html').read()
 i18n2=dict(l.rstrip('\n').split('\t',1) for l in open('i18n/en2.tsv',encoding='utf8') if '\t' in l)
-h=h.replace('<title>','<title>تجريبي — ',1).replace('<head>','<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;window.ROSHAN_PGD=1;window.ROSHAN_FIX2=1;document.documentElement.classList.add("lg4","fix2")</script>',1)
+h=h.replace('<title>','<title>تجريبي — ',1).replace('<head>','<head><script>window.ROSHAN_V2=1;window.ROSHAN_UX=1;window.ROSHAN_DEMO=1;window.ROSHAN_DRV=1;window.ROSHAN_LG4=1;window.ROSHAN_PGD=1;window.ROSHAN_FIX2=1;window.ROSHAN_BK=1;document.documentElement.classList.add("lg4","fix2")</script>',1)
 i=h.rfind('</body>');h=h[:i]+boot.replace('__SEED__',seed)+h[i:]
 # the online demo (GitHub Pages) can be kept from the phone's cache for minutes: check for a newer copy on open and when coming back, and reload into it
 upd="""<script>(function(){const gh=/github\\.io$/.test(location.hostname);const cur=(document.querySelector('meta[name=roshan-built]')||{}).content||'';let busy=false;
