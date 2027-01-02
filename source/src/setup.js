@@ -341,7 +341,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-brand]');i
 try{applyBrand()}catch(e){}
 
 /* ---- feature switches: each extra turns off everywhere (buttons, cards, alerts) for everyone ---- */
-const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب المناسبات، بطاقاتها، «＋ مناسبة» في اليومية، ومنع الحفظ قبل إضافتها'],
+const FEATS=[['+bk','🗂️','بطاقة المناسبات الجديدة','مقفلة. إذا شغّلتها: الحجز للمتابعة بس (ما يدخل اليومية ولا المالية)، عهدة المناسبات، وتصدير كل حجز أو الكل'],['deps','🎉','المناسبات والعرابين','تبويب المناسبات، بطاقاتها، «＋ مناسبة» في اليومية، ومنع الحفظ قبل إضافتها'],
  ['shifts','🔄','تسليم الورديات','زر «سلّم ورديتي» وتأكيد الاستلام بين الكاشيرين'],
  ['check','✅','قائمة التحقق قبل حفظ اليومية','الكاشير يعلّم على 4 بنود قبل الحفظ'],
  ['pdrecv','🤝','سداد دين الشريك من الكاشير','زر «استلمت سداد دين شريك» في اليومية واعتماده'],
@@ -365,6 +365,6 @@ const FEATS=[['deps','🎉','المناسبات والعرابين','تبويب 
  ['whack','📥','موافقة أمين المستودع على الإيراد','أي مبلغ يدخل العهدة ما يصير متاح إلا بعد «استلمت»'],
  ['autobk','🗄️','نسخة احتياطية تلقائية','كل أسبوع تنحفظ نسخة على جهاز المدير (آخر 4 نسخ)'],
  ['daysum','📤','ملخص اليوم','زر في الرئيسية يجمع اليوم ويرسله واتساب']];
-function featPane(){return `<div class="card"><header><h3>الميزات</h3><small>اطفِ اللي ما تستخدمه — يختفي عندك وعند الموظفين، وترجعه بضغطة</small></header><div class="fts">${FEATS.map(([k,ic,t,d])=>`<label class="ftr"><span class="fti">${ic}</span><span class="ftt"><b>${t}</b><small>${d}</small></span><input type="checkbox" class="swi" data-feat="${k}" ${fOn(k)?'checked':''}><span class="tg"></span></label>`).join('')}</div></div>`}
-document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-feat]');if(!c||!isAdmin())return;const k=c.dataset.feat;A.biz={...(A.biz||{})};const o={...(A.biz.featOff||{})};if(c.checked)delete o[k];else o[k]=1;A.biz.featOff=o;
+function featPane(){return `<div class="card"><header><h3>الميزات</h3><small>اطفِ اللي ما تستخدمه — يختفي عندك وعند الموظفين، وترجعه بضغطة</small></header><div class="fts">${FEATS.map(([k,ic,t,d])=>`<label class="ftr"><span class="fti">${ic}</span><span class="ftt"><b>${t}</b><small>${d}</small></span><input type="checkbox" class="swi" data-feat="${k}" ${(k[0]==='+'?!!((A.biz||{}).featOn||{})[k.slice(1)]:fOn(k))?'checked':''}><span class="tg"></span></label>`).join('')}</div></div>`}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-feat]');if(!c||!isAdmin())return;const k=c.dataset.feat;A.biz={...(A.biz||{})};if(k[0]==='+'){const on={...(A.biz.featOn||{})};if(c.checked)on[k.slice(1)]=1;else delete on[k.slice(1)];A.biz.featOn=on}else{const o={...(A.biz.featOff||{})};if(c.checked)delete o[k];else o[k]=1;A.biz.featOff=o}
   audit('تعديل','الميزات',(FEATS.find(f=>f[0]===k)||[0,0,k])[2]+(c.checked?' — تشغيل':' — إيقاف'));commit(c.checked?'تم التشغيل ✓':'تم الإيقاف')});

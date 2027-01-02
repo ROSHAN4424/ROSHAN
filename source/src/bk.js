@@ -4,7 +4,8 @@
    Money taken for a booking is held as custody: cash by the cashier who took it, transfers (Rajhi / Ahli) by the
    partner responsible for that month. The owner presses «استلمت» to clear a holder's custody.
    Stored on the same records as before (A.deps): nm, tm added; custody receipts in x.rc[lineKey]={at,by}. */
-const bkOn=()=>!!window.ROSHAN_BK;
+/* off until the owner turns it on: Settings → الميزات → «بطاقة المناسبات الجديدة» (or the demo flag) */
+function bkOn(){return !!window.ROSHAN_BK||!!(((typeof A!=='undefined'&&A&&A.biz)||{}).featOn||{}).bk}
 const bkWd=d=>{const t=new Date(String(d)+'T00:00');return isNaN(t)?String(d||''):WD[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()]};
 const bkTm=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return String(t||'');let h=+m[1];const p=h<12?'الصبح':h<16?'الظهر':h<19?'العصر':'الليل';h=h%12||12;return h+':'+m[2]+' '+p};
 const bkWay=k=>viaLbl(k).replace(/^\S+ /,'');
@@ -96,26 +97,29 @@ function bkDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت 
       if((Number(o.a)||0)>rem+0.009)return toast('المبلغ أكثر من المتبقي');
       x.done={a:Number(o.a)||0,m:o.m||'cash',split:o.m==='split'?sp:null,date:o.date,n:o.n||null,by:ME.username,at:new Date().toISOString()};
       audit('تسليم','المناسبات','حجز #'+(x.no||'')+' · '+(x.nm||'')+' · المستلم '+fm(o.a)+' · الباقي '+fm(Math.max(0,rem-(Number(o.a)||0))));commit('تم التسليم ✓','deps')}});dpWidget('m','a','طريقة الاستلام')}
-/* exports: one booking, or all of them */
-function bkPdfOne(x){const tot=Number(x.tot)||0,dep=Number(x.a)||0,got=x.done?Number(x.done.a)||0:0,T=x.tray,B=x.trayBack,st=cdRow(x).st;
-  const kv=R=>ptable([{h:'البند',v:r=>r[0]},{h:'التفاصيل',v:r=>r[1]}],R);
-  return '<h2 data-b>معلومات الحجز</h2>'+kv([['رقم الحجز','#'+(x.no||'')],['العميل',x.nm||'—'],['رقم العميل',x.ph||'—'],['مبلغ المناسبة كامل',fm(tot)+' ر.س'],['تاريخ المناسبة',bkWd(x.ed)+' — '+x.ed],['مكان المناسبة',x.pl||'—'],['وقت استلام الحجز',x.tm?bkTm(x.tm):'—'],['الفرع',x.branch||''],['الحالة',st==='done'?'تم التسليم':st==='ref'?'ملغي':'مفتوح']])+
-   '<h2 data-b>العربون</h2>'+kv([['مبلغ العربون',fm(dep)+' ر.س'],['تاريخ استلام العربون',x.date],['المبلغ المتبقي',fm(Math.max(0,tot-dep))+' ر.س'],['المصدر',viaTxt(x).replace(/[💵🏦✂️]\s?/g,'')],...(x.rf?[['المسترجع',fm(x.rf.a)+' ر.س — '+x.rf.date]]:[])])+
-   '<h2 data-b>التأمين</h2>'+(T?kv([['مبلغ التأمين',fm(T.a)+' ر.س'],['عدد الصواني',fm(T.n)],['الطريقة',trayViaT(T).replace(/[💵🏦✂️]\s?/g,'')],['الحالة',B?('رجعت '+fm(B.n)+' · رجّعنا '+fm(B.a)+' ر.س'):'عند العميل']]):'<p>ما فيه تأمين صواني</p>')+
-   '<h2 data-b>التسليم</h2>'+(x.done?kv([['المبلغ المستلم',fm(got)+' ر.س'],['الباقي',fm(Math.max(0,tot-dep-got))+' ر.س'],['تاريخ التسليم',x.done.date],...(got?[['الطريقة',viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}).replace(/[💵🏦✂️]\s?/g,'')]]:[])]):'<p>ما تسلّم بعد</p>')+
-   '<h2 data-b>العهدة</h2>'+ptable([{h:'البند',v:l=>l.kind},{h:'الطريقة',v:l=>bkWay(l.k)},{h:'عند',v:l=>bkHolderName(l.h)},{h:'الحالة',v:l=>l.ok?'استُلمت':'عهدة'},{h:'المبلغ',v:l=>l.a,n:1}],bkLines(x))}
-if(bkOn()){
-  V.deposits=bkPage;
-  PDF.event=()=>{const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x)return {name:'حجز',html:''};
+/* exports: one booking, or all of them — one tidy two-column table per booking */
+function bkPdfOne(x,noKp){const tot=Number(x.tot)||0,dep=Number(x.a)||0,got=x.done?Number(x.done.a)||0:0,T=x.tray,B=x.trayBack,st=cdRow(x).st,rem=Math.max(0,tot-dep-got);
+  const clean=t=>String(t||'').replace(/[💵🏦✂️]\uFE0F?\s?/g,'');const sec=t=>`<tr class="sc"><td colspan="2" style="text-align:right">${esc(t)}</td></tr>`;const r=(a,b)=>`<tr><td style="text-align:right;color:#6c6a85">${esc(a)}</td><td style="text-align:right;font-weight:600">${esc(b)}</td></tr>`;
+  const rows=[sec('معلومات الحجز'),r('رقم الحجز','#'+(x.no||'')),r('العميل',x.nm||'—'),r('رقم العميل',x.ph||'—'),r('مبلغ المناسبة كامل',fm(tot)+' ر.س'),r('تاريخ المناسبة',bkWd(x.ed)+' ('+x.ed+')'),r('مكان المناسبة',x.pl||'—'),r('وقت استلام الحجز',x.tm?bkTm(x.tm):'—'),r('الفرع',x.branch||''),r('الحالة',st==='done'?'تم التسليم':st==='ref'?'ملغي':'مفتوح'),
+    sec('العربون'),r('مبلغ العربون',fm(dep)+' ر.س'),r('تاريخ استلام العربون',x.date||'—'),r('المبلغ المتبقي',fm(Math.max(0,tot-dep))+' ر.س'),r('وصل',clean(viaTxt(x))),...(x.rf?[r('المسترجع',fm(x.rf.a)+' ر.س — '+x.rf.date)]:[]),
+    sec('التأمين'),...(T?[r('مبلغ التأمين',fm(T.a)+' ر.س'),r('عدد الصواني',fm(T.n)),r('وصل',clean(trayViaT(T))),r('الحالة',B?'رجعت '+fm(B.n)+' صينية · رجّعنا '+fm(B.a)+' ر.س':'عند العميل')]:[r('التأمين','ما فيه')]),
+    sec('التسليم'),...(x.done?[r('المبلغ المستلم',fm(got)+' ر.س'),r('الباقي على العميل',fm(rem)+' ر.س'),r('تاريخ التسليم',x.done.date),...(got?[r('وصل',clean(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a})))]:[])]:[r('التسليم','ما تسلّم بعد')])];
+  const L=bkLines(x);
+  return (noKp?'':pk([['مبلغ المناسبة',tot],['العربون',dep],['المستلم',got],['الباقي على العميل',rem]]))+
+   `<table class="pl bkpt" data-b><colgroup><col style="width:36%"><col></colgroup><tbody>${rows.join('')}</tbody></table>`+
+   (L.length?'<h3 data-b>العهدة</h3>'+ptable([{h:'البند',v:l=>l.kind},{h:'وصل',v:l=>bkWay(l.k)},{h:'عند',v:l=>bkHolderName(l.h)},{h:'الحالة',v:l=>l.ok?'استُلمت':'عهدة'},{h:'المبلغ',v:l=>l.a,n:1}],L):'')}
+{const _dep=V.deposits,_pe=PDF.event,_pd=PDF.deposits;
+  V.deposits=function(){return bkOn()?bkPage():_dep.apply(this,arguments)};
+  PDF.event=()=>{if(!bkOn())return _pe();const x=(A.deps||[]).find(d=>d.id===tabState.evId);if(!x)return {name:'حجز',html:''};
     return {name:'حجز-'+(x.no||'')+'-'+x.ed,html:pdfHead('حجز مناسبة #'+(x.no||''),null,['مبلغ المناسبة',fm(x.tot||0)+' ر.س'])+bkPdfOne(x)+pfoot()}};
-  PDF.deposits=()=>{const td=todayIso(),bs=myBranches();const all=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.via).sort((a,b)=>String(a.ed).localeCompare(b.ed));const S=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
+  PDF.deposits=()=>{if(!bkOn())return _pd();const td=todayIso(),bs=myBranches();const all=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.via).sort((a,b)=>String(a.ed).localeCompare(b.ed));const S=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
     const cols=[{h:'رقم',v:r=>'#'+(r.no||'')},{h:'العميل',v:r=>r.nm||''},{h:'تاريخ المناسبة',v:r=>r.ed},{h:'المكان',v:r=>r.pl||''},{h:'وقت الاستلام',v:r=>r.tm?bkTm(r.tm):''},{h:'الحالة',v:r=>{const s=cdRow(r).st;return s==='done'?'تم التسليم':s==='ref'?'ملغي':'مفتوح'}},{h:'مبلغ المناسبة',v:r=>Number(r.tot)||0,n:1},{h:'العربون',v:r=>Number(r.a)||0,n:1},{h:'المستلم عند التسليم',v:r=>r.done?Number(r.done.a)||0:0,n:1},{h:'الباقي',v:r=>Math.max(0,(Number(r.tot)||0)-(Number(r.a)||0)-(r.done?Number(r.done.a)||0:0)),n:1},{h:'التأمين',v:r=>r.tray?Number(r.tray.a)||0:0,n:1},{h:'الصواني',v:r=>r.tray?Number(r.tray.n)||0:0,n:1}];
     const foot=['الإجمالي','','','','','',S(all,x=>x.tot),S(all,x=>x.a),S(all,x=>x.done&&x.done.a),S(all,x=>Math.max(0,(Number(x.tot)||0)-(Number(x.a)||0)-(x.done?Number(x.done.a)||0:0))),S(all,x=>x.tray&&x.tray.a),S(all,x=>x.tray&&x.tray.n)];
     const G=bkCustody(bs);
     return {name:'المناسبات-'+td,html:pdfHead('المناسبات',null,['حجوزات',String(all.length)])+'<h2 data-b>كل الحجوزات</h2>'+ptable(cols,all,foot)+
       '<h2 data-b>محفظة المناسبات (العهدة)</h2>'+ptable([{h:'عند',v:g=>bkHolderName(g.h)},{h:'عدد الحركات',v:g=>g.n,n:1},{h:'المبلغ',v:g=>g.a,n:1}],G,['الإجمالي',G.reduce((s,g)=>s+g.n,0),G.reduce((s,g)=>s+g.a,0)])+
-      all.map(x=>'<div class="pbrk" data-b></div><h2 data-b>حجز #'+esc(x.no||'')+' — '+esc(x.nm||'')+'</h2>'+bkPdfOne(x)).join('')+pfoot()}};
-  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-depcash],[data-depdone],[data-bkrc]');if(!t)return;
+      all.map(x=>'<h2 data-b>حجز #'+esc(x.no||'')+' — '+esc(x.nm||'')+'</h2>'+bkPdfOne(x,1)).join('')+pfoot()}};
+  document.addEventListener('click',e=>{if(!bkOn())return;const t=e.target.closest&&e.target.closest('[data-depcash],[data-depdone],[data-bkrc]');if(!t)return;
     if(t.hasAttribute('data-bkrc')){e.preventDefault();e.stopImmediatePropagation();return bkReceive(t.dataset.bkrc)}
     if(t.hasAttribute('data-depcash')){e.preventDefault();e.stopImmediatePropagation();return bkForm(t.dataset.depcash||null)}
     if(t.hasAttribute('data-depdone')){const f=depFind(t.dataset.depdone);if(f&&f.cash){e.preventDefault();e.stopImmediatePropagation();return bkDoneForm(t.dataset.depdone)}}},true);
