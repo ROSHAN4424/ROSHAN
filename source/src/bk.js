@@ -29,66 +29,68 @@ function bkCustodyCard(bs){const G=bkCustody(bs);const adm=isAdmin();
 function bkReceive(h){const g=bkCustody(myBranches()).find(x=>x.h===h);if(!g)return toast('ما فيه عهدة');
   openForm({title:'استلام عهدة المناسبات',hint:`من <b>${esc(bkHolderName(h))}</b> — <b class="n">${fm(g.a)}</b> ر.س (${g.n} حركة).<br>بعد الاستلام تصير عهدته صفر. هذا للتوضيح بس وما يدخل اليومية ولا المالية.`,fields:[{k:'n',l:'ملاحظة (اختياري)',t:'text',w:1}],row:{},
     onSave:o=>{const at=new Date().toISOString();g.L.forEach(l=>{l.x.rc=l.x.rc||{};l.x.rc[l.key]={at,by:ME.username,...(o.n?{n:o.n}:{})}});audit('استلام','عهدة المناسبات',bkHolderName(h)+' · '+fm(g.a)+' ر.س');commit('تم استلام العهدة ✓','deps')}})}
-/* one booking card */
+/* one booking: a short card; the full breakdown opens under «التفاصيل» */
 function bkCard(x,td){const r=cdRow(x);const st=r.st,days=Math.round((new Date(x.ed+'T00:00')-new Date(td+'T00:00'))/864e5);
-  const tag=st==='done'?'✓ تم التسليم':st==='ref'?'↩ ملغي':days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'فات موعدها';
+  const tag=st==='done'?'✓ سُلّم':st==='ref'?'↩ ملغي':days===0?'اليوم':days===1?'بكرة':days>1?'بعد '+days+' يوم':'فات موعدها';
   const cls=st!=='open'?'done '+st:days===0?'today':days===1?'soon':days<0?'late':'';
-  const tot=Number(x.tot)||0,dep=Number(x.a)||0,got=x.done?Number(x.done.a)||0:0,rem1=Math.max(0,tot-dep),rem2=Math.max(0,tot-dep-got);
+  const tot=Number(x.tot)||0,dep=Number(x.a)||0,got=x.done?Number(x.done.a)||0:0,rem=Math.max(0,tot-dep-got);
   const ph=String(x.ph||'').replace(/\D/g,''),wa=ph?'966'+ph.replace(/^0/,''):'';const T=x.tray,B=x.trayBack;
-  const row=(l,v,c)=>`<div class="bkr${c?' '+c:''}"><span>${l}</span><b>${v}</b></div>`;
-  const held=bkLines(x).filter(l=>!l.ok&&l.a>0).map(l=>bkWay(l.k)+' '+fm(l.a)+' عند '+bkHolderName(l.h).replace('مستلم الشهر: ','')).join(' · ');
-  return `<div class="bkc depc ${cls}">
-   <div class="bkh"><span><b>${x.no?'#'+esc(x.no)+' · ':''}${esc(x.nm||'—')}</b><small>فرع ${esc(x.branch||'')}${x.by?' · سجّلها '+esc(nameOf(x.by)):''}</small></span><em>${tag}</em></div>
-   <div class="bks"><h4>معلومات الحجز</h4>
-    ${row('مبلغ المناسبة كامل',`<span class="n">${fm(tot)}</span> ر.س`)}
-    ${row('تاريخ المناسبة',esc(bkWd(x.ed)))}
-    ${row('مكان المناسبة',esc(x.pl||'—'))}
-    ${row('وقت استلام الحجز',esc(x.tm?bkTm(x.tm):'—'))}
-    ${row('رقم العميل',ph?`<a href="tel:${esc(x.ph)}" dir="ltr">${esc(x.ph)}</a>${wa?` · <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}`:'—')}</div>
-   <div class="bks"><h4>العربون</h4>
-    <div class="bk3"><span>مبلغ العربون<b class="n">${fm(dep)}</b></span><span>تاريخ الاستلام<b>${esc(dl2(x.date))}</b></span><span>المتبقي<b class="n">${fm(rem1)}</b></span></div>
-    <small class="bkvia">استلم: ${esc(viaTxt(x))}</small>${x.rf?`<small class="bkvia rf">↩ استرجعنا ${fm(x.rf.a)} ر.س بتاريخ ${esc(dl2(x.rf.date))}${x.rf.n?' · '+esc(x.rf.n):''}</small>`:''}</div>
-   <div class="bks"><h4>التأمين</h4>${T?`<div class="bk3"><span>مبلغ التأمين<b class="n">${fm(T.a)}</b></span><span>عدد الصواني<b class="n">${fm(T.n)}</b></span><span>الحالة<b>${B?(B.ok?'✓ رجعت':'رجعت '+fm(B.n)):'عند الزبون'}</b></span></div><small class="bkvia">${esc(trayViaT(T))}${B?` · رجّعنا للزبون ${fm(B.a)} ر.س${(Number(T.a)||0)-(Number(B.a)||0)>0.009?' · محتفظين بـ '+fm((Number(T.a)||0)-(Number(B.a)||0)):''}`:''}</small>`:'<small class="bkvia">ما فيه تأمين صواني</small>'}${typeof trayHtml==='function'?trayHtml(x).replace(/^<div class="trayc[^"]*"><div>[\s\S]*?<\/div><small>[\s\S]*?<\/small>/,'<div class="trayc bkt">'):''}</div>
-   <div class="bks"><h4>التسليم</h4>${x.done?`<div class="bk3"><span>المستلم<b class="n">${fm(got)}</b></span><span>الباقي<b class="n ${rem2>0.009?'bkdue':''}">${fm(rem2)}</b></span><span>تاريخ التسليم<b>${esc(dl2(x.done.date))}</b></span></div>${got?`<small class="bkvia">${esc(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}))}${x.done.by?' · '+esc(nameOf(x.done.by)):''}</small>`:''}`:`<small class="bkvia">${st==='ref'?'ملغي':'ما تسلّم بعد — الباقي على العميل '+fm(rem1)+' ر.س'}</small>`}</div>
-   ${held?`<div class="bkheld">العهدة: ${esc(held)}</div>`:''}
-   <div class="depa">${st==='open'?`<button type="button" class="btn sm pri" data-depdone="${esc(r.key)}">✓ التسليم</button><button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>${isAdmin()?`<button type="button" class="btn sm" data-depref="${esc(r.key)}">↩ إلغاء واسترجاع</button>`:''}`:(isAdmin()?`<button type="button" class="btn sm" data-depundo="${esc(r.key)}">تراجع</button>`:'')}<button type="button" class="btn sm" data-evxp="${esc(x.id)}">📄 تصدير</button></div></div>`}
+  const row=(l,v)=>`<div class="bkr"><span>${l}</span><b>${v}</b></div>`;
+  const held=bkLines(x).filter(l=>!l.ok&&l.a>0);
+  const when=[esc(bkWd(x.ed)),x.tm?esc(bkTm(x.tm)):'',x.pl?'📍 '+esc(x.pl):''].filter(Boolean).join(' · ');
+  return `<div class="bkc2 ${cls}">
+   <div class="bkh"><b>${x.no?'#'+esc(x.no)+' ':''}${esc(x.nm||'بدون اسم')}</b><em>${tag}</em></div>
+   <div class="bkw2">${when}</div>
+   <div class="bkm"><span>المبلغ<b class="n">${fm(tot)}</b></span><span>العربون<b class="n">${fm(dep)}</b></span>${got?`<span>استلمنا<b class="n">${fm(got)}</b></span>`:''}<span class="${rem>0.009?'due':''}">الباقي<b class="n">${fm(rem)}</b></span></div>
+   ${T?`<div class="bktr">🍽️ ${fm(T.n)} صواني · تأمين ${fm(T.a)}${B?' · رجعت ✓':' · عند العميل'}</div>`:''}
+   <div class="bka">${st==='open'?`<button type="button" class="btn sm pri" data-depdone="${esc(r.key)}">✓ تسليم</button>`:''}${T&&!B&&st!=='ref'?`<button type="button" class="btn sm" data-trayback="${esc(x.id)}">↩ الصواني</button>`:''}${ph?`<a class="btn sm" href="tel:${esc(x.ph)}">📞</a>`:''}${wa?`<a class="btn sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`:''}</div>
+   <details class="bkd"><summary>التفاصيل</summary>
+    ${row('العربون',fm(dep)+' · '+esc(viaTxt(x).replace(/^\S+ /,''))+' · '+esc(dl2(x.date)))}
+    ${x.rf?row('المسترجع',fm(x.rf.a)+' · '+esc(dl2(x.rf.date))):''}
+    ${T?row('التأمين',fm(T.a)+' · '+esc(trayViaT(T).replace(/^\S+ /,''))+(B?' · رجّعنا '+fm(B.a):'')):''}
+    ${x.done?row('التسليم',fm(got)+(got?' · '+esc(viaTxt({via:x.done.m,split:x.done.split,a:x.done.a}).replace(/^\S+ /,'')):'')+' · '+esc(dl2(x.done.date))):''}
+    ${row('العهدة',held.length?held.map(l=>esc(bkWay(l.k))+' '+fm(l.a)+' عند '+esc(bkHolderName(l.h).replace('مستلم الشهر: ','').replace('الكاشير ',''))).join('<br>'):'ما فيه ✓')}
+    ${row('الفرع',esc(x.branch||'')+(x.by?' · '+esc(nameOf(x.by)):''))}${x.n?row('ملاحظة',esc(x.n)):''}
+    <div class="bka">${st==='open'?`<button type="button" class="btn sm" data-depcash="${esc(x.id)}">✏️ تعديل</button>${isAdmin()?`<button type="button" class="btn sm" data-depref="${esc(r.key)}">↩ إلغاء</button>`:''}`:(isAdmin()?`<button type="button" class="btn sm" data-depundo="${esc(r.key)}">تراجع</button>`:'')}${T?`<button type="button" class="btn sm" data-trayadd="${esc(x.id)}">🍽️ التأمين</button>`:st==='open'?`<button type="button" class="btn sm" data-trayadd="${esc(x.id)}">🍽️ إضافة تأمين</button>`:''}<button type="button" class="btn sm" data-evxp="${esc(x.id)}">📄 تصدير</button></div>
+   </details></div>`}
 function bkPage(){const td=todayIso(),bs=myBranches();const all=(A.deps||[]).filter(x=>bs.includes(x.branch)&&x.via);
   const st=x=>cdRow(x).st;const open=all.filter(x=>st(x)==='open').sort((a,b)=>String(a.ed).localeCompare(b.ed)),closed=all.filter(x=>st(x)!=='open').sort((a,b)=>String(b.ed).localeCompare(a.ed));
-  const S=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
-  return `<div class="ph"><div><h2>المناسبات</h2><p>للتوضيح والمتابعة بس — ما تدخل اليوميات ولا المالية.</p></div><div><button class="btn pri" data-depcash="">＋ حجز جديد</button><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير الكل</button></div></div>
-   <div class="kpis">${kpi('حجوزات مفتوحة',open.length,'مبالغها '+fm(S(open,x=>x.tot))+' ر.س')}${kpi('العرابين المستلمة',S(open,x=>x.a),'المتبقي على العملاء '+fm(S(open,x=>Math.max(0,(Number(x.tot)||0)-(Number(x.a)||0)))))}</div>
-   ${bkCustodyCard(bs)}
-   <div class="card"><header><h3>بانتظار التسليم</h3><small>${open.length}</small></header><div class="deps bkl">${open.map(x=>bkCard(x,td)).join('')||'<div class="empty">ما فيه حجوزات مفتوحة</div>'}</div></div>
-   ${closed.length?`<div class="card"><header><h3>المسلّمة والملغية</h3><small>${closed.length}</small></header><div class="deps bkl">${closed.slice(0,60).map(x=>bkCard(x,td)).join('')}</div></div>`:''}`}
-/* booking form: the three parts in order, with small headings */
-function bkSecs(){const f=document.getElementById('mf');if(!f)return;const sec=(k,t)=>{const el=f.querySelector(`[data-f="${k}"]`);if(el&&!el.previousElementSibling?.classList?.contains('bksec'))el.insertAdjacentHTML('beforebegin',`<h4 class="bksec">${t}</h4>`)};
-  sec(f.querySelector('[data-f="branch"]')?'branch':'nm','معلومات الحجز');sec('via','العربون');sec('tr_a','التأمين');
-  const tm=f.querySelector('[data-k="tm"]');if(tm){tm.type='time';tm.dir='ltr'}}
+  const S=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);const G=bkCustody(bs);const adm=isAdmin();
+  return `<div class="ph"><div><h2>المناسبات</h2><p>للمتابعة بس — ما تدخل اليوميات ولا المالية.</p></div><div><button class="btn pri" data-depcash="">＋ حجز</button><button class="btn" data-act="pdf"><svg class="i"><use href="#i-dl"/></svg>تصدير الكل</button></div></div>
+   <div class="bksum"><span><b class="n">${open.length}</b>مفتوحة</span><span><b class="n">${fm(S(open,x=>x.a))}</b>عرابين</span><span><b class="n">${fm(S(open,x=>Math.max(0,(Number(x.tot)||0)-(Number(x.a)||0))))}</b>باقي على العملاء</span></div>
+   ${G.length?`<div class="bkw"><b>العهدة</b>${G.map(g=>`<div class="bkwr"><span>${esc(bkHolderName(g.h))}</span><b class="n">${fm(g.a)}</b>${adm?`<button type="button" class="btn sm pri" data-bkrc="${esc(g.h)}">استلمت</button>`:''}</div>`).join('')}</div>`:''}
+   <div class="bkl">${open.map(x=>bkCard(x,td)).join('')||'<div class="empty">ما فيه حجوزات مفتوحة — اضغط «＋ حجز»</div>'}</div>
+   ${closed.length?`<details class="bkold"><summary>المسلّمة والملغية (${closed.length})</summary><div class="bkl">${closed.slice(0,60).map(x=>bkCard(x,td)).join('')}</div></details>`:''}`}
+/* booking form: only what is needed; the rest under «المزيد» */
+function bkTime(){const f=document.getElementById('mf');const tm=f&&f.querySelector('[data-k="tm"]');if(tm){tm.type='time';tm.dir='ltr'}}
 function bkForm(id){const x=id?(A.deps||[]).find(d=>d.id===id):null;const bs=myBranches().filter(b=>salesBranches(S).includes(b));
-  openForm({title:x?'تعديل الحجز'+(x.no?' #'+x.no:''):'🎉 حجز مناسبة جديد',hint:'للتوضيح والمتابعة بس — <b>ما يدخل اليومية ولا المالية</b>. النقد يصير عهدة عندك، والتحويل عهدة عند مستلم الشهر.',
-    row:x?{...x,...(typeof trayRow==='function'?trayRow(x):{}),via:x.via||'cash',...Object.fromEntries(Object.entries(x.split||{}).map(([k,v])=>['p_'+k,v]))}:{date:todayIso(),via:'cash',tr_via:'cash',branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
+  const more=o=>o.more===true||o.more==='1'||o.more===1;
+  const tf=(typeof trayFields==='function'?trayFields(x):[]).map(f=>({...f,show:o=>more(o)&&(f.show?f.show(o):true)}));
+  openForm({title:x?'تعديل الحجز'+(x.no?' #'+x.no:''):'حجز جديد',hint:'ما يدخل اليومية ولا المالية — للمتابعة بس.',
+    row:x?{...x,...(typeof trayRow==='function'?trayRow(x):{}),via:x.via||'cash',more:!!(x.ph||x.pl||x.tm||x.tray||x.n),...Object.fromEntries(Object.entries(x.split||{}).map(([k,v])=>['p_'+k,v]))}:{date:todayIso(),via:'cash',tr_via:'cash',branch:bs.length===1?bs[0]:(tabState.dBr&&bs.includes(tabState.dBr)?tabState.dBr:'')},
     fields:[...(bs.length>1?[{k:'branch',l:'الفرع',t:'seg',w:1,req:1,o:()=>bs.map(b=>[b,b])}]:[]),
-      {k:'nm',l:'العميل',t:'text',req:1},{k:'ph',l:'رقم العميل',t:'text'},
-      {k:'tot',l:'مبلغ المناسبة كامل',t:'num',req:1,valid:(v,o)=>v>0?(SPL(o)>v?'العربون أكبر من مبلغ المناسبة':''):'اكتب مبلغ المناسبة'},
-      {k:'ed',l:'تاريخ المناسبة',t:'date',req:1},{k:'pl',l:'مكان المناسبة',t:'text'},{k:'tm',l:'وقت استلام الحجز',t:'text'},
-      {k:'via',l:'وين وصل العربون',t:'seg',w:1,req:1,o:()=>[...DEP_VIA(),['split','✂️ أكثر من مصدر']]},
-      {k:'a',l:'مبلغ العربون',t:'num',req:1,show:o=>o.via!=='split',valid:v=>v>0?'':'اكتب مبلغ العربون'},
-      ...DEP_VIA().map(([k,l],i)=>({k:'p_'+k,l:'العربون — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.via==='split',valid:i?null:(v,o)=>SPL(o)>0?'':'اكتب مبلغ العربون لكل مصدر'})),
-      {k:'date',l:'تاريخ استلام العربون',t:'date',req:1},
-      ...(typeof trayFields==='function'?trayFields(x):[]),{k:'n',l:'ملاحظة',t:'text',w:1}],
-    onSave:o=>{if(typeof trayTakeDep==='function')trayTakeDep(o,x);if(!o.branch)o.branch=bs[0];o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
+      {k:'nm',l:'العميل',t:'text',req:1},{k:'ed',l:'تاريخ المناسبة',t:'date',req:1},
+      {k:'tot',l:'مبلغ المناسبة',t:'num',req:1,valid:(v,o)=>v>0?(SPL(o)>v?'العربون أكبر من المبلغ':''):'اكتب المبلغ'},
+      {k:'a',l:'العربون',t:'num',req:1,show:o=>o.via!=='split',valid:v=>v>0?'':'اكتب العربون'},
+      {k:'via',l:'العربون وصل',t:'seg',w:1,req:1,o:()=>[...DEP_VIA(),['split','✂️ أكثر']]},
+      ...DEP_VIA().map(([k,l],i)=>({k:'p_'+k,l:l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.via==='split',valid:i?null:(v,o)=>SPL(o)>0?'':'اكتب العربون لكل مصدر'})),
+      {k:'more',l:'➕ الجوال والمكان والوقت والتأمين',t:'bool',w:1},
+      {k:'ph',l:'رقم العميل',t:'text',show:more},{k:'pl',l:'المكان',t:'text',show:more},{k:'tm',l:'وقت الاستلام',t:'text',show:more},
+      {k:'date',l:'تاريخ استلام العربون',t:'date',req:1,show:more},...tf,{k:'n',l:'ملاحظة',t:'text',w:1,show:more}],
+    onSave:o=>{delete o.more;if(typeof trayTakeDep==='function')trayTakeDep(o,x);if(!o.branch)o.branch=bs[0];if(!o.date)o.date=todayIso();o.tot=Number(o.tot)>0?Number(o.tot):null;o.via=o.via||'cash';
       const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.via==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.via==='split'){const ks=Object.keys(sp);if(ks.length===1){o.via=ks[0];o.a=sp[ks[0]];o.split=null}else{o.split=sp;o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}}else o.split=null;
       if(x){Object.assign(x,o,{edited:ME.username});audit('تعديل','المناسبات','حجز #'+(x.no||'')+' · '+(o.nm||'')+' · عربون '+fm(o.a))}
       else{A.deps=A.deps||[];const no=1+Math.max(0,...A.deps.map(d=>Number(d.no)||0));A.deps.push({...o,no,id:uid('dc'),by:ME.username,at:new Date().toISOString()});audit('إضافة','المناسبات','حجز #'+no+' · '+(o.nm||'')+' · عربون '+fm(o.a)+' · '+viaTxt(o))}
       commit('تم حفظ الحجز','deps')},
     onDel:x&&!x.done&&!x.rf&&(isAdmin()||x.by===ME.username)?()=>{A.deps=A.deps.filter(d=>d!==x);audit('حذف','المناسبات','حجز #'+(x.no||'')+' · '+(x.nm||''));commit('تم الحذف','deps')}:null});
-  dpWidget('via','a','وين وصل العربون');if(typeof trayWidget==='function')trayWidget();bkSecs()}
+  dpWidget('via','a','العربون وصل');if(typeof trayWidget==='function')trayWidget();bkTime();
+  const f=document.getElementById('mf');if(f)f.addEventListener('change',()=>setTimeout(bkTime,30))}
 function bkDoneForm(key){const f=depFind(key);if(!f)return toast('ما لقيت الحجز');const {x}=f;const paid=Number(x.a)||0,tot=Number(x.tot)||0,rem=Math.max(0,tot-paid);
-  openForm({title:'تسليم الحجز'+(x.no?' #'+x.no:''),hint:`مبلغ المناسبة <b class="n">${fm(tot)}</b> · العربون <b class="n">${fm(paid)}</b> · المتبقي <b class="n">${fm(rem)}</b> ر.س<br>اكتب المبلغ اللي استلمته الحين. النقد يصير عهدة عندك، والتحويل عهدة عند مستلم الشهر — <b>ما يدخل اليومية</b>.`,
+  openForm({title:'تسليم الحجز'+(x.no?' #'+x.no:''),hint:`المتبقي على العميل <b class="n">${fm(rem)}</b> ر.س — اكتب كم استلمت الحين.`,
     row:{a:rem,m:'cash',date:todayIso()},fields:[{k:'a',l:'المبلغ المستلم',t:'num',show:o=>o.m!=='split',valid:v=>v>=0&&v<=rem+0.009?'':`المبلغ لازم يكون بين 0 و ${fm(rem)}`},
-      {k:'m',l:'طريقة الاستلام',t:'seg',w:1,o:()=>[...DEP_M(),['split','✂️ أكثر من مصدر']]},
-      ...DEP_VIA().map(([k,l])=>({k:'p_'+k,l:'المستلم — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.m==='split'})),{k:'date',l:'تاريخ التسليم',t:'date',req:1},{k:'n',l:'ملاحظة',t:'text',w:1}],
+      {k:'m',l:'وصل',t:'seg',w:1,o:()=>[...DEP_M(),['split','✂️ أكثر']]},
+      ...DEP_VIA().map(([k,l])=>({k:'p_'+k,l:'المستلم — '+l.replace(/^\S+ /,''),t:'num',blank:1,show:o=>o.m==='split'})),{k:'date',l:'تاريخ التسليم',t:'date',req:1}],
     onSave:o=>{const sp={};Object.keys(o).filter(k=>k.startsWith('p_')).forEach(k=>{const v=Number(o[k])||0;if(o.m==='split'&&v>0)sp[k.slice(2)]=v;delete o[k]});
       if(o.m==='split'){const ks=Object.keys(sp);if(ks.length<=1){o.m=ks[0]||'cash';o.a=sp[ks[0]]||0}else o.a=Math.round(Object.values(sp).reduce((a,b)=>a+b,0)*100)/100}
       if((Number(o.a)||0)>rem+0.009)return toast('المبلغ أكثر من المتبقي');
