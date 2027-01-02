@@ -781,3 +781,5 @@ html.fix2 #view th{font-size:max(12px,1em)!important}
 .feevat{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--p) 6%,var(--soft2,#f4f3f8));cursor:pointer}
 .feevat input{width:20px;height:20px;margin-top:2px;accent-color:var(--p);flex:none}
 .feevat span{display:grid;gap:3px}.feevat small{color:var(--mut);font-size:12.5px;line-height:1.5}
+/* phone: tables turn into cards and grow with the page — the old 68vh cap clipped long lists (e.g. 14 permits) inside the card */
+@media(max-width:900px){.tw{max-height:none!important}}
